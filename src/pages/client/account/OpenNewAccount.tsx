@@ -6,7 +6,7 @@ import axios from "axios"
 import { toast } from "sonner";
 import { useNavigate } from 'react-router-dom';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
 interface Leverage {
   _id: string
@@ -57,6 +57,8 @@ export default function OpenNewAccount() {
       if (leveragesResponse.data.success) {
         setLeverages(leveragesResponse.data.data.filter((item: Leverage) => item.active));
       }
+      console.log(groupsResponse);
+      console.log(leveragesResponse);
     } catch (error) {
       console.error("Error fetching data:", error);
       setError("Failed to load account options. Please refresh the page to try again.");
