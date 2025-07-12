@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea"
 import axios from "axios"
 import { toast } from "sonner"
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
 
 
@@ -100,9 +100,28 @@ export default function LeverageAndGroup() {
         setIsDeleteDialogOpen(true)
     }
 
-    const confirmDelete = () => {
-        setLeverages(leverages.filter((l) => l._id !== currentLeverage._id))
-        setIsDeleteDialogOpen(false)
+    const confirmDelete = async () => {
+        try {
+            const token = localStorage.getItem("superadminToken");
+            if (!token) {
+                toast.error("Authentication token not found");
+                return;
+            }
+
+            await axios.delete(`${API_BASE_URL}/api/leverages/${currentLeverage._id}`, {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            });
+
+            toast.success('Leverage deleted successfully');
+            fetchLeverages();
+            setIsDeleteDialogOpen(false);
+
+        } catch (error) {
+            console.error('Error deleting leverage:', error);
+            toast.error('Failed to delete leverage');
+        }
     }
 
 
