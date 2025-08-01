@@ -4,7 +4,12 @@
 
 import { useState, useEffect } from "react"
 import {
-    Search, Filter, Download, ChevronDown, X, MoreHorizontal, FileText, ArrowUpDown, Calendar
+    Search,
+    Filter,
+    ChevronDown,
+    X, MoreHorizontal, FileText, ArrowUpDown,
+    Calendar,
+    Download,
 } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -33,7 +38,7 @@ import { format } from "date-fns"
 import axios from "axios";
 import { toast } from "sonner"
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 
 
@@ -96,6 +101,9 @@ const DepositsPage = () => {
     const [itemsPerPage, setItemsPerPage] = useState(10);
     const [totalItems, setTotalItems] = useState(0);
     const [totalPages, setTotalPages] = useState(1);
+    // Add these new state variables with your existing states
+    const [approveLoading, setApproveLoading] = useState(false)
+    const [rejectLoading, setRejectLoading] = useState(false)
 
 
     // Get token from localStorage
@@ -390,14 +398,20 @@ const DepositsPage = () => {
 
     // Approve deposit
     const handleApprove = async () => {
+        let loadingToast: any;
         try {
             if (!selectedDeposit) {
                 toast.error("No deposit selected for approval.");
                 return;
             }
 
-            // Add loading state
-            const loadingToast = toast.loading("Processing approval...");
+            setApproveLoading(true);
+
+            // Close dialog immediately after click
+            setApproveOpen(false);
+            setSelectedDeposit(null);
+
+            loadingToast = toast.loading("Processing approval...");
 
             const response = await axios.post(`${API_BASE_URL}/api/admindeposits/${selectedDeposit.id}/approve`, {
                 bonus,
@@ -418,20 +432,20 @@ const DepositsPage = () => {
                 )
             );
 
-            // Close the dialog and show success message
-            setApproveOpen(false);
-            // Clear the selected deposit
-            setSelectedDeposit(null);
             toast.dismiss(loadingToast);
             toast.success("Deposit approved successfully");
         } catch (error) {
+            if (loadingToast) toast.dismiss(loadingToast);
             console.error('Error approving deposit:', error);
             toast.error("Failed to approve deposit");
+        } finally {
+            setApproveLoading(false);
         }
     };
 
     // Reject deposit
     const handleReject = async () => {
+        let loadingToast: any;
         try {
             if (!selectedDeposit) {
                 console.error("No deposit selected for rejection.");
@@ -443,7 +457,13 @@ const DepositsPage = () => {
                 return;
             }
 
-            const loadingToast = toast.loading("Processing rejection...");
+            setRejectLoading(true);
+
+            // Close dialog immediately after click
+            setRejectOpen(false);
+            setSelectedDeposit(null);
+
+            loadingToast = toast.loading("Processing rejection...");
 
             await axios.post(`${API_BASE_URL}/api/admindeposits/${selectedDeposit.id}/reject`, {
                 remarks: rejectRemarks
@@ -464,11 +484,15 @@ const DepositsPage = () => {
             setRejectOpen(false);
             // Clear the selected deposit
             setSelectedDeposit(null);
+
             toast.dismiss(loadingToast);
             toast.success("Deposit rejected successfully.");
         } catch (error) {
+            if (loadingToast) toast.dismiss(loadingToast);
             console.error('Error rejecting deposit:', error);
             toast.error("Failed to reject deposit. Please try again.");
+        } finally {
+            setRejectLoading(false);
         }
     };
 
@@ -1284,7 +1308,7 @@ const DepositsPage = () => {
                                         <div className="w-full h-full">
                                             {selectedDeposit.document.match(/\.(jpg|jpeg|png|gif)$/i) ? (
                                                 <img
-                                                    src={`http://localhost:5000${selectedDeposit.document}`}
+                                                    src={`${API_BASE_URL}${selectedDeposit.document}`}
                                                     alt="Document preview"
                                                     className="w-full h-full object-contain"
                                                 />
@@ -1386,8 +1410,10 @@ const DepositsPage = () => {
                     )}
 
                     <div className="flex justify-end gap-2 mt-6">
-                        <Button variant="outline" onClick={() => setApproveOpen(false)}>Cancel</Button>
-                        <Button onClick={handleApprove}>Approve</Button>
+                        <Button variant="outline" onClick={() => setApproveOpen(false)} disabled={approveLoading}>Cancel</Button>
+                        <Button onClick={handleApprove} disabled={approveLoading}>
+                            {approveLoading ? "Processing..." : "Approve"}
+                        </Button>
                     </div>
                 </div>
             </div>
@@ -1440,8 +1466,10 @@ const DepositsPage = () => {
                     )}
 
                     <div className="flex justify-end gap-2 mt-6">
-                        <Button variant="outline" onClick={() => setRejectOpen(false)}>Cancel</Button>
-                        <Button variant="destructive" onClick={handleReject} disabled={!rejectRemarks.trim()}>Reject</Button>
+                        <Button variant="outline" onClick={() => setRejectOpen(false)} disabled={rejectLoading}>Cancel</Button>
+                        <Button variant="destructive" onClick={handleReject} disabled={!rejectRemarks.trim() || rejectLoading}>
+                            {rejectLoading ? "Processing..." : "Reject"}
+                        </Button>
                     </div>
                 </div>
             </div>
@@ -1490,7 +1518,7 @@ const DepositsPage = () => {
                                             {/* Use proper error handling for image loading */}
                                             {selectedDeposit.proofOfPayment.match(/\.(jpg|jpeg|png|gif)$/i) ? (
                                                 <img
-                                                    src={`http://localhost:5000${selectedDeposit.proofOfPayment}`}
+                                                    src={`${API_BASE_URL}${selectedDeposit.proofOfPayment}`}
                                                     alt="Document preview"
                                                     className="max-w-full"
                                                     onError={(e) => {
@@ -1500,7 +1528,7 @@ const DepositsPage = () => {
                                                 />
                                             ) : selectedDeposit.proofOfPayment.match(/\.(pdf)$/i) ? (
                                                 <iframe
-                                                    src={`http://localhost:5000${selectedDeposit.proofOfPayment}`}
+                                                    src={`${API_BASE_URL}${selectedDeposit.proofOfPayment}`}
                                                     title="PDF Document"
                                                     width="100%"
                                                     height="500px"

@@ -1,4 +1,4 @@
-// Frontend/src/pages/admin/layout/Layout.tsx
+// Frontend/src/pages/superAdmin/layout/Layout.tsx - Complete file with SessionIndicator
 
 "use client"
 
@@ -9,11 +9,16 @@ import Sidebar from "./Sidebar"
 import Header from "./Header"
 import { NotificationProvider } from "@/context/NotificationContext"
 import ImpersonationBanner from '@/pages/auth/ImpersonationBanner'
+import SessionIndicator from '@/components/SessionIndicator'
 
 export default function SuperadminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [isMobile, setIsMobile] = useState(false)
   const location = useLocation()
+
+  const [dragPosition, setDragPosition] = useState({ x: 0, y: 0 })
+  const [isDragging, setIsDragging] = useState(false)
+  const [hasDragged, setHasDragged] = useState(false)
 
   // Preserve scroll position and URL state on reload
   useEffect(() => {
@@ -79,8 +84,59 @@ export default function SuperadminLayout() {
     }
   }
 
+  const handleMouseDown = (e: React.MouseEvent | React.TouchEvent) => {
+    setIsDragging(true)
+    setHasDragged(false)
+
+    const rect = e.currentTarget.getBoundingClientRect()
+
+    // Handle both mouse and touch events
+    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX
+    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY
+
+    const offsetX = clientX - rect.left
+    const offsetY = clientY - rect.top
+
+    const dragElement = e.currentTarget as HTMLElement
+
+    const handleMove = (e: MouseEvent | TouchEvent) => {
+      setHasDragged(true)
+
+      // Handle both mouse and touch events
+      const moveClientX = 'touches' in e ? e.touches[0].clientX : e.clientX
+      const moveClientY = 'touches' in e ? e.touches[0].clientY : e.clientY
+
+      const newX = moveClientX - offsetX
+      const newY = moveClientY - offsetY
+
+      dragElement.style.left = `${newX}px`
+      dragElement.style.top = `${newY}px`
+      dragElement.style.transform = 'none'
+
+      requestAnimationFrame(() => {
+        setDragPosition({ x: newX, y: newY })
+      })
+    }
+
+    const handleEnd = () => {
+      setIsDragging(false)
+      document.removeEventListener('mousemove', handleMove)
+      document.removeEventListener('mouseup', handleEnd)
+      document.removeEventListener('touchmove', handleMove)
+      document.removeEventListener('touchend', handleEnd)
+
+      setTimeout(() => setHasDragged(false), 50)
+    }
+
+    // Add both mouse and touch event listeners
+    document.addEventListener('mousemove', handleMove)
+    document.addEventListener('mouseup', handleEnd)
+    document.addEventListener('touchmove', handleMove)
+    document.addEventListener('touchend', handleEnd)
+  }
+
   return (
-    <NotificationProvider userType="admin">
+    <NotificationProvider userType="superadmin">
       {/* Toast notifications */}
       <Toaster
         position="top-right"
@@ -147,6 +203,29 @@ export default function SuperadminLayout() {
                 </div>
               </div>
             </main>
+
+            {/* Session Indicator - Draggable */}
+            <div
+              className={`fixed z-[100] cursor-move select-none session-indicator-drag ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+              style={{
+                left: dragPosition.x || 'calc(100% - 200px)',
+                top: dragPosition.y || '80px',
+                transform: dragPosition.x ? 'none' : 'translateX(-100%)',
+                touchAction: 'none' // Prevent default touch behaviors
+              }}
+              onMouseDown={handleMouseDown}
+              onTouchStart={handleMouseDown}
+              onClick={(e) => {
+                if (hasDragged) {
+                  e.stopPropagation()
+                  e.preventDefault()
+                }
+              }}
+            >
+              <div style={{ pointerEvents: hasDragged ? 'none' : 'auto' }}>
+                <SessionIndicator />
+              </div>
+            </div>
           </div>
         </div>
       </div>

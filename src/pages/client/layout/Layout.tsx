@@ -1,4 +1,4 @@
-// Frontend/src/pages/client/layout/Layout.tsx
+// Frontend/src/pages/client/layout/Layout.tsx - Complete file with SessionIndicator
 
 "use client"
 
@@ -9,13 +9,21 @@ import Sidebar from "./Sidebar"
 import Header from "./Header"
 import { NotificationProvider } from "@/context/NotificationContext"
 import ImpersonationBanner from '@/pages/auth/ImpersonationBanner'
+import SessionIndicator from '@/components/SessionIndicator'
 import { useAuth } from "@/hooks/useAuth"
 
 export default function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [isMobile, setIsMobile] = useState(false)
   const location = useLocation()
-  useAuth()
+
+  const [dragPosition, setDragPosition] = useState({ x: 0, y: 0 })
+  const [isDragging, setIsDragging] = useState(false)
+  const [hasDragged, setHasDragged] = useState(false)
+
+  const { getAllActiveSessions } = useAuth()
+  const activeSessions = getAllActiveSessions()
+  const hasAdminAccess = activeSessions.some(role => role === 'admin' || role === 'superadmin')
 
   // Preserve scroll position and URL state on reload
   useEffect(() => {
@@ -81,6 +89,58 @@ export default function Layout() {
     }
   }
 
+  const handleMouseDown = (e: React.MouseEvent | React.TouchEvent) => {
+    setIsDragging(true)
+    setHasDragged(false)
+
+    const rect = e.currentTarget.getBoundingClientRect()
+
+    // Handle both mouse and touch events
+    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX
+    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY
+
+    const offsetX = clientX - rect.left
+    const offsetY = clientY - rect.top
+
+    const dragElement = e.currentTarget as HTMLElement
+
+    const handleMove = (e: MouseEvent | TouchEvent) => {
+      setHasDragged(true)
+
+      // Handle both mouse and touch events
+      const moveClientX = 'touches' in e ? e.touches[0].clientX : e.clientX
+      const moveClientY = 'touches' in e ? e.touches[0].clientY : e.clientY
+
+      const newX = moveClientX - offsetX
+      const newY = moveClientY - offsetY
+
+      dragElement.style.left = `${newX}px`
+      dragElement.style.top = `${newY}px`
+      dragElement.style.transform = 'none'
+
+      requestAnimationFrame(() => {
+        setDragPosition({ x: newX, y: newY })
+      })
+    }
+
+    const handleEnd = () => {
+      setIsDragging(false)
+      document.removeEventListener('mousemove', handleMove)
+      document.removeEventListener('mouseup', handleEnd)
+      document.removeEventListener('touchmove', handleMove)
+      document.removeEventListener('touchend', handleEnd)
+
+      setTimeout(() => setHasDragged(false), 50)
+    }
+
+    // Add both mouse and touch event listeners
+    document.addEventListener('mousemove', handleMove)
+    document.addEventListener('mouseup', handleEnd)
+    document.addEventListener('touchmove', handleMove)
+    document.addEventListener('touchend', handleEnd)
+  }
+
+
   return (
     <NotificationProvider userType="client">
       {/* Toast notifications */}
@@ -108,11 +168,25 @@ export default function Layout() {
         }}
       />
 
-      {/* Main app container with background */}
+      {/* Main app container with animated background */}
       <div className="relative min-h-screen bg-background">
+        {/* Animated Background Decoration */}
+        {/* <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-40 -right-40 w-96 h-96 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob dark:bg-purple-600 dark:opacity-35"></div>
+          <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-blue-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000 dark:bg-blue-600 dark:opacity-35"></div>
+          <div className="absolute top-40 left-1/2 transform -translate-x-1/2 w-96 h-96 bg-pink-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-4000 dark:bg-pink-600 dark:opacity-35"></div> */}
+
+        {/* Additional decorative blobs for more visual interest */}
+        {/* <div className="absolute top-1/4 right-1/4 w-80 h-80 bg-yellow-300 rounded-full mix-blend-multiply filter blur-xl opacity-60 animate-blob animation-delay-1000 dark:bg-yellow-600 dark:opacity-25"></div>
+          <div className="absolute bottom-1/4 left-1/4 w-80 h-80 bg-green-300 rounded-full mix-blend-multiply filter blur-xl opacity-60 animate-blob animation-delay-3000 dark:bg-green-600 dark:opacity-25"></div>
+          <div className="absolute top-3/4 right-1/3 w-60 h-60 bg-indigo-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-5000 dark:bg-indigo-600 dark:opacity-30"></div>
+          <div className="absolute bottom-10 right-10 w-40 h-40 bg-cyan-300 rounded-full mix-blend-multiply filter blur-xl opacity-50 animate-blob animation-delay-6000 dark:bg-cyan-600 dark:opacity-25"></div>
+          <div className="absolute top-10 left-10 w-32 h-32 bg-teal-300 rounded-full mix-blend-multiply filter blur-xl opacity-45 animate-blob animation-delay-7000 dark:bg-teal-600 dark:opacity-20"></div>
+        </div> */}
+
         <ImpersonationBanner />
 
-        {/* Main layout container with background */}
+        {/* Main layout container with subtle background */}
         <div className="flex h-screen bg-background">
           {/* Mobile Overlay */}
           {isMobile && sidebarOpen && (
@@ -150,6 +224,31 @@ export default function Layout() {
                 </div>
               </div>
             </main>
+
+            {/* Session Indicator - Only show if admin/superadmin session exists */}
+            {hasAdminAccess && (
+              <div
+                className={`fixed z-[100] cursor-move select-none session-indicator-drag ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+                style={{
+                  left: dragPosition.x || 'calc(100% - 200px)',
+                  top: dragPosition.y || '80px',
+                  transform: dragPosition.x ? 'none' : 'translateX(-100%)',
+                  touchAction: 'none' // Prevent default touch behaviors
+                }}
+                onMouseDown={handleMouseDown}
+                onTouchStart={handleMouseDown}
+                onClick={(e) => {
+                  if (hasDragged) {
+                    e.stopPropagation()
+                    e.preventDefault()
+                  }
+                }}
+              >
+                <div style={{ pointerEvents: hasDragged ? 'none' : 'auto' }}>
+                  <SessionIndicator />
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

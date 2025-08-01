@@ -13,7 +13,9 @@ import {
   Home,
   Settings,
   HandshakeIcon,
+  CopyPlus,
   UsersRound,
+
 } from "lucide-react"
 
 interface SidebarProps {
@@ -72,6 +74,13 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
       ],
     },
     {
+      title: "Copy Trading",
+      icon: CopyPlus,
+      submenu: [{
+        title: "Copy Request", path: "/admin/copy/copy-request"
+      }],
+    },
+    {
       title: "Support",
       icon: HeadphonesIcon,
       path: "/admin/support/portal",
@@ -81,6 +90,7 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
       icon: UsersRound,
       path: "/admin/agents-registration",
     },
+
   ]
 
   const toggleMenu = (title: string) => {
