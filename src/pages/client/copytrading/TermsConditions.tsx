@@ -1,3 +1,4 @@
+// FRONTEND\src\pages\client\copytrading\TermsConditions.tsx
 
 const TermsConditions = () => {
     return (
