@@ -116,12 +116,14 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
     {
       title: "Copy Trading",
       icon: Copy,
-      submenu: [{
-        title: "Copy Request", path: "/client/copy/copy-request",
-        icon: CopyPlus,
-      }],
+      submenu: [
+        { title: "Copy Request", path: "/client/copy-trading/copy-request", icon: CopyPlus },
+        { title: "Rating", path: "/client/copy-trading/rating", icon: UsersRound },
+        { title: "Master", path: "/client/copy-trading/master", icon: UsersRound },
+        { title: "Copier", path: "/client/copy-trading/copier", icon: UsersRound },
+        { title: "Terms & Conditions", path: "/client/copy-trading/terms-conditions", icon: UsersRound },
+      ],
     },
-
 
     {
       title: "Customer Support",

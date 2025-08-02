@@ -1,3 +1,4 @@
+// FRONTEND\src\pages\client\copytrading\Rating.tsx
 
 const Rating = () => {
     return (

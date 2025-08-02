@@ -23,12 +23,6 @@ import CopyRequest from './pages/client/copy/CopyRequest';
 
 
 
-// import Rating from './pages/client/copytrading/Rating';
-// import CopierArea from './pages/client/copytrading/CopierArea';
-// import MasterArea from './pages/client/copytrading/MasterArea';
-// import TermsConditions from './pages/client/copytrading/TermsConditions';
-
-
 import AdminPortal from './pages/admin/support/admin/AdminPortal';
 import AdminTicketDetail from './pages/admin/support/admin/ticket/AdminTicketDetail';
 import AdminNewTicket from './pages/admin/support/admin/CreateTicket';
@@ -63,6 +57,10 @@ import AdminRegistration from './pages/superAdmin/AdminRegistration';
 import SuperadminConfigurationPage from './pages/superAdmin/configure/ConfigurePage';
 import AgentLayout from './pages/agent/layout/Layout';
 import CopyPage from './pages/admin/copy/CopyPage';
+import Rating from './pages/client/copy/Rating';
+import Master from './pages/client/copy/Master';
+import Copier from './pages/client/copy/Copier';
+import TermsConditions from './pages/client/copy/TermsConditions';
 
 const routes: RouteObject[] = [
   // Root and default client login routes
@@ -220,11 +218,27 @@ const routes: RouteObject[] = [
             ]
           },
           {
-            path: 'copy',
+            path: 'copy-trading',
             children: [
               {
                 path: 'copy-request',
                 element: <CopyRequest />
+              },
+              {
+                path: 'rating',
+                element: <Rating />
+              },
+              {
+                path: 'master',
+                element: <Master />
+              },
+              {
+                path: 'copier',
+                element: <Copier />
+              },
+              {
+                path: 'terms-conditions',
+                element: <TermsConditions />
               }
             ]
           },
@@ -243,30 +257,6 @@ const routes: RouteObject[] = [
               },
             ]
           },
-
-          // Copy Trading
-          // {
-          //   path: 'copy-trading',
-          //   children: [
-          //     {
-          //       path: 'rating',
-          //       element: <Rating />
-          //     },
-          //     {
-          //       path: 'copier-area',
-          //       element: <CopierArea />
-          //     },
-          //     {
-          //       path: 'master-area',
-          //       element: <MasterArea />
-          //     },
-          //     {
-          //       path: 'terms',
-          //       element: <TermsConditions />
-          //     }
-          //   ]
-          // },
-
 
         ]
       }
