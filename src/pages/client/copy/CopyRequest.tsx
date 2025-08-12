@@ -52,7 +52,8 @@ interface ApiResponse<T> {
 const CopyRequest = () => {
     const [accounts, setAccounts] = useState<Account[]>([]);
     const [copyRequests, setCopyRequests] = useState<CopyRequest[]>([]);
-    const [selectedAccounts, setSelectedAccounts] = useState<Account[]>([]);
+    // const [selectedAccounts, setSelectedAccounts] = useState<Account[]>([]);
+    const [selectedAccount, setSelectedAccount] = useState<Account | null>(null);
     const [selectedCopyType, setSelectedCopyType] = useState<string>('');
     const [loading, setLoading] = useState(false);
     const [fetchingAccounts, setFetchingAccounts] = useState(true);
@@ -62,6 +63,7 @@ const CopyRequest = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+    // Change from array to single Account or null
 
     const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -124,18 +126,24 @@ const CopyRequest = () => {
 
     // Handle account selection
     const handleAccountSelection = (account: Account) => {
-        const isSelected = selectedAccounts.some(acc => acc._id === account._id);
-        if (isSelected) {
-            setSelectedAccounts(selectedAccounts.filter(acc => acc._id !== account._id));
-        } else {
-            setSelectedAccounts([...selectedAccounts, account]);
-        }
+        setSelectedAccount(account);
+        setIsDropdownOpen(false); // Close dropdown after selection
     };
 
+    // Handle account selection
+    // const handleAccountSelection = (account: Account) => {
+    //     const isSelected = selectedAccounts.some(acc => acc._id === account._id);
+    //     if (isSelected) {
+    //         setSelectedAccounts(selectedAccounts.filter(acc => acc._id !== account._id));
+    //     } else {
+    //         setSelectedAccounts([...selectedAccounts, account]);
+    //     }
+    // };
+
     // Remove selected account
-    const removeSelectedAccount = (accountId: string) => {
-        setSelectedAccounts(selectedAccounts.filter(acc => acc._id !== accountId));
-    };
+    // const removeSelectedAccount = (accountId: string) => {
+    //     setSelectedAccounts(selectedAccounts.filter(acc => acc._id !== accountId));
+    // };
 
     // Close dropdown when clicking outside
     useEffect(() => {
@@ -182,8 +190,13 @@ const CopyRequest = () => {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        if (selectedAccounts.length === 0 || !selectedCopyType) {
-            setError('Please select at least one account and copy type');
+        // if (selectedAccounts.length === 0 || !selectedCopyType) {
+        //     setError('Please select at least one account and copy type');
+        //     return;
+        // }
+
+        if (!selectedAccount || !selectedCopyType) {
+            setError('Please select an account and copy type');
             return;
         }
 
@@ -192,10 +205,13 @@ const CopyRequest = () => {
         setSuccess('');
 
         try {
-            const accountIds = selectedAccounts.map(acc => acc._id);
+            // const accountIds = selectedAccounts.map(acc => acc._id);
+            const accountIds = [selectedAccount._id];
             await clientApiService.createCopyRequest(accountIds, selectedCopyType);
             setSuccess('Copy request submitted successfully!');
-            setSelectedAccounts([]);
+            setSelectedAccount(null);
+            // setSelectedAccounts([]);
+
             setSelectedCopyType('');
             // Refresh the requests list
             fetchCopyRequests(1);
@@ -244,7 +260,7 @@ const CopyRequest = () => {
         }
     };
 
-    // Clear messages after 5 seconds
+    // Clear messages after 10 seconds
     useEffect(() => {
         if (success || error) {
             const timer = setTimeout(() => {
@@ -285,7 +301,7 @@ const CopyRequest = () => {
                             </Alert>
                         )}
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 gap-4">
                             {/* Multi-Select Account Dropdown */}
                             <div className="space-y-2">
                                 <label className="text-sm font-medium">Select Accounts *</label>
@@ -296,19 +312,28 @@ const CopyRequest = () => {
                                         disabled={fetchingAccounts}
                                         className="w-full px-3 py-1.5 h-10 border rounded-md bg-background text-left flex items-center justify-between hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
                                     >
-                                        <span className="text-gray-500">
+                                        {/* <span className="text-gray-500">
                                             {fetchingAccounts
                                                 ? "Loading accounts..."
                                                 : selectedAccounts.length === 0
                                                     ? "Choose accounts"
                                                     : `${selectedAccounts.length} account(s) selected`
                                             }
+                                        </span> */}
+
+                                        <span className="text-gray-500">
+                                            {fetchingAccounts
+                                                ? "Loading accounts..."
+                                                : selectedAccount === null
+                                                    ? "Choose account"
+                                                    : `${selectedAccount.mt5Account} selected`
+                                            }
                                         </span>
                                         <ChevronDown className="w-4 h-4" />
                                     </button>
 
                                     {/* Selected Accounts Display */}
-                                    {selectedAccounts.length > 0 && (
+                                    {/* {selectedAccounts.length > 0 && (
                                         <div className="mt-2 flex flex-wrap gap-2">
                                             {selectedAccounts.map((account) => (
                                                 <div
@@ -326,25 +351,49 @@ const CopyRequest = () => {
                                                 </div>
                                             ))}
                                         </div>
+                                    )} */}
+
+                                    {/* Selected Account Display */}
+                                    {selectedAccount && (
+                                        <div className="mt-2">
+                                            <div className="flex items-center gap-1 px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded text-sm w-fit">
+                                                <span>{selectedAccount.mt5Account}</span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setSelectedAccount(null)}
+                                                    className="hover:bg-blue-200 dark:hover:bg-blue-800 rounded"
+                                                >
+                                                    <X className="w-3 h-3" />
+                                                </button>
+                                            </div>
+                                        </div>
                                     )}
 
                                     {/* Dropdown Menu */}
                                     {isDropdownOpen && (
                                         <div className="absolute z-10 w-full mt-1 bg-white dark:bg-gray-800 border border-gray-300 rounded-md shadow-lg max-h-60 overflow-y-auto">
                                             {accounts.map((account) => {
-                                                const isSelected = selectedAccounts.some(acc => acc._id === account._id);
+                                                // const isSelected = selectedAccounts.some(acc => acc._id === account._id);
+                                                const isSelected = selectedAccount?._id === account._id;
                                                 return (
                                                     <div
                                                         key={account._id}
                                                         className="px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer flex items-center gap-2"
                                                         onClick={() => handleAccountSelection(account)}
                                                     >
+
                                                         <input
-                                                            type="checkbox"
+                                                            type="radio"
                                                             checked={isSelected}
                                                             onChange={() => { }}
                                                             className="rounded"
                                                         />
+                                                        {/* <input
+                                                            type="checkbox"
+                                                            checked={isSelected}
+                                                            onChange={() => { }}
+                                                            className="rounded"
+                                                        /> */}
                                                         <div className="flex flex-col">
                                                             <div>
                                                                 <span className="font-medium">{account.mt5Account}</span>
@@ -378,7 +427,8 @@ const CopyRequest = () => {
                         <Button
                             type="submit"
                             className="w-full md:w-auto "
-                            disabled={loading || selectedAccounts.length === 0 || !selectedCopyType}
+                            // disabled={loading || selectedAccounts.length === 0 || !selectedCopyType}
+                            disabled={loading || !selectedAccount || !selectedCopyType}
                         >
                             {loading ? (
                                 <>
@@ -410,8 +460,57 @@ const CopyRequest = () => {
                         </div>
                     ) : (
                         <>
-                            {/* Table Format */}
-                            <div className="overflow-hidden border border-gray-200 dark:border-gray-700 rounded-lg">
+                            {/* Mobile Cards - Show on small screens */}
+                            <div className="block md:hidden space-y-3 -m-2">
+                                {copyRequests.map((request) => (
+                                    <div key={request._id} className="border bg-background rounded-lg p-4 space-y-3">
+                                        <div className="flex justify-between items-start">
+                                            <div>
+                                                <div className="text-sm font-medium">
+                                                    {format(new Date(request.createdAt), 'MMM dd, yyyy')}
+                                                </div>
+                                                <div className="text-xs text-gray-500">
+                                                    {format(new Date(request.createdAt), 'hh:mm a')}
+                                                </div>
+                                            </div>
+                                            {getStatusBadge(request.status)}
+                                        </div>
+
+                                        <div>
+                                            <div className="text-xs text-gray-500 mb-1">Accounts</div>
+                                            <div className="flex flex-wrap gap-1">
+                                                {request.account ? (
+                                                    <div className="text-xs bg-gray-100 dark:bg-gray-700 rounded">
+                                                        {request.account.mt5Account}
+                                                    </div>
+                                                ) : (
+                                                    (request.accounts || []).map((account, index) => (
+                                                        <div key={index} className="text-xs bg-gray-100 dark:bg-gray-700 rounded">
+                                                            {account.mt5Account}
+                                                        </div>
+                                                    ))
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        <div className="flex justify-between items-center">
+                                            <div>
+                                                <div className="text-xs text-gray-500 mb-1">Copy Type</div>
+                                                <Badge variant="outline">{request.copyType}</Badge>
+                                            </div>
+                                            {request.reason && (
+                                                <div className="text-right">
+                                                    <div className="text-xs text-gray-500 mb-1">Reason</div>
+                                                    <span className="text-red-600 text-xs">{request.reason}</span>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+
+                            {/* Desktop Table - Hide on small screens */}
+                            <div className="hidden md:block overflow-hidden border border-gray-200 dark:border-gray-700 rounded-lg">
                                 <table className="w-full">
                                     <thead>
                                         <tr className="border-b bg-gray-50 dark:bg-gray-800">
@@ -466,10 +565,9 @@ const CopyRequest = () => {
                                     </tbody>
                                 </table>
                             </div>
-
                             {/* Pagination */}
                             {totalPages > 1 && (
-                                <div className="flex items-center justify-between mt-6">
+                                <div className="p-6 max-w-7xl mx-auto bg-background min-h-screen">
                                     <div className="text-sm text-gray-500">
                                         Page {currentPage} of {totalPages}
                                     </div>

@@ -188,7 +188,7 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
         ${isMobile
           ? `fixed left-0 top-0 z-50 h-full w-64 transform transition-transform duration-300 ease-in-out ${open ? 'translate-x-0' : '-translate-x-full'
           }`
-          : `${shouldShowExpanded ? "w-64" : "w-20"} transition-all duration-500 ease-in-out`
+          : `${shouldShowExpanded ? "w-56" : "w-20"} transition-all duration-500 ease-in-out`
         } 
         flex flex-col flex-shrink-0 overflow-hidden h-full bg-[#F5F5F5] dark:bg-[#111315]
       `}

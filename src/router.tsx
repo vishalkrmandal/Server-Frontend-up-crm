@@ -62,6 +62,7 @@ import Master from './pages/client/copy/Master';
 import Copier from './pages/client/copy/Copier';
 import TermsConditions from './pages/client/copy/TermsConditions';
 import MasterProfile from './pages/client/copy/MasterProfile';
+import MasterForm from './pages/client/copy/MasterForm';
 
 const routes: RouteObject[] = [
   // Root and default client login routes
@@ -230,12 +231,20 @@ const routes: RouteObject[] = [
                 element: <Rating />
               },
               {
-                path: 'master/:traderId',
-                element: <MasterProfile />
-              },
-              {
                 path: 'master',
                 element: <Master />
+              },
+              {
+                path: 'master/create',
+                element: <MasterForm />
+              },
+              {
+                path: 'master/update/:masterId',
+                element: <MasterForm />
+              },
+              {
+                path: 'master/:traderId',
+                element: <MasterProfile />
               },
               {
                 path: 'copier',

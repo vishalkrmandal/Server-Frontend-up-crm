@@ -29,52 +29,102 @@ const MasterTraderRow: React.FC<MasterTraderRowProps> = ({ trader, onClick }) =>
     };
 
     return (
-        <div
-            className="grid grid-cols-6 gap-4 p-4 border-b bg-card border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-background cursor-pointer transition-colors items-center"
-            onClick={onClick}
-        >
-            <div className="flex items-center gap-3">
-                <div className="relative w-10 h-10 bg-background rounded-full flex items-center justify-center text-lg">
-                    <span>{trader.avatar}</span>
-                    <span className="absolute -bottom-1 -right-1 w-4 h-4 bg-card rounded-full flex items-center justify-center text-xs border border-gray-200 dark:border-gray-600">
-                        {getExpertiseBadge(trader.expertise)}
+        <>
+            {/* Mobile Card View */}
+            <div className="block md:hidden p-4 border-b bg-card border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-background cursor-pointer transition-colors" onClick={onClick}>
+                <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-center gap-3">
+                        <div className="relative w-10 h-10 bg-background rounded-full flex items-center justify-center text-lg">
+                            <span>{trader.avatar}</span>
+                            <span className="absolute -bottom-1 -right-1 w-4 h-4 bg-card rounded-full flex items-center justify-center text-xs border border-gray-200 dark:border-gray-600">
+                                {getExpertiseBadge(trader.expertise)}
+                            </span>
+                        </div>
+                        <div>
+                            <h4 className="font-semibold text-gray-900 dark:text-gray-100 text-sm">{trader.name}</h4>
+                            <p className="text-xs text-gray-500 dark:text-gray-400 capitalize">{trader.expertise.replace('_', ' ')}</p>
+                        </div>
+                    </div>
+                    <span className={`px-2 py-1 rounded-full text-xs font-semibold ${getRiskBadgeColor(trader.riskScore)}`}>
+                        {trader.riskScore} risk
                     </span>
                 </div>
+
+                <div className="grid grid-cols-2 gap-4 mb-3">
+                    <div>
+                        <div className="text-xs text-gray-500 mb-1">Growth</div>
+                        <span className="text-green-600 dark:text-green-400 font-semibold text-sm">{trader.growth}</span>
+                    </div>
+                    <div>
+                        <div className="text-xs text-gray-500 mb-1">Copiers</div>
+                        <div className="flex items-center gap-2">
+                            <span className="font-semibold dark:text-gray-100 text-sm">{trader.copiers}</span>
+                            <div className="flex items-center gap-1 text-green-600 dark:text-green-400">
+                                <TrendingUp size={10} />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="flex justify-between items-center">
+                    <div>
+                        <div className="text-xs text-gray-500 mb-1">Profit & Loss</div>
+                        <span className="text-green-600 dark:text-green-400 font-semibold text-sm">${trader.profitLoss.toLocaleString()}</span>
+                    </div>
+                    <div>
+                        <div className="text-xs text-gray-500 mb-1">Fees</div>
+                        <span className={`font-semibold text-sm ${trader.fees === 'FREE' ? 'text-green-600 dark:text-green-400' : 'text-gray-900 dark:text-gray-100'}`}>
+                            {trader.fees}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            {/* Desktop Row View */}
+            <div className="hidden md:grid grid-cols-6 gap-4 p-4 border-b bg-card border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-background cursor-pointer transition-colors items-center" onClick={onClick}>
+                <div className="flex items-center gap-3">
+                    <div className="relative w-10 h-10 bg-background rounded-full flex items-center justify-center text-lg">
+                        <span>{trader.avatar}</span>
+                        <span className="absolute -bottom-1 -right-1 w-4 h-4 bg-card rounded-full flex items-center justify-center text-xs border border-gray-200 dark:border-gray-600">
+                            {getExpertiseBadge(trader.expertise)}
+                        </span>
+                    </div>
+                    <div>
+                        <h4 className="font-semibold text-gray-900 dark:text-gray-100 text-sm">{trader.name}</h4>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 capitalize">{trader.expertise.replace('_', ' ')}</p>
+                    </div>
+                </div>
+
                 <div>
-                    <h4 className="font-semibold text-gray-900 dark:text-gray-100 text-sm">{trader.name}</h4>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 capitalize">{trader.expertise.replace('_', ' ')}</p>
+                    <span className={`px-2 py-1 rounded-full text-xs font-semibold ${getRiskBadgeColor(trader.riskScore)}`}>
+                        {trader.riskScore} risk
+                    </span>
+                </div>
+
+                <div>
+                    <span className="text-green-600 dark:text-green-400 font-semibold">{trader.growth}</span>
+                </div>
+
+                <div className="flex flex-col gap-1">
+                    <span className="text-green-600 dark:text-green-400 font-semibold">${trader.profitLoss.toLocaleString()}</span>
+                    <span className="text-gray-500 dark:text-gray-400 text-sm">$0</span>
+                </div>
+
+                <div className="flex items-center gap-2">
+                    <span className="font-semibold dark:text-gray-100">{trader.copiers}</span>
+                    <div className="flex items-center gap-1 text-green-600 dark:text-green-400">
+                        <TrendingUp size={12} />
+                        <span className="text-xs">{trader.copiers}</span>
+                    </div>
+                </div>
+
+                <div>
+                    <span className={`font-semibold ${trader.fees === 'FREE' ? 'text-green-600 dark:text-green-400' : 'text-gray-900 dark:text-gray-100'}`}>
+                        {trader.fees}
+                    </span>
                 </div>
             </div>
-
-            <div>
-                <span className={`px-2 py-1 rounded-full text-xs font-semibold ${getRiskBadgeColor(trader.riskScore)}`}>
-                    {trader.riskScore} risk
-                </span>
-            </div>
-
-            <div>
-                <span className="text-green-600 dark:text-green-400 font-semibold">{trader.growth}</span>
-            </div>
-
-            <div className="flex flex-col gap-1">
-                <span className="text-green-600 dark:text-green-400 font-semibold">${trader.profitLoss.toLocaleString()}</span>
-                <span className="text-gray-500 dark:text-gray-400 text-sm">$0</span>
-            </div>
-
-            <div className="flex items-center gap-2">
-                <span className="font-semibold dark:text-gray-100">{trader.copiers}</span>
-                <div className="flex items-center gap-1 text-green-600 dark:text-green-400">
-                    <TrendingUp size={12} />
-                    <span className="text-xs">{trader.copiers}</span>
-                </div>
-            </div>
-
-            <div>
-                <span className={`font-semibold ${trader.fees === 'FREE' ? 'text-green-600 dark:text-green-400' : 'text-gray-900 dark:text-gray-100'}`}>
-                    {trader.fees}
-                </span>
-            </div>
-        </div>
+        </>
     );
 };
 
@@ -376,7 +426,7 @@ const Rating = () => {
     const hasActiveFilters = filters.showFirst !== 'risk_score' || filters.minInvestment || filters.expertise !== 'all';
 
     return (
-        <div className="p-6 max-w-7xl mx-auto bg-background min-h-screen">
+        <div className="p-4 sm:p-6 max-w-7xl mx-auto bg-background min-h-screen">
             <div className="mb-6">
                 <h1 className="text-2xl font-semibold text-gray-900 dark:text-gray-100 mb-2">Master Traders Rating</h1>
                 <p className="text-gray-600 dark:text-gray-400 text-sm">{totalItems} master traders displayed</p>
@@ -550,7 +600,7 @@ const Rating = () => {
             {viewMode === 'list' ? (
                 <div className="bg-background border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden mb-6">
                     <div>
-                        <div className="grid grid-cols-6 gap-4 p-4 bg-background border-b border-gray-200 dark:border-gray-600 text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
+                        <div className="hidden md:grid grid-cols-6 gap-4 p-4 bg-background border-b border-gray-200 dark:border-gray-600 text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
                             <div>Name</div>
                             <div>Risk Score</div>
                             <div>Growth</div>
@@ -569,7 +619,7 @@ const Rating = () => {
                 </div>
 
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 p-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
                     {currentTraders.map((trader) => (
                         <MasterTraderCard
                             key={trader.id}
