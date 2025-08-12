@@ -1,12 +1,15 @@
 import { useState, useEffect } from "react";
-import { ArrowLeftRight, AlertCircle } from "lucide-react";
+import { ArrowLeftRight, AlertCircle, Loader } from "lucide-react";
 import axios from "axios";
 import { toast } from "sonner";
 
 export default function Transfer() {
   const [accounts, setAccounts] = useState<{ _id: string; mt5Account: string; accountType: string; balance: number }[]>([]);
   const [transfers, setTransfers] = useState<{ _id: string; fromAccount?: { mt5Account: string }; toAccount?: { mt5Account: string }; amount: number; status: string; createdAt: string }[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState({
+    accounts: true,
+    transfers: true
+  });
   const [transferring, setTransferring] = useState(false);
   const [formData, setFormData] = useState({
     fromAccountId: "",
@@ -54,7 +57,7 @@ export default function Transfer() {
 
   const fetchUserData = async () => {
     try {
-      setLoading(true);
+      setLoading(prev => ({ ...prev, accounts: true, transfers: true }));
 
       // Trigger account balance update on initial load
       triggerAccountBalanceUpdate();
@@ -99,7 +102,7 @@ export default function Transfer() {
       setAccounts([]);
       setTransfers([]);
     } finally {
-      setLoading(false);
+      setLoading(prev => ({ ...prev, accounts: false, transfers: false }));
     }
   };
 
@@ -189,16 +192,16 @@ export default function Transfer() {
   };
 
   // Show loading state
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary mx-auto"></div>
-          <p className="mt-4">Loading account information...</p>
-        </div>
-      </div>
-    );
-  }
+  // if (loading) {
+  //   return (
+  //     <div className="flex items-center justify-center h-64">
+  //       <div className="text-center">
+  //         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary mx-auto"></div>
+  //         <p className="mt-4">Loading account information...</p>
+  //       </div>
+  //     </div>
+  //   );
+  // }
 
   return (
     <div className="space-y-6">
@@ -305,72 +308,89 @@ export default function Transfer() {
           </form>
         </div>
 
+
         <div className="rounded-lg border bg-card p-6 shadow-sm">
-          <h2 className="text-lg font-medium">Account Balances</h2>
-          <div className="mt-4 space-y-4 max-h-96 overflow-y-auto">
-            {accounts && accounts.length > 0 ? accounts.map((account) => (
-              <div className="rounded-lg border p-4" key={account._id}>
-                <div className="flex items-center justify-between">
-                  <h3 className="font-medium">{account.mt5Account}</h3>
-                  <span className="rounded-md bg-secondary px-2 py-1 text-xs">{account.accountType}</span>
-                </div>
-                <div className="mt-2 flex items-center justify-between">
-                  <p className="text-sm text-muted-foreground">Available Balance</p>
-                  <p className="text-lg font-bold">{formatCurrency(account.balance)}</p>
-                </div>
+          {loading.accounts ? (
+            <div className="flex justify-center items-center py-12">
+              <Loader className="h-8 w-8 animate-spin text-muted-foreground" />
+            </div>
+          ) : (
+            <>
+              <h2 className="text-lg font-medium">Account Balances</h2>
+              <div className="mt-4 space-y-4 max-h-96 overflow-y-auto">
+                {accounts && accounts.length > 0 ? accounts.map((account) => (
+                  <div className="rounded-lg border p-4" key={account._id}>
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-medium">{account.mt5Account}</h3>
+                      <span className="rounded-md bg-secondary px-2 py-1 text-xs">{account.accountType}</span>
+                    </div>
+                    <div className="mt-2 flex items-center justify-between">
+                      <p className="text-sm text-muted-foreground">Available Balance</p>
+                      <p className="text-lg font-bold">{formatCurrency(account.balance)}</p>
+                    </div>
+                  </div>
+                )) : (
+                  <div className="text-center py-8 text-muted-foreground">
+                    No trading accounts found.
+                  </div>
+                )}
               </div>
-            )) : (
-              <div className="text-center py-8 text-muted-foreground">
-                No trading accounts found.
-              </div>
-            )}
-          </div>
+            </>
+          )}
         </div>
       </div>
 
       <div className="rounded-lg border bg-card p-6 shadow-sm">
-        <h2 className="text-lg font-medium">Recent Transfers</h2>
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b">
-                <th className="pb-2 text-left font-medium">Date</th>
-                <th className="pb-2 text-left font-medium">From</th>
-                <th className="pb-2 text-left font-medium">To</th>
-                <th className="pb-2 text-left font-medium">Amount</th>
-                <th className="pb-2 text-left font-medium">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {transfers && transfers.length > 0 ? (
-                transfers.map((transfer) => (
-                  <tr key={transfer._id} className="border-b last:border-0">
-                    <td className="py-3 text-sm">{formatDate(transfer.createdAt)}</td>
-                    <td className="py-3 text-sm">{transfer.fromAccount?.mt5Account || "Unknown"}</td>
-                    <td className="py-3 text-sm">{transfer.toAccount?.mt5Account || "Unknown"}</td>
-                    <td className="py-3 text-sm">{formatCurrency(transfer.amount)}</td>
-                    <td className="py-3 text-sm">
-                      <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${transfer.status === 'Completed'
-                        ? 'bg-green-100 text-green-800 dark:bg-green-800/20 dark:text-green-400'
-                        : transfer.status === 'Failed'
-                          ? 'bg-red-100 text-red-800 dark:bg-red-800/20 dark:text-red-400'
-                          : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-800/20 dark:text-yellow-400'
-                        }`}>
-                        {transfer.status}
-                      </span>
-                    </td>
+        {loading.transfers ? (
+          <div className="flex justify-center items-center py-12">
+            <Loader className="h-8 w-8 animate-spin text-muted-foreground" />
+          </div>
+        ) : (
+          <>
+            <h2 className="text-lg font-medium">Recent Transfers</h2>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b">
+                    <th className="pb-2 text-left font-medium">Date</th>
+                    <th className="pb-2 text-left font-medium">From</th>
+                    <th className="pb-2 text-left font-medium">To</th>
+                    <th className="pb-2 text-left font-medium">Amount</th>
+                    <th className="pb-2 text-left font-medium">Status</th>
                   </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan={5} className="py-6 text-center text-muted-foreground">
-                    No recent transfers found.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+                </thead>
+                <tbody>
+                  {transfers && transfers.length > 0 ? (
+                    transfers.map((transfer) => (
+                      <tr key={transfer._id} className="border-b last:border-0">
+                        <td className="py-3 text-sm">{formatDate(transfer.createdAt)}</td>
+                        <td className="py-3 text-sm">{transfer.fromAccount?.mt5Account || "Unknown"}</td>
+                        <td className="py-3 text-sm">{transfer.toAccount?.mt5Account || "Unknown"}</td>
+                        <td className="py-3 text-sm">{formatCurrency(transfer.amount)}</td>
+                        <td className="py-3 text-sm">
+                          <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${transfer.status === 'Completed'
+                            ? 'bg-green-100 text-green-800 dark:bg-green-800/20 dark:text-green-400'
+                            : transfer.status === 'Failed'
+                              ? 'bg-red-100 text-red-800 dark:bg-red-800/20 dark:text-red-400'
+                              : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-800/20 dark:text-yellow-400'
+                            }`}>
+                            {transfer.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan={5} className="py-6 text-center text-muted-foreground">
+                        No recent transfers found.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

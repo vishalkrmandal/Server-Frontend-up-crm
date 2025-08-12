@@ -2,19 +2,78 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ExternalLink, TrendingUp } from 'lucide-react';
-import { mockMasterTraders, type MasterTrader } from './data/masterTradersData';
+// Add these imports
+import { getMasterDetails, type MasterTrader } from './copyRatingApi';
 import ActivityChart from './components/ActivityChart';
 
 const MasterProfile = () => {
     const { traderId } = useParams<{ traderId: string }>();
     const navigate = useNavigate();
     const [trader, setTrader] = useState<MasterTrader | null>(null);
-    const [performancePeriod, setPerformancePeriod] = useState<'2W' | '1M' | '3M' | '6M' | 'ALL'>('3M');
+    const [performancePeriod, setPerformancePeriod] = useState<'1W' | '1M' | '3M' | '6M' | 'ALL'>('3M');
+
+    // Replace the existing useEffect with this:
+    const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
-        const foundTrader = mockMasterTraders.find(t => t.id === traderId);
-        setTrader(foundTrader || null);
+        const fetchTraderDetails = async () => {
+            if (!traderId) return;
+
+            try {
+                setIsLoading(true);
+                const response = await getMasterDetails(traderId);
+                setTrader(response.data);
+            } catch (error) {
+                console.error('Failed to fetch trader details:', error);
+                setTrader(null);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchTraderDetails();
     }, [traderId]);
+
+    if (isLoading) {
+        return (
+            <div className="min-h-screen bg-background p-6">
+                <div className="max-w-6xl mx-auto">
+                    {/* Header skeleton */}
+                    <div className="mb-6">
+                        <div className="w-32 h-10 bg-gray-200 dark:bg-gray-700 rounded-md animate-pulse"></div>
+                    </div>
+
+                    {/* Main content skeleton */}
+                    <div className="bg-card border border-gray-200 dark:border-gray-700 rounded-xl p-6 mb-6">
+                        <div className="flex flex-col lg:flex-row gap-6">
+                            <div className="w-20 h-20 bg-gray-200 dark:bg-gray-700 rounded-full animate-pulse"></div>
+                            <div className="flex-1 space-y-4">
+                                <div className="w-48 h-8 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                                <div className="w-32 h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                                    {[1, 2, 3, 4].map(i => (
+                                        <div key={i} className="space-y-2">
+                                            <div className="w-16 h-3 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                                            <div className="w-20 h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Additional skeleton sections */}
+                    <div className="bg-card border border-gray-200 dark:border-gray-700 rounded-xl p-6 mb-6">
+                        <div className="w-64 h-6 bg-gray-200 dark:bg-gray-700 rounded animate-pulse mb-4"></div>
+                        <div className="space-y-2">
+                            <div className="w-full h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                            <div className="w-3/4 h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+    }
 
     if (!trader) {
         return (
@@ -140,7 +199,7 @@ const MasterProfile = () => {
                     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
                         <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Performance</h3>
                         <div className="flex gap-1 flex-wrap">
-                            {['2W', '1M', '3M', '6M', 'ALL'].map(period => (
+                            {['1W', '1M', '3M', '6M', 'ALL'].map(period => (
                                 <button
                                     key={period}
                                     onClick={() => setPerformancePeriod(period as any)}
@@ -158,15 +217,15 @@ const MasterProfile = () => {
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                         <div>
                             <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">Profit</p>
-                            <p className="text-xl font-semibold text-green-600 dark:text-green-400">{trader.performance.profit}</p>
+                            <p className="text-xl font-semibold text-green-600 dark:text-green-400">{trader.performance?.profit}</p>
                         </div>
                         <div>
                             <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">Copier</p>
                             <div className="flex items-center gap-2">
-                                <span className="text-xl font-semibold text-gray-900 dark:text-gray-100">{trader.performance.copier}</span>
+                                <span className="text-xl font-semibold text-gray-900 dark:text-gray-100">{trader.performance?.copier}</span>
                                 <div className="flex items-center gap-1 text-green-600 dark:text-green-400">
                                     <TrendingUp size={12} />
-                                    <span className="text-sm">{trader.performance.copier}</span>
+                                    <span className="text-sm">{trader.performance?.copier}</span>
                                 </div>
                             </div>
                         </div>
@@ -174,7 +233,7 @@ const MasterProfile = () => {
                             <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">Profit And Loss</p>
                             <div className="flex justify-between items-center">
                                 <span className="text-xl font-semibold text-green-600 dark:text-green-400">
-                                    ${trader.performance.profitAndLoss}
+                                    ${trader.performance?.profitAndLoss}
                                 </span>
                                 <span className="text-gray-500 dark:text-gray-400">$0</span>
                             </div>
@@ -189,21 +248,21 @@ const MasterProfile = () => {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Unrealized Profit</p>
-                                <p className={`font-semibold ${trader.accountDetails.unrealizedProfit >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
-                                    ${trader.accountDetails.unrealizedProfit}
+                                <p className={`font-semibold ${trader.accountDetails?.unrealizedProfit !== undefined && trader.accountDetails?.unrealizedProfit >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+                                    ${trader.accountDetails?.unrealizedProfit ?? 0}
                                 </p>
                             </div>
                             <div>
                                 <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Account Balance</p>
-                                <p className="font-semibold text-gray-900 dark:text-gray-100">${trader.accountDetails.accountBalance}</p>
+                                <p className="font-semibold text-gray-900 dark:text-gray-100">${trader.accountDetails?.accountBalance}</p>
                             </div>
                             <div>
                                 <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Master Trader Bonus</p>
-                                <p className="font-semibold text-gray-900 dark:text-gray-100">${trader.accountDetails.masterTraderBonus}</p>
+                                <p className="font-semibold text-gray-900 dark:text-gray-100">${trader.accountDetails?.masterTraderBonus}</p>
                             </div>
                             <div>
                                 <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Lever</p>
-                                <p className="font-semibold text-gray-900 dark:text-gray-100">1:{trader.accountDetails.lever}</p>
+                                <p className="font-semibold text-gray-900 dark:text-gray-100">1:{trader.accountDetails?.lever}</p>
                             </div>
                         </div>
                     </div>
@@ -214,12 +273,12 @@ const MasterProfile = () => {
                             <div>
                                 <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Maximum Unrealized Loss</p>
                                 <p className="font-semibold text-red-600 dark:text-red-400">
-                                    ${trader.riskManagement.maxUnrealizedLoss.toLocaleString()}
+                                    ${trader.riskManagement?.maxUnrealizedLoss.toLocaleString()}
                                 </p>
                             </div>
                             <div>
                                 <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Maximum Loss Duration</p>
-                                <p className="font-semibold text-gray-900 dark:text-gray-100">{trader.riskManagement.maxLossDuration}</p>
+                                <p className="font-semibold text-gray-900 dark:text-gray-100">{trader.riskManagement?.maxLossDuration}</p>
                             </div>
                         </div>
                     </div>
@@ -230,7 +289,7 @@ const MasterProfile = () => {
                     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
                         <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Activity</h3>
                         <div className="flex gap-1 flex-wrap">
-                            {['2W', '1M', '3M', '6M', 'ALL'].map(period => (
+                            {['1W', '1M', '3M', '6M', 'ALL'].map(period => (
                                 <button
                                     key={period}
                                     onClick={() => setPerformancePeriod(period as any)}
@@ -246,7 +305,11 @@ const MasterProfile = () => {
                     </div>
 
                     <ActivityChart
-                        data={trader.activityData[performancePeriod]}
+                        data={
+                            trader.activityData?.[performancePeriod]
+                                ? trader.activityData[performancePeriod].map(({ date, value }) => ({ date, value }))
+                                : []
+                        }
                         period={performancePeriod}
                     />
                 </div>
@@ -275,8 +338,8 @@ const MasterProfile = () => {
                             <div>PROFIT</div>
                         </div>
 
-                        {trader.trades.length > 0 ? (
-                            trader.trades.map((trade) => (
+                        {(trader.trades?.length ?? 0) > 0 ? (
+                            trader.trades?.map((trade) => (
                                 <div key={trade.id} className="grid grid-cols-4 gap-4 p-3 border-b border-gray-100 dark:border-gray-700 last:border-b-0 items-center">
                                     <div>
                                         <div className="text-xs text-gray-500 dark:text-gray-400 mb-1">{trade.openTime.split(' ')[0]}</div>

@@ -2,7 +2,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, Filter, Grid, List, ChevronDown, TrendingUp, ChevronUp } from 'lucide-react';
-import { mockMasterTraders, type MasterTrader, type FilterOptions, type ViewMode } from './data/masterTradersData';
+
+import { getAllMasters, type MasterTrader, type FilterOptions, type ViewMode } from './copyRatingApi';
 
 // Master Trader Row Component
 interface MasterTraderRowProps {
@@ -342,7 +343,11 @@ const Rating = () => {
     const [viewMode, setViewMode] = useState<ViewMode>('list');
     const [searchTerm, setSearchTerm] = useState('');
     const [showFilter, setShowFilter] = useState(false);
-    const [filteredTraders, setFilteredTraders] = useState<MasterTrader[]>(mockMasterTraders);
+
+    const [filteredTraders, setFilteredTraders] = useState<MasterTrader[]>([]);
+    const [allTraders, setAllTraders] = useState<MasterTrader[]>([]);
+    const [isLoadingTraders, setIsLoadingTraders] = useState(true);
+
     const [currentPage, setCurrentPage] = useState(1);
     const [itemsPerPage, setItemsPerPage] = useState(10);
     const [filters, setFilters] = useState<FilterOptions>({
@@ -359,9 +364,28 @@ const Rating = () => {
     const endIndex = startIndex + itemsPerPage;
     const currentTraders = filteredTraders.slice(startIndex, endIndex);
 
+
+    useEffect(() => {
+        const fetchTraders = async () => {
+            try {
+                setIsLoadingTraders(true);
+                const response = await getAllMasters();
+                setAllTraders(response.data);
+                setFilteredTraders(response.data);
+            } catch (error) {
+                console.error('Failed to fetch traders:', error);
+                // You might want to show an error toast here
+            } finally {
+                setIsLoadingTraders(false);
+            }
+        };
+
+        fetchTraders();
+    }, []);
+
     // Apply filters and search
     useEffect(() => {
-        let filtered = [...mockMasterTraders];
+        let filtered = [...allTraders];
 
         // Search filter
         if (searchTerm) {
@@ -399,7 +423,7 @@ const Rating = () => {
 
         setFilteredTraders(filtered);
         setCurrentPage(1); // Reset to first page when filters change
-    }, [searchTerm, filters]);
+    }, [searchTerm, filters, allTraders]);
 
     const handleTraderClick = (traderId: string) => {
         navigate(`/client/copy-trading/master/${traderId}`);
@@ -595,41 +619,139 @@ const Rating = () => {
                 </div>
             )}
 
-            {/* Traders List/Grid */}
-
-            {viewMode === 'list' ? (
-                <div className="bg-background border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden mb-6">
-                    <div>
-                        <div className="hidden md:grid grid-cols-6 gap-4 p-4 bg-background border-b border-gray-200 dark:border-gray-600 text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
-                            <div>Name</div>
-                            <div>Risk Score</div>
-                            <div>Growth</div>
-                            <div>Profit and Loss</div>
-                            <div>Copier</div>
-                            <div>Fees</div>
+            {/* Loading State */}
+            {isLoadingTraders ? (
+                <div className="space-y-4">
+                    {viewMode === 'list' ? (
+                        <div className="bg-background border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden mb-6">
+                            <div className="hidden md:grid grid-cols-6 gap-4 p-4 bg-background border-b border-gray-200 dark:border-gray-600 text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
+                                <div>Name</div>
+                                <div>Risk Score</div>
+                                <div>Growth</div>
+                                <div>Profit and Loss</div>
+                                <div>Copier</div>
+                                <div>Fees</div>
+                            </div>
+                            {[...Array(itemsPerPage)].map((_, index) => (
+                                <div key={index} className="hidden md:grid grid-cols-6 gap-4 p-4 border-b border-gray-100 dark:border-gray-700 items-center">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-10 h-10 bg-gray-200 dark:bg-gray-700 rounded-full animate-pulse"></div>
+                                        <div className="space-y-2">
+                                            <div className="w-24 h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                                            <div className="w-16 h-3 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                                        </div>
+                                    </div>
+                                    <div className="w-16 h-6 bg-gray-200 dark:bg-gray-700 rounded-full animate-pulse"></div>
+                                    <div className="w-12 h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                                    <div className="w-16 h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                                    <div className="w-12 h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                                    <div className="w-12 h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                                </div>
+                            ))}
+                            {/* Mobile skeleton */}
+                            <div className="block md:hidden">
+                                {[...Array(itemsPerPage)].map((_, index) => (
+                                    <div key={index} className="p-4 border-b border-gray-100 dark:border-gray-700">
+                                        <div className="flex items-start justify-between mb-3">
+                                            <div className="flex items-center gap-3">
+                                                <div className="w-10 h-10 bg-gray-200 dark:bg-gray-700 rounded-full animate-pulse"></div>
+                                                <div className="space-y-2">
+                                                    <div className="w-20 h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                                                    <div className="w-16 h-3 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                                                </div>
+                                            </div>
+                                            <div className="w-16 h-6 bg-gray-200 dark:bg-gray-700 rounded-full animate-pulse"></div>
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-4">
+                                            <div className="w-12 h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                                            <div className="w-12 h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                                            <div className="w-16 h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                                            <div className="w-12 h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
                         </div>
-                        {currentTraders.map((trader) => (
-                            <MasterTraderRow
-                                key={trader.id}
-                                trader={trader}
-                                onClick={() => handleTraderClick(trader.id)}
-                            />
-                        ))}
-                    </div>
+                    ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                            {[...Array(itemsPerPage)].map((_, index) => (
+                                <div key={index} className="bg-card border border-gray-200 dark:border-gray-700 rounded-lg p-5">
+                                    <div className="flex items-start justify-between mb-4">
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-12 h-12 bg-gray-200 dark:bg-gray-700 rounded-full animate-pulse"></div>
+                                            <div className="space-y-2">
+                                                <div className="w-24 h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                                                <div className="w-20 h-3 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                                            </div>
+                                        </div>
+                                        <div className="w-16 h-6 bg-gray-200 dark:bg-gray-700 rounded-full animate-pulse"></div>
+                                    </div>
+                                    <div className="grid grid-cols-3 gap-4 mb-4">
+                                        <div className="text-center space-y-2">
+                                            <div className="w-12 h-3 bg-gray-200 dark:bg-gray-700 rounded animate-pulse mx-auto"></div>
+                                            <div className="w-16 h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse mx-auto"></div>
+                                        </div>
+                                        <div className="text-center space-y-2">
+                                            <div className="w-12 h-3 bg-gray-200 dark:bg-gray-700 rounded animate-pulse mx-auto"></div>
+                                            <div className="w-8 h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse mx-auto"></div>
+                                        </div>
+                                        <div className="text-center space-y-2">
+                                            <div className="w-12 h-3 bg-gray-200 dark:bg-gray-700 rounded animate-pulse mx-auto"></div>
+                                            <div className="w-12 h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse mx-auto"></div>
+                                        </div>
+                                    </div>
+                                    <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
+                                        <div className="w-20 h-3 bg-gray-200 dark:bg-gray-700 rounded animate-pulse mb-2"></div>
+                                        <div className="flex justify-between items-center">
+                                            <div className="w-20 h-5 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                                            <div className="w-8 h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
                 </div>
-
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-                    {currentTraders.map((trader) => (
-                        <MasterTraderCard
-                            key={trader.id}
-                            trader={trader}
-                            onClick={() => handleTraderClick(trader.id)}
-                        />
-                    ))}
-                </div>
-            )}
+                <>
 
+                    {/* Traders List/Grid */}
+
+                    {viewMode === 'list' ? (
+                        <div className="bg-background border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden mb-6">
+                            <div>
+                                <div className="hidden md:grid grid-cols-6 gap-4 p-4 bg-background border-b border-gray-200 dark:border-gray-600 text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
+                                    <div>Name</div>
+                                    <div>Risk Score</div>
+                                    <div>Growth</div>
+                                    <div>Profit and Loss</div>
+                                    <div>Copier</div>
+                                    <div>Fees</div>
+                                </div>
+                                {currentTraders.map((trader) => (
+                                    <MasterTraderRow
+                                        key={trader.id}
+                                        trader={trader}
+                                        onClick={() => handleTraderClick(trader.id)}
+                                    />
+                                ))}
+                            </div>
+                        </div>
+
+                    ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                            {currentTraders.map((trader) => (
+                                <MasterTraderCard
+                                    key={trader.id}
+                                    trader={trader}
+                                    onClick={() => handleTraderClick(trader.id)}
+                                />
+                            ))}
+                        </div>
+                    )}
+
+                </>
+            )}
             {/* Pagination */}
             <Pagination
                 currentPage={currentPage}

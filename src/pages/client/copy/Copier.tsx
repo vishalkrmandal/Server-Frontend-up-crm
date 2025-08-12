@@ -1,7 +1,11 @@
 // Frontend/src/pages/client/copy/Copier.tsx
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Eye, StopCircle, TrendingUp, TrendingDown, DollarSign, Users } from 'lucide-react';
+import {
+    Eye, StopCircle, TrendingUp,
+    // TrendingDown,
+    DollarSign, Users
+} from 'lucide-react';
 import axios from 'axios';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -54,8 +58,8 @@ interface TradeData {
 
 const Copier = () => {
     const [copiers, setCopiers] = useState<CopierData[]>([]);
-    const [selectedCopier, setSelectedCopier] = useState<string | null>(null);
-    const [selectedMaster, setSelectedMaster] = useState<string | null>(null);
+    // const [selectedCopier, setSelectedCopier] = useState<string | null>(null);
+    // const [selectedMaster, setSelectedMaster] = useState<string | null>(null);
     const [trades, setTrades] = useState<TradeData[]>([]);
     // const [loading, setLoading] = useState(true);
     const [tradesLoading, setTradesLoading] = useState(false);
@@ -110,14 +114,18 @@ const Copier = () => {
         }
     };
 
-    const handleViewTrades = (copierId: string, masterId: string, masterNickname: string) => {
-        setSelectedCopier(copierId);
-        setSelectedMaster(masterId);
+    const handleViewTrades = (copierId: string, masterId: string,
+        // masterNickname: string
+    ) => {
+        // setSelectedCopier(copierId);
+        // setSelectedMaster(masterId);
         setShowTrades(true);
         fetchTrades(copierId, masterId);
     };
 
-    const handleStopCopying = async (copierId: string, masterId: string, accountId: string) => {
+    const handleStopCopying = async (
+        // copierId: string,
+        masterId: string, accountId: string) => {
         if (!confirm('Are you sure you want to stop copying this master? All open positions will be closed.')) {
             return;
         }
@@ -154,15 +162,15 @@ const Copier = () => {
         }).format(amount);
     };
 
-    const formatDate = (dateString: string) => {
-        return new Date(dateString).toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-        });
-    };
+    // const formatDate = (dateString: string) => {
+    //     return new Date(dateString).toLocaleDateString('en-US', {
+    //         year: 'numeric',
+    //         month: 'short',
+    //         day: 'numeric',
+    //         hour: '2-digit',
+    //         minute: '2-digit'
+    //     });
+    // };
 
     // Show trades view
     if (showTrades) {
@@ -439,7 +447,7 @@ const Copier = () => {
                                                             onClick={() => handleViewTrades(
                                                                 copier._id,
                                                                 master.masterId._id,
-                                                                master.masterId.nickname
+                                                                // master.masterId.nickname
                                                             )}
                                                             className="bg-blue-100 hover:bg-blue-200 dark:bg-blue-900 dark:hover:bg-blue-800 text-blue-700 dark:text-blue-300 px-3 py-1.5 rounded-md flex items-center gap-1 transition-colors"
                                                         >
@@ -450,7 +458,7 @@ const Copier = () => {
                                                             onClick={() => handleStopCopying(
                                                                 copier._id,
                                                                 master.masterId._id,
-                                                                copier.accountDetails.accountNumber
+                                                                // copier.accountDetails.accountNumber
                                                             )}
                                                             className="bg-red-100 hover:bg-red-200 dark:bg-red-900 dark:hover:bg-red-800 text-red-700 dark:text-red-300 px-3 py-1.5 rounded-md flex items-center gap-1 transition-colors"
                                                         >

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronDown, Edit, Plus, Users, TrendingUp, DollarSign } from 'lucide-react';
+import { ChevronDown, Edit, Plus, Users, TrendingUp, DollarSign, Loader } from 'lucide-react';
 import axios from 'axios';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -36,7 +36,7 @@ interface MasterData {
 
 const Master = () => {
     const [masters, setMasters] = useState<MasterData[]>([]);
-    // const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState({ masters: true });
     const [expandedMaster, setExpandedMaster] = useState<string | null>(null);
     const { getToken } = useAuth();
     const navigate = useNavigate();
@@ -47,7 +47,7 @@ const Master = () => {
 
     const fetchMasters = async () => {
         try {
-            // setLoading(true);
+            setLoading(prev => ({ ...prev, masters: true }));
             const token = getToken('client');
             const response = await axios.get(`${API_URL}/api/copy-trade/masters`, {
                 headers: {
@@ -61,7 +61,7 @@ const Master = () => {
         } catch (error) {
             console.error('Error fetching masters:', error);
         } finally {
-            // setLoading(false);
+            setLoading(prev => ({ ...prev, masters: false }));
         }
     };
 
@@ -86,7 +86,7 @@ const Master = () => {
 
     // if (loading) {
     //     return (
-    //         <div className="flex items-center justify-center min-h-screen bg-white dark:bg-gray-900">
+    //         <div className="flex items-center justify-center min-h-screen bg-background">
     //             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 dark:border-blue-400"></div>
     //         </div>
     //     );
@@ -169,168 +169,176 @@ const Master = () => {
 
                 {/* Masters Table */}
                 <div className="bg-card rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
-                    <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-card">
-                        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Your Master Accounts</h2>
-                    </div>
-
-                    {masters.length === 0 ? (
-                        <div className="text-center py-12">
-                            <Users className="mx-auto h-12 w-12 text-gray-400 dark:text-gray-500" />
-                            <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-white">No master accounts</h3>
-                            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Get started by creating your first master account.</p>
-                            <div className="mt-6">
-                                <button
-                                    onClick={handleCreateMaster}
-                                    className="bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-colors"
-                                >
-                                    Create Master Account
-                                </button>
-                            </div>
+                    {loading.masters ? (
+                        <div className="flex justify-center items-center py-12">
+                            <Loader className="h-8 w-8 animate-spin text-muted-foreground" />
                         </div>
                     ) : (
-                        <div className="overflow-x-auto">
-                            <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                                <thead className="bg-card">
-                                    <tr>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                                            Nickname
-                                        </th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                                            Account Number
-                                        </th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                                            Commission
-                                        </th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                                            Copiers
-                                        </th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                                            Actions
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody className="bg-card divide-y divide-gray-200 dark:divide-gray-700">
-                                    {masters.map((master) => (
-                                        <React.Fragment key={master._id}>
-                                            <tr className="hover:bg-gray-100 dark:hover:bg-background transition-colors">
-                                                <td className="px-6 py-4 whitespace-nowrap">
-                                                    <div className="flex items-center">
-                                                        <div>
-                                                            <div className="text-sm font-medium text-gray-900 dark:text-white">
-                                                                {master.nickname}
-                                                            </div>
-                                                            {master.freeTrialEnabled && (
-                                                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400 mt-1">
-                                                                    Free Trial
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
-                                                    {master.accountDetails?.mt5Account}
-                                                </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
-                                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-400">
-                                                        {master.commission}%
-                                                    </span>
-                                                </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
-                                                    <div className="flex items-center">
-                                                        <span className="text-lg font-semibold">{master.totalCopiers}</span>
-                                                        <Users size={16} className="ml-2 text-gray-400 dark:text-gray-500" />
-                                                    </div>
-                                                </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                                    <div className="flex items-center space-x-2">
-                                                        <button
-                                                            onClick={() => handleUpdateMaster(master.accountDetails?.mt5Account)}
-                                                            className="bg-blue-100 hover:bg-blue-200 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-400 px-3 py-1.5 rounded-md flex items-center gap-1 transition-colors"
-                                                        >
-                                                            <Edit size={14} />
-                                                            Update
-                                                        </button>
-                                                        <div className="relative">
-                                                            <button
-                                                                onClick={() => toggleCopierDetails(master._id)}
-                                                                className="bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 px-3 py-1.5 rounded-md flex items-center gap-1 transition-colors"
-                                                            >
-                                                                View Copiers
-                                                                <ChevronDown
-                                                                    size={14}
-                                                                    className={`transform transition-transform ${expandedMaster === master._id ? 'rotate-180' : ''
-                                                                        }`}
-                                                                />
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                </td>
-                                            </tr>
+                        <>
+                            <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-card">
+                                <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Your Master Accounts</h2>
+                            </div>
 
-                                            {/* Expanded Copier Details */}
-                                            {expandedMaster === master._id && (
-                                                <tr>
-                                                    <td colSpan={5} className="px-6 py-4 bg-card border-t border-gray-200 dark:border-gray-600">
-                                                        <div className="space-y-4">
-                                                            <h4 className="font-medium text-gray-900 dark:text-white flex items-center gap-2">
-                                                                <Users size={16} className="text-blue-600 dark:text-blue-400" />
-                                                                Copier Details
-                                                            </h4>
-                                                            {master.copiers.length === 0 ? (
-                                                                <div className="text-center py-8">
-                                                                    <Users className="mx-auto h-8 w-8 text-gray-400 dark:text-gray-500 mb-3" />
-                                                                    <p className="text-sm text-gray-500 dark:text-gray-400">No copiers yet</p>
+                            {masters.length === 0 ? (
+                                <div className="text-center py-12">
+                                    <Users className="mx-auto h-12 w-12 text-gray-400 dark:text-gray-500" />
+                                    <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-white">No master accounts</h3>
+                                    <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Get started by creating your first master account.</p>
+                                    <div className="mt-6">
+                                        <button
+                                            onClick={handleCreateMaster}
+                                            className="bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-colors"
+                                        >
+                                            Create Master Account
+                                        </button>
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="overflow-x-auto">
+                                    <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                                        <thead className="bg-card">
+                                            <tr>
+                                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                                                    Nickname
+                                                </th>
+                                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                                                    Account Number
+                                                </th>
+                                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                                                    Commission
+                                                </th>
+                                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                                                    Copiers
+                                                </th>
+                                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                                                    Actions
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="bg-card divide-y divide-gray-200 dark:divide-gray-700">
+                                            {masters.map((master) => (
+                                                <React.Fragment key={master._id}>
+                                                    <tr className="hover:bg-gray-100 dark:hover:bg-background transition-colors">
+                                                        <td className="px-6 py-4 whitespace-nowrap">
+                                                            <div className="flex items-center">
+                                                                <div>
+                                                                    <div className="text-sm font-medium text-gray-900 dark:text-white">
+                                                                        {master.nickname}
+                                                                    </div>
+                                                                    {master.freeTrialEnabled && (
+                                                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400 mt-1">
+                                                                            Free Trial
+                                                                        </span>
+                                                                    )}
                                                                 </div>
-                                                            ) : (
-                                                                <div className="grid gap-4">
-                                                                    {master.copiers
-                                                                        .filter(copier => copier.status === 'active')
-                                                                        .map((copier, index) => (
-                                                                            <div key={index} className="bg-card p-4 rounded-lg border border-gray-200 dark:border-gray-600 hover:shadow-md transition-all">
-                                                                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
-                                                                                    <div>
-                                                                                        <p className="font-medium text-gray-900 dark:text-white">
-                                                                                            {copier.copierUserId.firstname} {copier.copierUserId.lastname}
-                                                                                        </p>
-                                                                                        <p className="text-gray-500 dark:text-gray-400">
-                                                                                            Account: {copier.copierAccountId.accountNumber}
-                                                                                        </p>
-                                                                                    </div>
-                                                                                    <div>
-                                                                                        <p className="text-gray-600 dark:text-gray-400 text-xs uppercase tracking-wide mb-1">Balance</p>
-                                                                                        <p className="font-semibold text-gray-900 dark:text-white">
-                                                                                            {formatCurrency(copier.copierAccountId.balance)}
-                                                                                        </p>
-                                                                                    </div>
-                                                                                    <div>
-                                                                                        <p className="text-gray-600 dark:text-gray-400 text-xs uppercase tracking-wide mb-1">Profit</p>
-                                                                                        <p className={`font-semibold ${copier.currentProfit >= 0
-                                                                                            ? 'text-green-600 dark:text-green-400'
-                                                                                            : 'text-red-600 dark:text-red-400'
-                                                                                            }`}>
-                                                                                            {formatCurrency(copier.currentProfit)}
-                                                                                        </p>
-                                                                                    </div>
-                                                                                    <div>
-                                                                                        <p className="text-gray-600 dark:text-gray-400 text-xs uppercase tracking-wide mb-1">Commission Paid</p>
-                                                                                        <p className="font-semibold text-yellow-600 dark:text-yellow-400">
-                                                                                            {formatCurrency(copier.totalCommissionPaid)}
-                                                                                        </p>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                        ))}
+                                                            </div>
+                                                        </td>
+                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                                                            {master.accountDetails?.mt5Account}
+                                                        </td>
+                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                                                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-400">
+                                                                {master.commission}%
+                                                            </span>
+                                                        </td>
+                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                                                            <div className="flex items-center">
+                                                                <span className="text-lg font-semibold">{master.totalCopiers}</span>
+                                                                <Users size={16} className="ml-2 text-gray-400 dark:text-gray-500" />
+                                                            </div>
+                                                        </td>
+                                                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                                            <div className="flex items-center space-x-2">
+                                                                <button
+                                                                    onClick={() => handleUpdateMaster(master.accountDetails?.mt5Account)}
+                                                                    className="bg-blue-100 hover:bg-blue-200 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-400 px-3 py-1.5 rounded-md flex items-center gap-1 transition-colors"
+                                                                >
+                                                                    <Edit size={14} />
+                                                                    Update
+                                                                </button>
+                                                                <div className="relative">
+                                                                    <button
+                                                                        onClick={() => toggleCopierDetails(master._id)}
+                                                                        className="bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 px-3 py-1.5 rounded-md flex items-center gap-1 transition-colors"
+                                                                    >
+                                                                        View Copiers
+                                                                        <ChevronDown
+                                                                            size={14}
+                                                                            className={`transform transition-transform ${expandedMaster === master._id ? 'rotate-180' : ''
+                                                                                }`}
+                                                                        />
+                                                                    </button>
                                                                 </div>
-                                                            )}
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            )}
-                                        </React.Fragment>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+
+                                                    {/* Expanded Copier Details */}
+                                                    {expandedMaster === master._id && (
+                                                        <tr>
+                                                            <td colSpan={5} className="px-6 py-4 bg-card border-t border-gray-200 dark:border-gray-600">
+                                                                <div className="space-y-4">
+                                                                    <h4 className="font-medium text-gray-900 dark:text-white flex items-center gap-2">
+                                                                        <Users size={16} className="text-blue-600 dark:text-blue-400" />
+                                                                        Copier Details
+                                                                    </h4>
+                                                                    {master.copiers.length === 0 ? (
+                                                                        <div className="text-center py-8">
+                                                                            <Users className="mx-auto h-8 w-8 text-gray-400 dark:text-gray-500 mb-3" />
+                                                                            <p className="text-sm text-gray-500 dark:text-gray-400">No copiers yet</p>
+                                                                        </div>
+                                                                    ) : (
+                                                                        <div className="grid gap-4">
+                                                                            {master.copiers
+                                                                                .filter(copier => copier.status === 'active')
+                                                                                .map((copier, index) => (
+                                                                                    <div key={index} className="bg-card p-4 rounded-lg border border-gray-200 dark:border-gray-600 hover:shadow-md transition-all">
+                                                                                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+                                                                                            <div>
+                                                                                                <p className="font-medium text-gray-900 dark:text-white">
+                                                                                                    {copier.copierUserId.firstname} {copier.copierUserId.lastname}
+                                                                                                </p>
+                                                                                                <p className="text-gray-500 dark:text-gray-400">
+                                                                                                    Account: {copier.copierAccountId.accountNumber}
+                                                                                                </p>
+                                                                                            </div>
+                                                                                            <div>
+                                                                                                <p className="text-gray-600 dark:text-gray-400 text-xs uppercase tracking-wide mb-1">Balance</p>
+                                                                                                <p className="font-semibold text-gray-900 dark:text-white">
+                                                                                                    {formatCurrency(copier.copierAccountId.balance)}
+                                                                                                </p>
+                                                                                            </div>
+                                                                                            <div>
+                                                                                                <p className="text-gray-600 dark:text-gray-400 text-xs uppercase tracking-wide mb-1">Profit</p>
+                                                                                                <p className={`font-semibold ${copier.currentProfit >= 0
+                                                                                                    ? 'text-green-600 dark:text-green-400'
+                                                                                                    : 'text-red-600 dark:text-red-400'
+                                                                                                    }`}>
+                                                                                                    {formatCurrency(copier.currentProfit)}
+                                                                                                </p>
+                                                                                            </div>
+                                                                                            <div>
+                                                                                                <p className="text-gray-600 dark:text-gray-400 text-xs uppercase tracking-wide mb-1">Commission Paid</p>
+                                                                                                <p className="font-semibold text-yellow-600 dark:text-yellow-400">
+                                                                                                    {formatCurrency(copier.totalCommissionPaid)}
+                                                                                                </p>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                ))}
+                                                                        </div>
+                                                                    )}
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    )}
+                                                </React.Fragment>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            )}
+                        </>
                     )}
                 </div>
             </div>

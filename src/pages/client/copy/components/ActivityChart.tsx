@@ -3,7 +3,7 @@ import React, { useMemo } from 'react';
 
 interface ActivityChartProps {
     data: Array<{ date: string; value: number; }>;
-    period: '2W' | '1M' | '3M' | '6M' | 'ALL';
+    period: '1W' | '1M' | '3M' | '6M' | 'ALL';
 }
 
 const ActivityChart: React.FC<ActivityChartProps> = ({ data, period }) => {
@@ -36,7 +36,7 @@ const ActivityChart: React.FC<ActivityChartProps> = ({ data, period }) => {
     const formatDate = (dateStr: string, period: string) => {
         const date = new Date(dateStr);
         switch (period) {
-            case '2W':
+            case '1W':
             case '1M':
                 return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
             case '3M':
@@ -96,7 +96,7 @@ const ActivityChart: React.FC<ActivityChartProps> = ({ data, period }) => {
     const xAxisLabels = useMemo(() => {
         if (chartData.length === 0) return [];
 
-        const labelCount = period === '2W' || period === '1M' ? 4 : 6;
+        const labelCount = period === '1W' || period === '1M' ? 4 : 6;
         const step = Math.floor(chartData.length / labelCount);
         const labels = [];
 
@@ -130,7 +130,7 @@ const ActivityChart: React.FC<ActivityChartProps> = ({ data, period }) => {
     }
 
     return (
-        <div className="h-64 w-full relative bg-white dark:bg-gray-800 rounded-lg overflow-hidden">
+        <div className="h-72 w-full relative bg-white dark:bg-gray-800 rounded-lg overflow-hidden">
             {/* Y-axis labels */}
             <div className="absolute left-0 top-0 h-full w-16 flex flex-col justify-between py-4">
                 {yAxisLabels.map((label, index) => (
@@ -157,7 +157,7 @@ const ActivityChart: React.FC<ActivityChartProps> = ({ data, period }) => {
                             <path d="M 20 0 L 0 0 0 20" fill="none" stroke="currentColor" strokeWidth="0.1" className="text-gray-200 dark:text-gray-700" />
                         </pattern>
                     </defs>
-                    <rect width="100" height="100" fill="url(#grid)" />
+                    <rect width="100" height="120" fill="url(#grid)" />
 
                     {/* Area fill */}
                     <path
@@ -198,7 +198,7 @@ const ActivityChart: React.FC<ActivityChartProps> = ({ data, period }) => {
             </div>
 
             {/* X-axis labels */}
-            <div className="absolute bottom-0 left-16 right-4 h-8 flex justify-between items-center">
+            <div className="absolute bottom-0 left-16 right-4 h-6 flex justify-between items-center">
                 {xAxisLabels.map((label, index) => (
                     <div
                         key={index}
