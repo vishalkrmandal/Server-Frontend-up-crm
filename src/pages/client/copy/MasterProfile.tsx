@@ -1,16 +1,30 @@
-// FRONTEND\src\pages\client\copy\Master.tsx
+// FRONTEND\src\pages\client\copy\MasterProfile.tsx
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ExternalLink, TrendingUp } from 'lucide-react';
+import { ArrowLeft, ExternalLink, TrendingUp, X } from 'lucide-react';
 // Add these imports
-import { getMasterDetails, type MasterTrader } from './copyRatingApi';
+import { getCopierAccounts, setupCopying, getMasterDetails, type MasterTrader } from './copyRatingApi';
 import ActivityChart from './components/ActivityChart';
+
+
+interface CopierAccount {
+    _id: string;
+    mt5Account: string;
+    name: string;
+    balance: number;
+    accountType: string;
+}
 
 const MasterProfile = () => {
     const { traderId } = useParams<{ traderId: string }>();
     const navigate = useNavigate();
     const [trader, setTrader] = useState<MasterTrader | null>(null);
     const [performancePeriod, setPerformancePeriod] = useState<'1W' | '1M' | '3M' | '6M' | 'ALL'>('3M');
+
+    const [showCopyDialog, setShowCopyDialog] = useState(false);
+    const [copierAccounts, setCopierAccounts] = useState<CopierAccount[]>([]);
+    const [selectedCopierAccount, setSelectedCopierAccount] = useState<string>('');
+    const [isSubmittingCopy, setIsSubmittingCopy] = useState(false);
 
     // Replace the existing useEffect with this:
     const [isLoading, setIsLoading] = useState(true);
@@ -33,6 +47,44 @@ const MasterProfile = () => {
 
         fetchTraderDetails();
     }, [traderId]);
+
+    useEffect(() => {
+        const fetchCopierAccounts = async () => {
+            if (showCopyDialog) {
+                try {
+                    const response = await getCopierAccounts();
+                    setCopierAccounts(response.data);
+                } catch (error) {
+                    console.error('Failed to fetch copier accounts:', error);
+                }
+            }
+        };
+
+        fetchCopierAccounts();
+    }, [showCopyDialog]);
+
+    const handleSetupCopying = async () => {
+        if (!selectedCopierAccount || !trader) return;
+
+        try {
+            setIsSubmittingCopy(true);
+            await setupCopying({
+                masterAccount: trader.id,
+                copierAccount: selectedCopierAccount,
+                minInvestment: trader.minInvestment
+            });
+
+            // Success feedback
+            alert('Successfully set up copying!');
+            setShowCopyDialog(false);
+            setSelectedCopierAccount('');
+        } catch (error) {
+            console.error('Failed to setup copying:', error);
+            alert('Failed to setup copying. Please try again.');
+        } finally {
+            setIsSubmittingCopy(false);
+        }
+    };
 
     if (isLoading) {
         return (
@@ -77,7 +129,7 @@ const MasterProfile = () => {
 
     if (!trader) {
         return (
-            <div className="flex flex-col items-center justify-center min-h-screen text-center bg-white dark:bg-gray-900">
+            <div className="flex flex-col items-center justify-center min-h-screen text-center bg-background rounded-lg">
                 <h2 className="text-2xl font-bold text-red-600 dark:text-red-400 mb-4">Trader not found</h2>
                 <button
                     onClick={() => navigate('/client/copy-trading/rating')}
@@ -164,7 +216,10 @@ const MasterProfile = () => {
                         </div>
 
                         <div className="text-center lg:text-right">
-                            <button className="w-full lg:w-48 bg-green-600 text-white py-3 px-6 rounded-lg font-semibold hover:bg-green-700 transition-colors mb-2">
+                            <button
+                                onClick={() => setShowCopyDialog(true)}
+                                className="w-full lg:w-48 bg-green-600 text-white py-3 px-6 rounded-lg font-semibold hover:bg-green-700 transition-colors mb-2"
+                            >
                                 SET UP COPYING
                             </button>
                             <p className="text-sm text-gray-600 dark:text-gray-400">
@@ -371,6 +426,99 @@ const MasterProfile = () => {
                     </div>
                 </div>
             </div>
+            {showCopyDialog && (
+                <div
+                    className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+                    onClick={() => setShowCopyDialog(false)}
+                >
+                    <div className="bg-card rounded-xl max-w-md w-full p-6"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="flex items-center justify-between mb-6">
+                            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                                Set Up Copying
+                            </h3>
+                            <button
+                                onClick={() => setShowCopyDialog(false)}
+                                className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                            >
+                                <X size={24} />
+                            </button>
+                        </div>
+
+                        <div className="space-y-4">
+                            {/* Master Account */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                    Master Account
+                                </label>
+                                <div className="p-3 bg-background rounded-lg">
+                                    <div className="flex items-center gap-3">
+                                        <span className="text-2xl">{trader?.avatar}</span>
+                                        <div>
+                                            <p className="font-medium text-gray-900 dark:text-gray-100">
+                                                {trader?.name}
+                                            </p>
+                                            <p className="text-sm text-gray-500 dark:text-gray-400">
+                                                ID: {trader?.id}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Minimum Investment */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                    Minimum Investment
+                                </label>
+                                <div className="p-3 bg-background rounded-lg">
+                                    <p className="font-semibold text-gray-900 dark:text-gray-100">
+                                        ${trader?.minInvestment}
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Select Copier Account */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                    Select Copier Account
+                                </label>
+                                <select
+                                    value={selectedCopierAccount}
+                                    onChange={(e) => setSelectedCopierAccount(e.target.value)}
+                                    className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-background text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                >
+                                    <option value="">Select an account...</option>
+                                    {copierAccounts.map((account) => (
+                                        <option key={account._id} value={account.mt5Account}>
+                                            {account.name} - {account.mt5Account} (${account.balance})
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            {/* Action Buttons */}
+                            <div className="flex gap-3 pt-4">
+                                <button
+                                    onClick={() => setShowCopyDialog(false)}
+                                    className="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
+                                    disabled={isSubmittingCopy}
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={handleSetupCopying}
+                                    disabled={!selectedCopierAccount || isSubmittingCopy}
+                                    className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                    {isSubmittingCopy ? 'Setting up...' : 'Submit'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

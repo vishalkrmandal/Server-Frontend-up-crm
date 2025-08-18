@@ -140,8 +140,8 @@ const MasterForm = () => {
             return;
         }
 
-        if (formData.minimumInvestment < 10 || formData.minimumInvestment > 100000) {
-            alert('Minimum investment must be between $10 and $100,000');
+        if (formData.minimumInvestment <= 0) {
+            alert('Minimum investment equal or greater than $0');
             return;
         }
 
@@ -149,7 +149,13 @@ const MasterForm = () => {
             setLoading(true);
             const token = getToken('client');
 
-            const response = await axios.post(`${API_URL}/api/copy-trade/masters`, formData, {
+            const url = isEdit
+                ? `${API_URL}/api/copy-trade/masters/${formData.accountId}`
+                : `${API_URL}/api/copy-trade/masters`;
+
+            const method = isEdit ? 'put' : 'post';
+
+            const response = await axios[method](url, formData, {
                 headers: {
                     Authorization: `Bearer ${token}`,
                     'Content-Type': 'application/json'
@@ -170,14 +176,14 @@ const MasterForm = () => {
 
     if (fetchingData) {
         return (
-            <div className="flex items-center justify-center min-h-screen bg-white dark:bg-gray-900">
+            <div className="flex items-center justify-center min-h-screen bg-background">
                 <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 dark:border-blue-400"></div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-200">
+        <div className="min-h-screen bg-background transition-colors duration-200">
             <div className="p-6 max-w-4xl mx-auto">
                 {/* Header */}
                 <div className="flex items-center gap-4 mb-8">
@@ -198,7 +204,7 @@ const MasterForm = () => {
                 </div>
 
                 {/* Form */}
-                <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-8">
+                <div className="bg-card rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-8">
                     <form onSubmit={handleSubmit} className="space-y-8">
                         {/* Nickname */}
                         <div>
@@ -212,7 +218,7 @@ const MasterForm = () => {
                                 value={formData.nickname}
                                 onChange={handleInputChange}
                                 required
-                                className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
+                                className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-background text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
                                 placeholder="Enter a unique nickname for your master account"
                                 maxLength={50}
                             />
@@ -231,7 +237,7 @@ const MasterForm = () => {
                                 onChange={handleInputChange}
                                 required
                                 disabled={isEdit}
-                                className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 dark:disabled:bg-gray-700 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 dark:disabled:bg-gray-700 bg-background text-gray-900 dark:text-white"
                             >
                                 {isEdit ? (
                                     <option value={formData.accountId}>
@@ -259,7 +265,7 @@ const MasterForm = () => {
                                 Set Commission
                             </label>
                             <div className="space-y-4">
-                                <div className="bg-gray-50 dark:bg-gray-700/50 p-6 rounded-lg border border-gray-200 dark:border-gray-600">
+                                <div className="bg-gray-50 dark:bg-gray-900/10 p-6 rounded-lg border border-gray-200 dark:border-gray-600">
                                     <div className="flex items-center justify-between mb-4">
                                         <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
                                             Set the percentage of your Copiers' profit they will pay you weekly for copying you.
@@ -273,7 +279,7 @@ const MasterForm = () => {
                                     </div>
 
                                     {/* Custom Range Slider */}
-                                    <div className="relative w-full h-3 bg-gray-200 dark:bg-gray-600 rounded-full overflow-hidden">
+                                    <div className="relative w-full h-3 bg-background rounded-full overflow-hidden">
                                         {/* Filled portion */}
                                         <div
                                             className="absolute top-0 left-0 h-full bg-gradient-to-r from-blue-500 to-blue-600 dark:from-blue-400 dark:to-blue-500 transition-all duration-200 ease-out"
@@ -325,10 +331,9 @@ const MasterForm = () => {
                                     value={formData.minimumInvestment}
                                     onChange={handleInputChange}
                                     min="0"
-                                    max="100000"
                                     step="1"
-                                    className="w-full pl-8 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
-                                    placeholder="100"
+                                    className="w-full pl-8 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-background text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
+
                                 />
                             </div>
                             <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
@@ -347,7 +352,7 @@ const MasterForm = () => {
                                 name="publicChatLink"
                                 value={formData.publicChatLink}
                                 onChange={handleInputChange}
-                                className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
+                                className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-background text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
                                 placeholder="https://t.me/your-channel or https://discord.gg/your-server"
                             />
                             <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Optional: Share a link where copiers can communicate with you</p>
@@ -364,7 +369,7 @@ const MasterForm = () => {
                                 value={formData.strategyDescription}
                                 onChange={handleInputChange}
                                 rows={6}
-                                className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
+                                className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none bg-background text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400"
                                 placeholder="Describe your trading strategy, risk management approach, and what copiers can expect..."
                                 maxLength={1000}
                             />

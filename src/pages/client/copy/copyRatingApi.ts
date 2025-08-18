@@ -81,6 +81,22 @@ export interface FilterOptions {
     expertise: 'all' | 'legend' | 'expert' | 'vertical_take_off' | 'young_talent' | 'new_comers';
 }
 
+export interface CopierAccount {
+    _id: string;
+    mt5Account: string;
+    name: string;
+    balance: number;
+    equity: number;
+    accountType: string;
+    platform: string;
+}
+
+export interface SetupCopyingRequest {
+    masterAccount: string;
+    copierAccount: string;
+    minInvestment: number;
+}
+
 export type ViewMode = 'list' | 'grid';
 
 // Get all master traders
@@ -108,6 +124,38 @@ export const getMasterDetails = async (masterId: string): Promise<{
         return response.data;
     } catch (error) {
         console.error('Error fetching master details:', error);
+        throw error;
+    }
+};
+
+
+// Get copier accounts (user's accounts that can be used for copying)
+export const getCopierAccounts = async (): Promise<{
+    success: boolean;
+    data: CopierAccount[];
+}> => {
+    try {
+        const response = await api.get('/api/accounts');
+        return {
+            success: response.data.success,
+            data: response.data.data
+        };
+    } catch (error) {
+        console.error('Error fetching copier accounts:', error);
+        throw error;
+    }
+};
+
+// Setup copying
+export const setupCopying = async (data: SetupCopyingRequest): Promise<{
+    success: boolean;
+    message: string;
+}> => {
+    try {
+        const response = await api.post('/api/copy-rating/setup-copying', data);
+        return response.data;
+    } catch (error) {
+        console.error('Error setting up copying:', error);
         throw error;
     }
 };

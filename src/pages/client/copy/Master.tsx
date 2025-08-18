@@ -293,7 +293,7 @@ const Master = () => {
                                                                                 .filter(copier => copier.status === 'active')
                                                                                 .map((copier, index) => (
                                                                                     <div key={index} className="bg-card p-4 rounded-lg border border-gray-200 dark:border-gray-600 hover:shadow-md transition-all">
-                                                                                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+                                                                                        <div className="grid grid-cols-4 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
                                                                                             <div>
                                                                                                 <p className="font-medium text-gray-900 dark:text-white">
                                                                                                     {copier.copierUserId.firstname} {copier.copierUserId.lastname}
