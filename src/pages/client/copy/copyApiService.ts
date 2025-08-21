@@ -142,9 +142,9 @@ class CopyApiService {
         return response.data;
     }
 
-    async getCopierTrades(token: string, copierId: string, masterId: string) {
+    async getCopierTrades(token: string, copierId: string, masterId: string, page: number = 1, pageSize: number = 10) {
         const response = await axios.get(
-            `${API_URL}/api/copy/copiers/${copierId}/masters/${masterId}/trades`,
+            `${API_URL}/api/copy/copiers/${copierId}/masters/${masterId}/trades?page=${page}&pageSize=${pageSize}`,
             this.getAuthHeaders(token)
         );
         return response.data;
