@@ -1,5 +1,5 @@
 // Frontend/src/pages/client/copy/Copier.tsx
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
     Eye, StopCircle, TrendingUp,
@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import axios from 'axios';
 import { useAuth } from '@/hooks/useAuth';
+import { useQuery } from '@tanstack/react-query';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
@@ -59,22 +60,22 @@ interface TradeData {
     }[];
 }
 
-interface TradeHistoryResponse {
-    error: boolean;
-    total_trades: number;
-    total_pages: number;
-    current_page: number;
-    page_size: number;
-    trades: TradeData[];
-}
+// interface TradeHistoryResponse {
+//     error: boolean;
+//     total_trades: number;
+//     total_pages: number;
+//     current_page: number;
+//     page_size: number;
+//     trades: TradeData[];
+// }
 
 const Copier = () => {
-    const [masters, setMasters] = useState<MasterData[]>([]);
+    // const [masters, setMasters] = useState<MasterData[]>([]);
     const [expandedMaster, setExpandedMaster] = useState<number | null>(null);
     const [selectedCopierAccount, setSelectedCopierAccount] = useState<number | null>(null);
-    const [trades, setTrades] = useState<TradeHistoryResponse | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [tradesLoading, setTradesLoading] = useState(false);
+    // const [trades, setTrades] = useState<TradeHistoryResponse | null>(null);
+    // const [loading, setLoading] = useState(true);
+    // const [tradesLoading, setTradesLoading] = useState(false);
     const [showTrades, setShowTrades] = useState(false);
     const [showUnlinkModal, setShowUnlinkModal] = useState(false);
     const [unlinkAccount, setUnlinkAccount] = useState<number | null>(null);
@@ -82,13 +83,11 @@ const Copier = () => {
     const { getToken } = useAuth();
     const navigate = useNavigate();
 
-    useEffect(() => {
-        fetchMastersAndCopiers();
-    }, []);
 
-    const fetchMastersAndCopiers = async () => {
-        try {
-            setLoading(true);
+
+    const { data: masters = [], isLoading: loading, refetch } = useQuery({
+        queryKey: ['masters-copiers'],
+        queryFn: async () => {
             const token = getToken('client');
             const response = await axios.get(`${API_URL}/api/copy-copier/masters-copiers`, {
                 headers: {
@@ -97,21 +96,22 @@ const Copier = () => {
             });
 
             if (response.data.success) {
-                setMasters(response.data.data);
+                return response.data.data;
             }
-        } catch (error) {
-            console.error('Error fetching masters and copiers:', error);
-        } finally {
-            setLoading(false);
-        }
-    };
+            return [];
+        },
+        staleTime: 2 * 60 * 1000, // 2 minutes - data stays fresh
+        gcTime: 10 * 60 * 1000,   // 10 minutes - cache time
+    });
 
-    const fetchTradeHistory = async (copierAccount: number) => {
-        try {
-            setTradesLoading(true);
+    const { data: trades, isLoading: tradesLoading } = useQuery({
+        queryKey: ['trade-history', selectedCopierAccount],
+        queryFn: async () => {
+            if (!selectedCopierAccount) return null;
+
             const token = getToken('client');
             const response = await axios.post(`${API_URL}/api/copy-copier/trade-history`, {
-                copierAccounts: [copierAccount],
+                copierAccounts: [selectedCopierAccount],
                 page: 1,
                 pageSize: 50
             }, {
@@ -121,19 +121,18 @@ const Copier = () => {
             });
 
             if (response.data.success) {
-                setTrades(response.data.data);
+                return response.data.data;
             }
-        } catch (error) {
-            console.error('Error fetching trade history:', error);
-        } finally {
-            setTradesLoading(false);
-        }
-    };
+            return null;
+        },
+        enabled: !!selectedCopierAccount && showTrades,
+        staleTime: 1 * 60 * 1000, // 1 minute for trade data
+    });
 
     const handleViewTrades = (copierAccount: number) => {
         setSelectedCopierAccount(copierAccount);
         setShowTrades(true);
-        fetchTradeHistory(copierAccount);
+        // fetchTradeHistory(copierAccount);
     };
 
     const handleUnlinkClick = async (copierAccount: number) => {
@@ -173,7 +172,7 @@ const Copier = () => {
 
             if (response.data.success) {
                 alert('Copier account unlinked successfully');
-                fetchMastersAndCopiers();
+                refetch(); // Replace fetchMastersAndCopiers() with this
                 setShowUnlinkModal(false);
                 setUnlinkAccount(null);
             }
@@ -209,82 +208,39 @@ const Copier = () => {
 
         switch (tradeFilter) {
             case 'open':
-                return trades.trades.filter(trade =>
-                    trade.associated_trades.some(assocTrade =>
+                return trades.trades.filter((trade: TradeData) =>
+                    trade.associated_trades.some((assocTrade) =>
                         assocTrade.Close_Time === null && assocTrade.MT5Account === selectedCopierAccount
                     )
                 );
             case 'closed':
-                return trades.trades.filter(trade =>
-                    trade.associated_trades.some(assocTrade =>
+                return trades.trades.filter((trade: TradeData) =>
+                    trade.associated_trades.some((assocTrade) =>
                         assocTrade.Close_Time !== null && assocTrade.MT5Account === selectedCopierAccount
                     )
                 );
             default:
-                return trades.trades.filter(trade =>
+                return trades.trades.filter((trade: TradeData) =>
                     trade.associated_trades.some(assocTrade => assocTrade.MT5Account === selectedCopierAccount)
                 );
         }
     };
 
     // Calculate totals
-    const totalMasters = masters.reduce((sum, master) => sum + master.copiers_count, 0);
-    const totalInvestment = masters.reduce((sum, master) =>
-        sum + master.copiers.reduce((copierSum, copier) => copierSum + copier.balance, 0), 0
+    const totalMasters = masters.reduce((sum: number, master: MasterData) => sum + master.copiers_count, 0);
+    const totalInvestment = masters.reduce((sum: number, master: MasterData) =>
+        sum + master.copiers.reduce((copierSum: number, copier: CopierData) => copierSum + copier.balance, 0), 0
     );
-    const totalProfit = masters.reduce((sum, master) => sum + master.total_profit, 0);
-    const totalCommission = masters.reduce((sum, master) => sum + master.total_commission, 0);
+    const totalProfit = masters.reduce((sum: number, master: MasterData) => sum + master.total_profit, 0);
+    const totalCommission = masters.reduce((sum: number, master: MasterData) => sum + master.total_commission, 0);
 
-    if (loading) {
-        return (
-            <div className="p-6 max-w-7xl mx-auto bg-background min-h-screen">
-                {/* Header Skeleton */}
-                <div className="flex justify-between items-center mb-8">
-                    <div>
-                        <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded w-48 mb-2"></div>
-                        <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-96"></div>
-                    </div>
-                    <div className="h-12 bg-gray-200 dark:bg-gray-700 rounded w-40"></div>
-                </div>
-
-                {/* Stats Cards Skeleton */}
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-                    {[...Array(4)].map((_, index) => (
-                        <div key={index} className="bg-card rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-                            <div className="flex items-center justify-between">
-                                <div className="flex-1">
-                                    <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-24 mb-2"></div>
-                                    <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded w-20"></div>
-                                </div>
-                                <div className="w-12 h-12 bg-gray-200 dark:bg-gray-700 rounded-full"></div>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-
-                {/* Table Skeleton */}
-                <div className="bg-card rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
-                    <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-card">
-                        <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded w-48"></div>
-                    </div>
-                    <div className="p-6">
-                        {[...Array(3)].map((_, index) => (
-                            <div key={index} className="flex items-center space-x-4 py-4 border-b border-gray-100 dark:border-gray-800 last:border-b-0">
-                                <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-32"></div>
-                                <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-24"></div>
-                                <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-16"></div>
-                                <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-20"></div>
-                                <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-28"></div>
-                                <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-20"></div>
-                                <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-8"></div>
-                                <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded w-24"></div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </div>
-        );
-    }
+    // if (loading && masters.length === 0) {
+    //     return (
+    //         <div className="flex items-center justify-center min-h-screen">
+    //             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+    //         </div>
+    //     );
+    // }
 
     // Show trades view
     if (showTrades) {
@@ -353,7 +309,7 @@ const Copier = () => {
                                         </tr>
                                     </thead>
                                     <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                                        {filteredTrades.map((trade) => (
+                                        {filteredTrades.map((trade: TradeData) => (
                                             <tr key={trade.master_trade.id} className="hover:bg-gray-50 dark:hover:bg-gray-700">
                                                 <td className="px-4 py-3 text-sm font-medium text-gray-900 dark:text-gray-100">
                                                     {trade.master_trade.Symbol}
@@ -417,7 +373,7 @@ const Copier = () => {
                                         </tr>
                                     </thead>
                                     <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                                        {filteredTrades.map((trade) =>
+                                        {filteredTrades.map((trade: TradeData) =>
                                             trade.associated_trades
                                                 .filter(assocTrade => assocTrade.MT5Account === selectedCopierAccount)
                                                 .map((assocTrade) => (
@@ -477,8 +433,36 @@ const Copier = () => {
                 </button>
             </div>
 
+            {/* Add this after the header div */}
+            {loading && masters.length > 0 && (
+                <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                    <div className="flex items-center gap-2">
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
+                        <span className="text-sm text-blue-700 dark:text-blue-300">Updating data...</span>
+                    </div>
+                </div>
+            )}
+
             {/* Stats Cards */}
-            {masters.length > 0 && (
+            {/* Stats Cards */}
+            {loading ? (
+                // Skeleton for stats cards
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    {[1, 2, 3, 4].map((index) => (
+                        <div key={index} className="bg-card rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                            <div className="flex items-center justify-between">
+                                <div className="flex-1">
+                                    <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse mb-2 w-3/4"></div>
+                                    <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded animate-pulse w-1/2"></div>
+                                </div>
+                                <div className="bg-gray-200 dark:bg-gray-700 p-3 rounded-full animate-pulse">
+                                    <div className="h-6 w-6"></div>
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            ) : masters.length > 0 && (
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
                     <div className="bg-card rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
                         <div className="flex items-center justify-between">
@@ -546,7 +530,55 @@ const Copier = () => {
                     <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Copy Trading Activities</h2>
                 </div>
 
-                {masters.length === 0 ? (
+                {loading ? (
+                    // Skeleton for table
+                    <div className="overflow-x-auto">
+                        <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                            <thead className="bg-gray-50 dark:bg-gray-900">
+                                <tr>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Master Details</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Account</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Commission</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Profit</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Started</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Commission Paid</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Copiers</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                                {[1, 2, 3, 4, 5, 6].map((index) => (
+                                    <tr key={index} className="animate-pulse">
+                                        <td className="px-6 py-4 whitespace-nowrap">
+                                            <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-32"></div>
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap">
+                                            <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-20"></div>
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap">
+                                            <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded-full w-12"></div>
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap">
+                                            <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-16"></div>
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap">
+                                            <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-24"></div>
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap">
+                                            <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-16"></div>
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap">
+                                            <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-8"></div>
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap">
+                                            <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded w-24"></div>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                ) : masters.length === 0 ? (
                     <div className="text-center py-12">
                         <Users className="mx-auto h-12 w-12 text-gray-400 dark:text-gray-500" />
                         <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-white">No copy trading activities</h3>
@@ -592,7 +624,7 @@ const Copier = () => {
                                 </tr>
                             </thead>
                             <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                                {masters.map((master) => (
+                                {masters.map((master: MasterData) => (
                                     <>
                                         <tr key={master.login} className="hover:bg-gray-50 dark:hover:bg-gray-700">
                                             <td className="px-6 py-4 whitespace-nowrap">
