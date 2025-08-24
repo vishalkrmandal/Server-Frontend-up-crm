@@ -232,7 +232,7 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
   flex flex-col flex-shrink-0 rounded-r-lg overflow-hidden h-full
   ${isMobile
           ? 'bg-gradient-to-t from-[#AFE1CE] via-[#CAF0E8] to-[#CAF0E8] dark:from-[#111315] dark:via-[#111315] dark:to-[#111315]'
-          : 'bg-gradient-to-t from-[#AFE1CE]/90 via-[#CAF0E8]/50 to-[#CAF0E8]/20 dark:from-[#111315] dark:via-[#111315] dark:to-[#111315] dark:backdrop-blur-md'
+          : 'bg-gradient-to-t from-[#AFE1CE]/90 via-[#CAF0E8]/50 to-[#EAF3F1] dark:from-[#111315] dark:via-[#111315] dark:to-[#111315] dark:backdrop-blur-md'
         }
 `}
       onMouseEnter={handleSidebarMouseEnter}
