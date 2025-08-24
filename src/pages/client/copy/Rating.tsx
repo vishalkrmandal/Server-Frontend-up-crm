@@ -450,7 +450,7 @@ const Rating = () => {
     const hasActiveFilters = filters.showFirst !== 'risk_score' || filters.minInvestment || filters.expertise !== 'all';
 
     return (
-        <div className="p-4 sm:p-6 max-w-7xl mx-auto bg-background min-h-screen">
+        <div className="p-4 sm:p-6 max-w-7xl rounded-2xl mx-auto bg-background min-h-screen">
             <div className="mb-6">
                 <h1 className="text-2xl font-semibold text-gray-900 dark:text-gray-100 mb-2">Master Traders Rating</h1>
                 <p className="text-gray-600 dark:text-gray-400 text-sm">{totalItems} master traders displayed</p>

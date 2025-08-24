@@ -279,6 +279,7 @@ const IBDashboard = () => {
                 </Card>
 
                 {/* IB Partners Card */}
+                {/* <Card className="border border-gray-200 dark:border-gray-800 bg-gradient-to-r from-[#AFE1CE] via-[#CAF0E8] to-[#e5f5ef]"> */}
                 <Card className="border border-gray-200 dark:border-gray-800">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-400">
@@ -499,7 +500,7 @@ const IBDashboard = () => {
                     </Card>
                 </TabsContent>
             </Tabs>
-        </div>
+        </div >
     );
 };
 

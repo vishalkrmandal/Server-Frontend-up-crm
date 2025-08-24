@@ -224,13 +224,17 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
   return (
     <aside
       className={`
-        ${isMobile
+  ${isMobile
           ? `fixed left-0 top-0 z-50 h-full w-64 transform transition-transform duration-300 ease-in-out ${open ? 'translate-x-0' : '-translate-x-full'
           }`
           : `${shouldShowExpanded ? "w-56" : "w-20"} transition-all duration-500 ease-in-out`
         } 
-        flex flex-col flex-shrink-0 overflow-hidden h-full bg-[#F5F5F5] dark:bg-[#111315]
-      `}
+  flex flex-col flex-shrink-0 rounded-r-lg overflow-hidden h-full
+  ${isMobile
+          ? 'bg-gradient-to-t from-[#AFE1CE] via-[#CAF0E8] to-[#CAF0E8] dark:from-[#111315] dark:via-[#111315] dark:to-[#111315]'
+          : 'bg-gradient-to-t from-[#AFE1CE]/90 via-[#CAF0E8]/50 to-[#CAF0E8]/20 dark:from-[#111315] dark:via-[#111315] dark:to-[#111315] dark:backdrop-blur-md'
+        }
+`}
       onMouseEnter={handleSidebarMouseEnter}
       onMouseLeave={handleSidebarMouseLeave}
     >
@@ -269,9 +273,9 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
                   <button
                     onClick={() => toggleMenu(item.title)}
                     className={`flex w-full items-center rounded-sidebar px-3 py-2 text-sm font-medium transition-all duration-300 ease-in-out ${isSubmenuActive(item.submenu)
-                      ? "bg-gray-200 text-gray-900 dark:bg-gray-700 dark:text-gray-100 font-semibold"
-                      : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
-                      } ${shouldShowExpanded ? "" : "justify-center"}`}
+                      ? "bg-gradient-to-r from-[#134E5E] via-[#71B280] to-[#134E5E] bg-[length:200%_auto] text-white font-semibold hover:bg-[position:right_center]"
+                      : "text-gray-700 dark:text-gray-300 hover:bg-gradient-to-r hover:from-[#134E5E] hover:via-[#71B280] hover:to-[#134E5E] hover:bg-[length:200%_auto] hover:text-white hover:font-semibold hover:bg-[position:right_center]"
+                      }${shouldShowExpanded ? "" : " justify-center"}`}
                   >
                     <item.icon className={`h-5 w-5 transition-all duration-300 ease-in-out ${isSubmenuActive(item.submenu)
                       ? "text-gray-900 dark:text-gray-100"
@@ -300,7 +304,7 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
                           <div className={`absolute left-6 top-0 h-full w-8 flex items-center transition-all duration-400 ease-in-out ${shouldShowExpanded && expandedMenus[item.title] ? 'opacity-100' : 'opacity-0'
                             }`}>
                             <svg
-                              className="w-8 h-12 text-gray-300 dark:text-gray-600"
+                              className="w-8 h-12 text-[#389370] dark:text-gray-600"
                               viewBox="0 0 32 48"
                               fill="none"
                             >
@@ -331,9 +335,10 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
                             to={subItem.path}
                             onClick={handleItemClick}
                             className={`block rounded-sidebar ml-12 px-3 py-2 text-sm font-medium transition-all duration-300 ease-in-out ${isActive(subItem.path)
-                              ? "bg-gray-200 text-gray-900 dark:bg-gray-700 dark:text-gray-100 font-semibold"
-                              : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100"
+                              ? "bg-gradient-to-r from-[#4CB8C4] via-[#3CD3AD] to-[#4CB8C4] bg-[length:200%_auto] text-white font-semibold hover:bg-[position:right_center]"
+                              : "text-gray-600 dark:text-gray-400 hover:bg-gradient-to-r hover:from-[#4CB8C4] hover:via-[#3CD3AD] hover:to-[#4CB8C4] hover:bg-[length:200%_auto] hover:text-white hover:font-semibold hover:bg-[position:right_center]"
                               }`}
+
                           >
                             <span className="whitespace-nowrap">{subItem.title}</span>
                           </Link>
@@ -348,8 +353,8 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
                   to={item.path || "#"}
                   onClick={handleItemClick}
                   className={`flex items-center rounded-sidebar px-3 py-2 text-sm font-medium transition-all duration-300 ease-in-out ${isActive(item.path || "")
-                    ? "bg-gray-200 text-gray-900 dark:bg-gray-700 dark:text-gray-100 font-semibold"
-                    : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
+                    ? "bg-gradient-to-r from-[#4CB8C4] via-[#3CD3AD] to-[#4CB8C4] bg-[length:200%_auto] text-white font-semibold hover:bg-[position:right_center]"
+                    : "text-gray-600 dark:text-gray-300 hover:bg-gradient-to-r hover:from-[#4CB8C4] hover:via-[#3CD3AD] hover:to-[#4CB8C4] hover:bg-[length:200%_auto] hover:text-white hover:font-semibold hover:bg-[position:right_center]"
                     } ${shouldShowExpanded ? "" : "justify-center"}`}
                 >
                   <item.icon className={`h-5 w-5 transition-all duration-300 ease-in-out ${isActive(item.path || "")

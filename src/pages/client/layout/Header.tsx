@@ -147,7 +147,7 @@ export default function Header({ toggleSidebar, isMobile }: HeaderProps) {
   }
 
   return (
-    <header className="sticky top-0 z-30 h-16 backdrop-blur-xl">
+    <header className="top-0 z-30 h-16 rounded-lg bg-gradient-to-t from-[#AFE1CE]/90 via-[#C5DCDB]/40 to-[#EBF3F2]/20 backdrop-blur-xl dark:bg-gradient-to-t dark:from-[#111315] dark:via-[#111315] dark:to-[#111315] relative before:absolute before:inset-0 before:z-[-1] before:bg-gradient-to-r before:from-[#EBF4F2] before:via-[#C5DCDB]/10 before:to-transparent before:w-5 sm:before:w-8 md:before:w-12 lg:before:w-16 xl:before:w-20 dark:before:bg-gradient-to-r dark:before:from-[#111315] dark:before:via-[#111315] dark:before:to-[#111315]">
       {/* Animated Background Layer */}
       {/* <div className="absolute inset-0 bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-gray-900 dark:via-slate-800 dark:to-indigo-900"> */}
       {/* Sidebar-specific animated blobs */}

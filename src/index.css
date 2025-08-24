@@ -1200,3 +1200,50 @@
   backface-visibility: hidden;
   transform: translateZ(0);
 }
+
+.diamond {
+  width: 18px;
+  height: 18px;
+  background: linear-gradient(45deg, rgba(34, 197, 94, 0.6), rgba(16, 185, 129, 0.8));
+  transform: rotate(45deg);
+  border-radius: 2px;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.3);
+}
+
+.diamond-large {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(45deg, rgba(34, 197, 94, 0.5), rgba(255, 255, 255, 0.7));
+  transform: rotate(45deg);
+  border-radius: 3px;
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.4);
+}
+
+.diamond-small {
+  width: 14px;
+  height: 14px;
+  background: linear-gradient(45deg, rgba(34, 197, 94, 0.7), rgba(16, 185, 129, 0.6));
+  transform: rotate(45deg);
+  border-radius: 1px;
+  box-shadow: 0 0 6px rgba(34, 197, 94, 0.5);
+}
+
+@keyframes crystal-sparkle {
+
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: rotate(45deg) scale(1);
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.3);
+  }
+
+  50% {
+    opacity: 1;
+    transform: rotate(45deg) scale(1.2);
+    box-shadow: 0 0 16px rgba(34, 197, 94, 0.6);
+  }
+}
+
+.diamond-sparkle {
+  animation: crystal-sparkle 2s ease-in-out infinite;
+}

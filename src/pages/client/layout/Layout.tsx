@@ -187,7 +187,7 @@ export default function Layout() {
         <ImpersonationBanner />
 
         {/* Main layout container with subtle background */}
-        <div className="flex h-screen bg-background">
+        <div className="flex h-screen bg-gradient-to-t from-[#AFE1CE]/90 via-[#AFE1CE]/30 to-[#AFE1CE]/10 dark:bg-gradient-to-t dark:from-[#111315] dark:via-[#111315] dark:to-[#111315] backdrop-blur-sm">
           {/* Mobile Overlay */}
           {isMobile && sidebarOpen && (
             <div
@@ -208,7 +208,7 @@ export default function Layout() {
           </div>
 
           {/* Main Content Area */}
-          <div className="flex flex-1 flex-col overflow-hidden bg-background">
+          <div className="flex flex-1 flex-col overflow-hidden bg-gradient-to-t from-[#AFE1CE]/40 via-[#C5DCDB]/20 to-transparent dark:bg-gradient-to-t dark:from-[#111315] dark:via-[#111315] dark:to-[#111315] backdrop-blur-sm">
             {/* Header */}
             <Header
               toggleSidebar={toggleSidebar}
@@ -217,9 +217,9 @@ export default function Layout() {
             />
 
             {/* Main Content */}
-            <main className="flex-1 overflow-auto relative bg-background">
-              <div className="mx-auto p-2 max-w-7xl">
-                <div className="min-h-full">
+            <main className="flex-1 overflow-auto relative bg-gradient-to-t from-[#AFE1CE]/30 via-[#C5DCDB]/15 to-transparent dark:bg-gradient-to-t dark:from-[#111315] dark:via-[#111315] dark:to-[#111315] backdrop-blur-sm">
+              <div className="mx-auto p-2 max-w-7xl border-[#A5DCDB]-500 rounded-lg ">
+                <div className="min-h-full ">
                   <Outlet />
                 </div>
               </div>

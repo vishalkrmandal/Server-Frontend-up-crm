@@ -20,7 +20,7 @@ import {
     Activity,
     BarChart3,
     RefreshCw,
-    AlertCircle,
+    // AlertCircle,
     Calendar
 } from 'lucide-react';
 import { useDailyPerformance } from './useDailyPerformance';
@@ -30,11 +30,11 @@ type ChartType = 'Line' | 'Area' | 'Mixed';
 
 const OptimizedDailyPerformance: React.FC = () => {
     const [selectedFilter, setSelectedFilter] = useState<ChartFilter>('All');
-    const [selectedChartType, setSelectedChartType] = useState<ChartType>('Line');
+    const [selectedChartType, setSelectedChartType] = useState<ChartType>('Area');
 
     const {
-        loading,
-        error,
+        // loading,
+        // error,
         days,
         updateDays,
         refreshData,
@@ -80,11 +80,11 @@ const OptimizedDailyPerformance: React.FC = () => {
                         <Icon className={`w-5 h-5 ${color.replace('border-', 'text-')}`} />
                     </div>
                     <div>
-                        <p className="text-sm font-medium text-gray-600 dark:text-gray-400">{title}</p>
-                        <p className="text-2xl font-bold text-gray-900 dark:text-white">{value}</p>
+                        <p className="text-xs font-medium text-gray-600 dark:text-gray-400">{title}</p>
+                        <p className="text-sm font-bold text-gray-900 dark:text-white">{value}</p>
                     </div>
                 </div>
-                <div className={`flex items-center gap-1 text-sm ${getChangeColor(change)}`}>
+                <div className={`flex items-center gap-1 text-xs ${getChangeColor(change)}`}>
                     {getChangeIcon(change)}
                     <span className="font-medium">{formatChange(change)}</span>
                 </div>
@@ -96,11 +96,11 @@ const OptimizedDailyPerformance: React.FC = () => {
         if (active && payload && payload.length) {
             return (
                 <div className="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
-                    <p className="text-sm font-medium text-gray-900 dark:text-white mb-2">
+                    <p className="text-xs font-medium text-gray-900 dark:text-white mb-2">
                         {label}
                     </p>
                     {payload.map((entry: any, index: number) => (
-                        <p key={index} className="text-sm" style={{ color: entry.color }}>
+                        <p key={index} className="text-xs" style={{ color: entry.color }}>
                             {entry.name}: {
                                 entry.dataKey === 'transactions' ||
                                     entry.dataKey === 'newClients' ||
@@ -129,40 +129,40 @@ const OptimizedDailyPerformance: React.FC = () => {
     };
 
     // Loading state
-    if (loading) {
-        return (
-            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 flex items-center justify-center h-96">
-                <div className="flex items-center gap-3">
-                    <RefreshCw className="w-6 h-6 animate-spin text-blue-600" />
-                    <span className="text-gray-600 dark:text-gray-400">Loading performance data...</span>
-                </div>
-            </div>
-        );
-    }
+    // if (loading) {
+    //     return (
+    //         <div className="bg-card rounded-xl shadow-sm p-6 flex items-center justify-center h-96">
+    //             <div className="flex items-center gap-3">
+    //                 <RefreshCw className="w-6 h-6 animate-spin text-blue-600" />
+    //                 <span className="text-gray-600 dark:text-gray-400">Loading performance data...</span>
+    //             </div>
+    //         </div>
+    //     );
+    // }
 
     // Error state
-    if (error) {
-        return (
-            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 flex items-center justify-center h-96">
-                <div className="text-center">
-                    <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
-                    <div className="text-red-500 text-lg mb-2">Failed to load performance data</div>
-                    <div className="text-gray-600 dark:text-gray-400 mb-4">{error}</div>
-                    <button
-                        onClick={refreshData}
-                        className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                    >
-                        Retry
-                    </button>
-                </div>
-            </div>
-        );
-    }
+    // if (error) {
+    //     return (
+    //         <div className="bg-card rounded-xl shadow-sm p-6 flex items-center justify-center h-96">
+    //             <div className="text-center">
+    //                 <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
+    //                 <div className="text-red-500 text-md mb-2">Failed to load performance data</div>
+    //                 <div className="text-gray-600 dark:text-gray-400 mb-4">{error}</div>
+    //                 <button
+    //                     onClick={refreshData}
+    //                     className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+    //                 >
+    //                     Retry
+    //                 </button>
+    //             </div>
+    //         </div>
+    //     );
+    // }
 
     if (!summary || !changes) return null;
 
     return (
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
+        <div className="bg-card rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
             {/* Header */}
             <div className="p-6 border-b border-gray-200 dark:border-gray-700">
                 <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
@@ -171,10 +171,10 @@ const OptimizedDailyPerformance: React.FC = () => {
                             <BarChart3 className="w-6 h-6 text-blue-600 dark:text-blue-400" />
                         </div>
                         <div>
-                            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                            <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
                                 Daily Performance Trends
                             </h3>
-                            <p className="text-gray-600 dark:text-gray-400 flex items-center gap-2">
+                            <p className="text-gray-600 text-xs dark:text-gray-400 flex items-center gap-2">
                                 <Calendar className="w-4 h-4" />
                                 Last {days} days activity overview
                             </p>
@@ -187,9 +187,9 @@ const OptimizedDailyPerformance: React.FC = () => {
                             <button
                                 key={filter}
                                 onClick={() => setSelectedFilter(filter)}
-                                className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${selectedFilter === filter
-                                    ? 'bg-blue-600 text-white shadow-md'
-                                    : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600'
+                                className={`px-3 py-2 rounded-lg text-xs font-medium transition-colors ${selectedFilter === filter
+                                    ? 'bg-green-600 text-white shadow-md'
+                                    : 'bg-background dark:bg-background text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-800'
                                     }`}
                             >
                                 {filter}
@@ -201,9 +201,9 @@ const OptimizedDailyPerformance: React.FC = () => {
                             <button
                                 key={type}
                                 onClick={() => setSelectedChartType(type)}
-                                className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${selectedChartType === type
-                                    ? 'bg-blue-600 text-white shadow-md'
-                                    : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600'
+                                className={`px-3 py-2 rounded-lg text-xs font-medium transition-colors ${selectedChartType === type
+                                    ? 'bg-green-600 text-white shadow-md'
+                                    : 'bg-background text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-800'
                                     }`}
                             >
                                 {type}
@@ -214,7 +214,7 @@ const OptimizedDailyPerformance: React.FC = () => {
                         <select
                             value={days}
                             onChange={(e) => updateDays(parseInt(e.target.value))}
-                            className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                            className="px-3 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-background text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
                         >
                             <option value={7}>7 Days</option>
                             <option value={14}>14 Days</option>
@@ -226,7 +226,7 @@ const OptimizedDailyPerformance: React.FC = () => {
                         {/* Refresh Button */}
                         <button
                             onClick={refreshData}
-                            className="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
+                            className="px-3 py-2 bg-blue-600 text-xs text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
                         >
                             <RefreshCw className="w-4 h-4" />
                             <span className="hidden sm:inline">Refresh</span>
@@ -283,36 +283,36 @@ const OptimizedDailyPerformance: React.FC = () => {
 
             {/* Today's Performance Summary */}
             {todayMetrics && (
-                <div className="p-6 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/20">
-                    <h4 className="text-md font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <div className="px-6 py-2 border-b border-gray-200 dark:border-gray-700 bg-card">
+                    <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
                         <Activity className="w-5 h-5" />
                         Today's Performance
                     </h4>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                         <div className="text-center">
-                            <p className="text-lg font-bold text-green-600">
+                            <p className="text-xs font-bold text-green-600">
                                 {formatCurrency(todayMetrics.deposits)}
                             </p>
-                            <p className="text-sm text-gray-600 dark:text-gray-400">Deposits</p>
+                            <p className="text-xs text-gray-600 dark:text-gray-400">Deposits</p>
                         </div>
                         <div className="text-center">
-                            <p className="text-lg font-bold text-red-600">
+                            <p className="text-xs font-bold text-red-600">
                                 {formatCurrency(todayMetrics.withdrawals)}
                             </p>
-                            <p className="text-sm text-gray-600 dark:text-gray-400">Withdrawals</p>
+                            <p className="text-xs text-gray-600 dark:text-gray-400">Withdrawals</p>
                         </div>
                         <div className="text-center">
-                            <p className="text-lg font-bold text-blue-600">
+                            <p className="text-xs font-bold text-blue-600">
                                 {formatNumber(todayMetrics.transactions)}
                             </p>
-                            <p className="text-sm text-gray-600 dark:text-gray-400">Transactions</p>
+                            <p className="text-xs text-gray-600 dark:text-gray-400">Transactions</p>
                         </div>
                         <div className="text-center">
-                            <p className={`text-lg font-bold ${todayMetrics.netFlow >= 0 ? 'text-green-600' : 'text-red-600'
+                            <p className={`text-xs font-bold ${todayMetrics.netFlow >= 0 ? 'text-green-600' : 'text-red-600'
                                 }`}>
                                 {formatCurrency(todayMetrics.netFlow)}
                             </p>
-                            <p className="text-sm text-gray-600 dark:text-gray-400">Net Flow</p>
+                            <p className="text-xs text-gray-600 dark:text-gray-400">Net Flow</p>
                         </div>
                     </div>
                 </div>
@@ -430,7 +430,7 @@ const OptimizedDailyPerformance: React.FC = () => {
 
             {/* Chart Legend */}
             {/* <div className="px-6 pb-6">
-                <div className="flex flex-wrap justify-center gap-6 text-sm">
+                <div className="flex flex-wrap justify-center gap-6 text-xs">
                     {getVisibleLines().map((line) => (
                         <div key={line.key} className="flex items-center gap-2">
                             <div
@@ -446,10 +446,10 @@ const OptimizedDailyPerformance: React.FC = () => {
             {/* Performance Insights */}
             {/* <div className="px-6 pb-6">
                 <div className="bg-blue-50 dark:bg-blue-900/10 p-4 rounded-lg border border-blue-200 dark:border-blue-800">
-                    <h4 className="text-sm font-semibold text-blue-900 dark:text-blue-300 mb-2">
+                    <h4 className="text-xs font-semibold text-blue-900 dark:text-blue-300 mb-2">
                         Performance Insights
                     </h4>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                         <div>
                             <p className="text-blue-700 dark:text-blue-400">
                                 <span className="font-medium">Best Day:</span> Highest deposits occurred on{' '} */}

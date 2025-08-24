@@ -247,11 +247,11 @@ const Copier = () => {
         const filteredTrades = getFilteredTrades();
 
         return (
-            <div className="p-6 max-w-7xl mx-auto bg-background min-h-screen">
+            <div className="p-6 max-w-7xl rounded-lg mx-auto bg-background min-h-screen">
                 <div className="flex items-center gap-4 mb-8">
                     <button
                         onClick={() => setShowTrades(false)}
-                        className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors text-gray-700 dark:text-gray-300"
+                        className="p-2 bg-card hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors text-gray-700 dark:text-gray-300"
                     >
                         ← Back
                     </button>
@@ -270,7 +270,7 @@ const Copier = () => {
                                 onClick={() => setTradeFilter(filter as typeof tradeFilter)}
                                 className={`px-4 py-2 rounded-lg capitalize transition-colors ${tradeFilter === filter
                                     ? 'bg-blue-600 text-white'
-                                    : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
+                                    : 'bg-card text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
                                     }`}
                             >
                                 {filter}
@@ -281,8 +281,8 @@ const Copier = () => {
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     {/* Master Trades */}
-                    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
-                        <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
+                    <div className="bg-background rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+                        <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-background">
                             <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Master Trades</h2>
                         </div>
 
@@ -299,7 +299,7 @@ const Copier = () => {
                         ) : (
                             <div className="overflow-x-auto max-h-96 overflow-y-auto">
                                 <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                                    <thead className="bg-gray-50 dark:bg-gray-900 sticky top-0">
+                                    <thead className="bg-background sticky top-0">
                                         <tr>
                                             <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Symbol</th>
                                             <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Type</th>
@@ -308,7 +308,7 @@ const Copier = () => {
                                             <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Profit</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                                    <tbody className="bg-card divide-y divide-gray-200 dark:divide-gray-700">
                                         {filteredTrades.map((trade: TradeData) => (
                                             <tr key={trade.master_trade.id} className="hover:bg-gray-50 dark:hover:bg-gray-700">
                                                 <td className="px-4 py-3 text-sm font-medium text-gray-900 dark:text-gray-100">
@@ -345,8 +345,8 @@ const Copier = () => {
                     </div>
 
                     {/* Copier Trades */}
-                    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
-                        <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
+                    <div className="bg-background rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+                        <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-background">
                             <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Your Copied Trades</h2>
                         </div>
 
@@ -363,7 +363,7 @@ const Copier = () => {
                         ) : (
                             <div className="overflow-x-auto max-h-96 overflow-y-auto">
                                 <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                                    <thead className="bg-gray-50 dark:bg-gray-900 sticky top-0">
+                                    <thead className="bg-background sticky top-0">
                                         <tr>
                                             <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Symbol</th>
                                             <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Volume</th>
@@ -372,7 +372,7 @@ const Copier = () => {
                                             <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Status</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                                    <tbody className="bg-card divide-y divide-gray-200 dark:divide-gray-700">
                                         {filteredTrades.map((trade: TradeData) =>
                                             trade.associated_trades
                                                 .filter(assocTrade => assocTrade.MT5Account === selectedCopierAccount)
@@ -417,7 +417,7 @@ const Copier = () => {
     }
 
     return (
-        <div className="p-6 max-w-7xl mx-auto bg-background min-h-screen">
+        <div className="p-6 max-w-7xl rounded-2xl mx-auto bg-background min-h-screen">
             {/* Header */}
             <div className="flex justify-between items-center mb-8">
                 <div>
@@ -443,7 +443,6 @@ const Copier = () => {
                 </div>
             )}
 
-            {/* Stats Cards */}
             {/* Stats Cards */}
             {loading ? (
                 // Skeleton for stats cards
@@ -508,7 +507,7 @@ const Copier = () => {
                         </div>
                     </div>
 
-                    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                    <div className="bg-card rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Commission Paid</p>
@@ -534,7 +533,7 @@ const Copier = () => {
                     // Skeleton for table
                     <div className="overflow-x-auto">
                         <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                            <thead className="bg-gray-50 dark:bg-gray-900">
+                            <thead className="bg-backgrounds">
                                 <tr>
                                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Master Details</th>
                                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Account</th>
@@ -546,7 +545,7 @@ const Copier = () => {
                                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                            <tbody className="bg-card divide-y divide-gray-200 dark:divide-gray-700">
                                 {[1, 2, 3, 4, 5, 6].map((index) => (
                                     <tr key={index} className="animate-pulse">
                                         <td className="px-6 py-4 whitespace-nowrap">
@@ -595,7 +594,7 @@ const Copier = () => {
                 ) : (
                     <div className="overflow-x-auto">
                         <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                            <thead className="bg-gray-50 dark:bg-gray-900">
+                            <thead className="bg-background">
                                 <tr>
                                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                                         Master Details
@@ -623,10 +622,10 @@ const Copier = () => {
                                     </th>
                                 </tr>
                             </thead>
-                            <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                            <tbody className="bg-card divide-y divide-gray-200 dark:divide-gray-700">
                                 {masters.map((master: MasterData) => (
                                     <>
-                                        <tr key={master.login} className="hover:bg-gray-50 dark:hover:bg-gray-700">
+                                        <tr key={master.login} className="hover:bg-gray-100 dark:hover:bg-gray-900/60">
                                             <td className="px-6 py-4 whitespace-nowrap">
                                                 <div>
                                                     <div className="text-sm font-medium text-gray-900 dark:text-white">
@@ -679,15 +678,15 @@ const Copier = () => {
 
                                         {/* Expanded Copiers Section */}
                                         {expandedMaster === master.login && (
-                                            <tr className="bg-gray-50 dark:bg-gray-900">
+                                            <tr className="bg-background">
                                                 <td colSpan={8} className="px-6 py-4">
-                                                    <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
-                                                        <div className="px-4 py-3 bg-gray-100 dark:bg-gray-700">
+                                                    <div className="bg-card rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+                                                        <div className="px-4 py-3 bg-background">
                                                             <h4 className="text-sm font-medium text-gray-900 dark:text-white">Copiers Details</h4>
                                                         </div>
                                                         <div className="overflow-x-auto">
                                                             <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                                                                <thead className="bg-gray-50 dark:bg-gray-800">
+                                                                <thead className="bg-background/60">
                                                                     <tr>
                                                                         <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Account</th>
                                                                         <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Balance</th>
@@ -697,9 +696,9 @@ const Copier = () => {
                                                                         <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Actions</th>
                                                                     </tr>
                                                                 </thead>
-                                                                <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                                                                <tbody className="bg-card divide-y divide-gray-200 dark:divide-gray-700">
                                                                     {master.copiers.map((copier) => (
-                                                                        <tr key={copier.login} className="hover:bg-gray-50 dark:hover:bg-gray-700">
+                                                                        <tr key={copier.login} className="hover:bg-gray-100 dark:hover:bg-gray-900/60">
                                                                             <td className="px-4 py-3 text-sm font-medium text-gray-900 dark:text-gray-100">
                                                                                 {copier.login}
                                                                             </td>
@@ -756,7 +755,7 @@ const Copier = () => {
             {/* Unlink Confirmation Modal */}
             {showUnlinkModal && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                    <div className="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-md w-full mx-4">
+                    <div className="bg-card rounded-2xl p-6 max-w-md w-full mx-4">
                         <div className="flex items-center mb-4">
                             <AlertTriangle className="h-6 w-6 text-red-500 mr-3" />
                             <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Confirm Unlink</h3>
@@ -778,7 +777,7 @@ const Copier = () => {
                                     setShowUnlinkModal(false);
                                     setUnlinkAccount(null);
                                 }}
-                                className="px-4 py-2 text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg transition-colors"
+                                className="px-4 py-2 text-gray-700 dark:text-gray-300 bg-background hover:bg-gray-100 dark:hover:bg-gray-900/30 rounded-lg transition-colors"
                             >
                                 Cancel
                             </button>

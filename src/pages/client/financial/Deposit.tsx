@@ -860,7 +860,7 @@ export default function Deposit() {
 
               <Button
                 type="submit"
-                className="w-full bg-blue-800 hover:bg-blue-800 disabled:bg-blue-600 disabled:opacity-100 disabled:pointer-events-auto disabled:cursor-not-allowed text-white"
+                className="w-full bg-green-500 hover:bg-green-400 disabled:bg-green-300 disabled:opacity-100 disabled:pointer-events-auto disabled:cursor-not-allowed text-white"
                 disabled={
                   isSubmitting ||
                   !selectedAccount ||
