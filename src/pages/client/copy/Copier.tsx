@@ -79,6 +79,7 @@ const Copier = () => {
     const [showTrades, setShowTrades] = useState(false);
     const [showUnlinkModal, setShowUnlinkModal] = useState(false);
     const [unlinkAccount, setUnlinkAccount] = useState<number | null>(null);
+    const [checkingOpenTrades, setCheckingOpenTrades] = useState<number | null>(null);
     const [tradeFilter, setTradeFilter] = useState<'all' | 'open' | 'closed'>('all');
     const { getToken } = useAuth();
     const navigate = useNavigate();
@@ -136,6 +137,7 @@ const Copier = () => {
     };
 
     const handleUnlinkClick = async (copierAccount: number) => {
+        setCheckingOpenTrades(copierAccount);
         try {
             const token = getToken('client');
             const response = await axios.post(`${API_URL}/api/copy-copier/check-open-trades`, {
@@ -155,6 +157,8 @@ const Copier = () => {
             setShowUnlinkModal(true);
         } catch (error) {
             console.error('Error checking open trades:', error);
+        } finally {
+            setCheckingOpenTrades(null);
         }
     };
 
@@ -446,7 +450,7 @@ const Copier = () => {
             {/* Stats Cards */}
             {loading ? (
                 // Skeleton for stats cards
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
                     {[1, 2, 3, 4].map((index) => (
                         <div key={index} className="bg-card rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
                             <div className="flex items-center justify-between">
@@ -462,7 +466,7 @@ const Copier = () => {
                     ))}
                 </div>
             ) : masters.length > 0 && (
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
                     <div className="bg-card rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
                         <div className="flex items-center justify-between">
                             <div>
@@ -728,10 +732,20 @@ const Copier = () => {
                                                                                     </button>
                                                                                     <button
                                                                                         onClick={() => handleUnlinkClick(copier.login)}
-                                                                                        className="bg-red-100 hover:bg-red-200 dark:bg-red-900 dark:hover:bg-red-800 text-red-700 dark:text-red-300 px-2 py-1 rounded text-xs flex items-center gap-1 transition-colors"
+                                                                                        disabled={checkingOpenTrades === copier.login}
+                                                                                        className="bg-red-100 hover:bg-red-200 dark:bg-red-900 dark:hover:bg-red-800 text-red-700 dark:text-red-300 px-2 py-1 rounded text-xs flex items-center gap-1 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                                                                     >
-                                                                                        <StopCircle size={12} />
-                                                                                        Unlink
+                                                                                        {checkingOpenTrades === copier.login ? (
+                                                                                            <>
+                                                                                                <div className="animate-spin rounded-full h-3 w-3 border-2 border-red-700 dark:border-red-300 border-t-transparent"></div>
+                                                                                                Checking...
+                                                                                            </>
+                                                                                        ) : (
+                                                                                            <>
+                                                                                                <StopCircle size={12} />
+                                                                                                Unlink
+                                                                                            </>
+                                                                                        )}
                                                                                     </button>
                                                                                 </div>
                                                                             </td>

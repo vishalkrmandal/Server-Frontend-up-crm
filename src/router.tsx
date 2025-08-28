@@ -63,6 +63,9 @@ import Copier from './pages/client/copy/Copier';
 import TermsConditions from './pages/client/copy/TermsConditions';
 import MasterProfile from './pages/client/copy/MasterProfile';
 import MasterForm from './pages/client/copy/MasterForm';
+import AdminMaster from './pages/admin/copy/AdminMaster';
+import AdminCopier from './pages/admin/copy/AdminCopier';
+import AdminMasterForm from './pages/admin/copy/AdminMasterForm';
 
 const routes: RouteObject[] = [
   // Root and default client login routes
@@ -370,6 +373,22 @@ const routes: RouteObject[] = [
               {
                 path: 'copy-request',
                 element: <CopyPage />
+              },
+              {
+                path: 'admin-master',
+                element: <AdminMaster />
+              },
+              {
+                path: 'admin-copier',
+                element: <AdminCopier />
+              },
+              {
+                path: 'admin-master-form',
+                element: <AdminMasterForm />
+              },
+              {
+                path: 'master/update/:masterId',
+                element: <AdminMasterForm />
               }
             ]
           },

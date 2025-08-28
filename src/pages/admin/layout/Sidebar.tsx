@@ -76,9 +76,11 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
     {
       title: "Copy Trading",
       icon: CopyPlus,
-      submenu: [{
-        title: "Copy Request", path: "/admin/copy/copy-request"
-      }],
+      submenu: [
+        { title: "Copy Request", path: "/admin/copy/copy-request" },
+        { title: "Master", path: "/admin/copy/admin-master" },
+        { title: "Copier", path: "/admin/copy/admin-copier" },
+      ],
     },
     {
       title: "Support",

@@ -220,7 +220,7 @@ const ClientDashboard: React.FC = () => {
         {/* Stats Skeleton */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="bg-white dark:bg-gray-800 p-4 rounded-xl border animate-pulse">
+            <div key={i} className="bg-white dark:bg-card p-4 rounded-xl border animate-pulse">
               <div className="h-8 w-40 bg-gray-300 dark:bg-gray-700 rounded mb-2"></div>
               <div className="h-16 w-42 bg-gray-200 dark:bg-gray-600 rounded"></div>
             </div>
@@ -228,7 +228,7 @@ const ClientDashboard: React.FC = () => {
         </div>
 
         {/* Performance Chart Skeleton */}
-        <div className="bg-white dark:bg-gray-800 p-6 rounded-xl border mb-6">
+        <div className="bg-white dark:bg-card p-6 rounded-xl border mb-6">
           <div className="h-6 w-48 bg-gray-300 dark:bg-gray-700 rounded animate-pulse mb-4"></div>
           <div className="h-64 bg-gray-200 dark:bg-gray-600 rounded animate-pulse"></div>
         </div>
@@ -236,7 +236,7 @@ const ClientDashboard: React.FC = () => {
         {/* Transactions and Accounts Skeleton */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {[1, 2].map((i) => (
-            <div key={i} className="bg-white dark:bg-gray-800 p-6 rounded-xl border">
+            <div key={i} className="bg-white dark:bg-card p-6 rounded-xl border">
               <div className="h-6 w-40 bg-gray-300 dark:bg-gray-700 rounded animate-pulse mb-4"></div>
               <div className="space-y-3">
                 {[1, 2, 3, 4, 5].map((j) => (

@@ -29,7 +29,7 @@ export default function ClientPortal() {
 
     return (
         <div className="flex min-h-screen flex-col">
-            <header className="border-b bg-background">
+            <header className="border-b rounded-lg bg-background">
                 <div className="container mx-auto flex h-16 items-center px-4">
                     <Link to="/client" className="flex items-center gap-2">
                         <ChevronLeft className="h-4 w-4" />

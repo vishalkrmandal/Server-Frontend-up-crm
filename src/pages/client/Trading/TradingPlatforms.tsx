@@ -6,7 +6,7 @@ export default function TradingPlatforms() {
     const { theme } = useTheme();
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-2">
             <div>
                 <h1 className="text-2xl font-bold tracking-tight">Trading Platform</h1>
                 <p className="text-muted-foreground">Download and access from all platforms.</p>
@@ -21,14 +21,14 @@ export default function TradingPlatforms() {
                         </div>
 
                         <div className="container mx-auto relative z-10 h-full">
-                            <div className="grid grid-cols-1 lg:grid-cols-2 h-full">
+                            <div className="grid grid-cols-1 lg:grid-cols-1 h-full">
                                 {/* Left Column - Text and Download as */}
-                                <div className="flex flex-col justify-center py-16 px-6 lg:px-0 space-y-12">
-                                    <div className="space-y-6">
+                                <div className="flex flex-col justify-center py-10 md:px-6 lg:px-0 space-y-12">
+                                    <div className="space-y-2">
                                         <h2 className={`text-3xl md:text-5xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                                             Trade on <span className="bg-orange-500 px-2 rounded-lg text-white">world class</span> Platform
                                         </h2>
-                                        <p className={`text-base md:text-lg max-w-xl ${theme === 'dark' ? 'text-gray-200' : 'text-gray-700'}`}>
+                                        <p className={`text-base md:text-lg max-w-full ${theme === 'dark' ? 'text-gray-200' : 'text-gray-700'}`}>
                                             Ultra fast trade execution, No dealing desk, no requotes, Wide selection of Expert Advisors supported
                                             & Trading from a smartphone or tablet
                                         </p>

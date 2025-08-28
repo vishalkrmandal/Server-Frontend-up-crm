@@ -171,7 +171,7 @@ const OptimizedDailyPerformance: React.FC = () => {
                             <BarChart3 className="w-6 h-6 text-blue-600 dark:text-blue-400" />
                         </div>
                         <div>
-                            <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
+                            <h3 className="text-sm md:text-lg font-semibold text-gray-900 dark:text-white">
                                 Daily Performance Trends
                             </h3>
                             <p className="text-gray-600 text-xs dark:text-gray-400 flex items-center gap-2">

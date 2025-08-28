@@ -370,7 +370,7 @@ export default function AccountList() {
   }, []);
 
   return (
-    <div className="space-y-6">
+    <div className="p-6 max-w-7xl rounded-2xl mx-auto bg-background min-h-screen">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">My Trading Accounts</h1>
@@ -399,7 +399,7 @@ export default function AccountList() {
           </button>
         </div>
       ) : (
-        <div className="rounded-lg border bg-card shadow-sm">
+        <div className="rounded-lg border bg-card mt-6 shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
@@ -513,7 +513,7 @@ export default function AccountList() {
         </div>
       )}
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2 mt-6">
         <div className="rounded-lg border bg-card p-6 shadow-sm">
           <h2 className="text-lg font-medium">Account Summary</h2>
           <div className="mt-4 space-y-4">
@@ -705,7 +705,7 @@ export default function AccountList() {
                     )}
                   </div>
                 ) : (
-                <div className="mt-2">
+                  <div className="mt-2">
                     <div className="relative">
                       <input
                         type="text"
@@ -749,8 +749,8 @@ export default function AccountList() {
                       <input
                         type={passwordDialog.showNewMasterPwd ? "text" : "password"}
                         className={`w-full rounded-md border px-3 py-2 pr-10 text-sm ${passwordDialog.newMasterPwd && passwordDialog.masterPwdErrors.length > 0
-                            ? 'border-red-500 focus:border-red-500'
-                            : 'border-input'
+                          ? 'border-red-500 focus:border-red-500'
+                          : 'border-input'
                           }`}
                         placeholder="New master password"
                         value={passwordDialog.newMasterPwd}
@@ -811,8 +811,8 @@ export default function AccountList() {
                       <input
                         type={passwordDialog.showConfirmMasterPwd ? "text" : "password"}
                         className={`w-full rounded-md border px-3 py-2 pr-10 text-sm ${passwordDialog.confirmMasterPwd && passwordDialog.newMasterPwd !== passwordDialog.confirmMasterPwd
-                            ? 'border-red-500 focus:border-red-500'
-                            : 'border-input'
+                          ? 'border-red-500 focus:border-red-500'
+                          : 'border-input'
                           }`}
                         placeholder="Confirm new master password"
                         value={passwordDialog.confirmMasterPwd}
