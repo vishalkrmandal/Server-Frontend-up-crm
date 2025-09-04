@@ -155,7 +155,7 @@ class ApiClient {
                     errorMessage = 'Access forbidden';
                     break;
                 case 404:
-                    errorMessage = 'Resource not found';
+                    errorMessage = data?.message || 'Resource not found';
                     break;
                 case 422:
                     errorMessage = data?.message || 'Validation error';
@@ -164,7 +164,7 @@ class ApiClient {
                     errorMessage = 'Too many requests. Please try again later.';
                     break;
                 case 500:
-                    errorMessage = 'Internal server error';
+                    errorMessage = data?.message || 'Internal server error';
                     break;
                 case 503:
                     errorMessage = 'Service unavailable';

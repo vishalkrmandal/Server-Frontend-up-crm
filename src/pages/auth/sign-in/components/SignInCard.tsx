@@ -268,7 +268,7 @@ export default function SignInCard({ loginType = 'client' }: SignInCardProps) {
                                 size="sm"
                                 variant="outline"
                                 onClick={handleLoginAsNewUser}
-                                className="border-blue-600 text-blue-600 hover:bg-blue-50"
+                                className="border-blue-600 text-blue-600 hover:bg-blue-950"
                             >
                                 Login as Different User
                             </Button>
@@ -276,7 +276,7 @@ export default function SignInCard({ loginType = 'client' }: SignInCardProps) {
                                 size="sm"
                                 variant="outline"
                                 onClick={handleLogoutFromRole}
-                                className="border-red-600 text-red-600 hover:bg-red-50"
+                                className="border-red-600 text-red-600 hover:bg-red-950"
                             >
                                 <X className="w-3 h-3 mr-1" />
                                 Logout
