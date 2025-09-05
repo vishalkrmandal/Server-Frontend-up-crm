@@ -1,7 +1,11 @@
 // Frontend/src/pages/client/Dashboard/components/ActiveAccounts.tsx
 
 import { useState } from "react";
-import { AlertCircle, ChevronDown, ChevronUp, MoreHorizontal, RefreshCw } from "lucide-react";
+import {
+    AlertCircle, Award, ChevronDown, ChevronUp, CreditCard, Crown, Medal,
+    // MoreHorizontal,
+    RefreshCw, Trophy
+} from "lucide-react";
 
 // Active Accounts
 type ActiveAccount = {
@@ -44,12 +48,45 @@ const ActiveAccounts: React.FC<ActiveAccountsProps> = ({
         }
     };
 
+    const getRankIcon = (rank: number) => {
+        switch (rank) {
+            case 1:
+                return <Crown className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-500" />;
+            case 2:
+                return <Medal className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />;
+            case 3:
+                return <Award className="w-4 h-4 sm:w-5 sm:h-5 text-orange-500" />;
+            default:
+                return <Trophy className="w-4 h-4 sm:w-5 sm:h-5 text-blue-500" />;
+        }
+    };
+
+    const getRankColor = (rank: number) => {
+        switch (rank) {
+            case 1:
+                return 'bg-gradient-to-r from-yellow-400 to-yellow-600';
+            case 2:
+                return 'bg-gradient-to-r from-gray-400 to-gray-600';
+            case 3:
+                return 'bg-gradient-to-r from-orange-400 to-orange-600';
+            default:
+                return 'bg-gradient-to-r from-blue-400 to-blue-600';
+        }
+    };
+
+    const sortedAccounts = [...accounts].sort((a, b) => (b.balance || 0) - (a.balance || 0));
+
     return (
         <div className="bg-card text-card-foreground rounded-lg shadow-sm border border-border p-3">
-            <div className="flex items-center justify-between mb-4">
-                <div>
-                    <h3 className="text-lg font-semibold text-foreground">Active Accounts</h3>
-                    <p className="text-sm text-muted-foreground">{accounts.length} accounts connected</p>
+            <div className="flex items-center justify-between mb-4 p-6 pb-0">
+                <div className="flex items-center gap-3">
+                    <div className="p-3 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 shadow-lg">
+                        <CreditCard className="w-3 h-3 text-white" />
+                    </div>
+                    <div>
+                        <h3 className="text-lg font-semibold text-foreground">Active Accounts</h3>
+                        <p className="text-sm text-muted-foreground">{accounts.length} accounts connected</p>
+                    </div>
                 </div>
                 <button
                     onClick={handleRefresh}
@@ -61,25 +98,42 @@ const ActiveAccounts: React.FC<ActiveAccountsProps> = ({
                 </button>
             </div>
 
-            <div className="space-y-4 max-h-96 overflow-y-auto">
-                {accounts.length > 0 ? accounts.map((account) => (
+            {/* <div className="space-y-4 max-h-96 overflow-y-auto"> */}
+            <div className="flex-1 overflow-y-auto space-y-4 max-h-96 p-2 -mr-1 sm:p-2 sm:-mr-2">
+                {sortedAccounts.length > 0 ? sortedAccounts.map((account, index) => (
                     <div
                         key={account._id}
-                        className="border border-border rounded-lg p-4 hover:border-primary/50 transition-colors cursor-pointer"
+                        className={`relative border rounded-lg p-4 transition-all duration-200 hover:shadow-md cursor-pointer ${index < 3
+                            ? 'border-yellow-200 dark:border-yellow-800 bg-gradient-to-r from-yellow-50 to-orange-50 dark:from-yellow-900/10 dark:to-orange-900/10'
+                            : 'border-border hover:border-primary/50'
+                            }`}
                     >
-                        <div className="flex items-start justify-between mb-3">
+
+                        {/* Rank Badge */}
+                        <div className="absolute -top-2 -left-2">
+                            <div className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-white font-bold text-xs sm:text-sm ${getRankColor(index + 1)}`}>
+                                {index + 1}
+                            </div>
+                        </div>
+                        <div className="flex items-start justify-between mb-1 ml-4">
                             <div>
                                 <div className="flex items-center space-x-2">
+                                    {getRankIcon(index + 1)}
                                     <h4 className="font-medium text-foreground">{account.name}</h4>
                                     <span className={`px-2 py-1 rounded-full text-xs font-medium ${getAccountTypeColor(account.accountType)}`}>
                                         {account.accountType}
                                     </span>
+                                    {index < 3 && (
+                                        <span className="px-2 py-1 bg-yellow-100 dark:bg-yellow-900/20 text-yellow-800 dark:text-yellow-400 text-xs rounded-full font-medium">
+                                            {index === 0 ? 'Gold' : index === 1 ? 'Silver' : 'Bronze'}
+                                        </span>
+                                    )}
                                 </div>
                                 <p className="text-sm text-muted-foreground">MT5: {account.mt5Account}</p>
                             </div>
-                            <button className="p-1 hover:bg-muted rounded">
+                            {/* <button className="p-1 hover:bg-muted rounded">
                                 <MoreHorizontal className="h-4 w-4 text-muted-foreground" />
-                            </button>
+                            </button> */}
                         </div>
 
                         <div className="grid grid-cols-3 gap-4 text-sm">
@@ -100,10 +154,29 @@ const ActiveAccounts: React.FC<ActiveAccountsProps> = ({
                             </div>
                         </div>
 
-                        <div className="mt-3 pt-3 border-t border-border">
+                        <div className="mt-1 pt-1 border-t border-border">
                             <div className="flex justify-between text-xs text-muted-foreground">
                                 <span>Leverage: {account.leverage}</span>
                                 {/* <span>Group: {account.groupName}</span> */}
+                            </div>
+                        </div>
+
+                        {/* Progress Bar - Performance Score */}
+                        <div className="mt-2">
+                            <div className="flex justify-between text-xs text-muted-foreground mb-1">
+                                <span>Performance Score</span>
+                                <span>
+                                    {Math.round(((account.balance || 0) / (sortedAccounts[0]?.balance || 1)) * 100)}%
+                                </span>
+                            </div>
+                            <div className="w-full bg-muted rounded-full h-2">
+                                <div
+                                    className={`h-2 rounded-full transition-all duration-500 ${index < 3 ? 'bg-gradient-to-r from-yellow-400 to-orange-500' : 'bg-primary'
+                                        }`}
+                                    style={{
+                                        width: `${((account.balance || 0) / (sortedAccounts[0]?.balance || 1)) * 100}%`
+                                    }}
+                                />
                             </div>
                         </div>
                     </div>
@@ -115,7 +188,7 @@ const ActiveAccounts: React.FC<ActiveAccountsProps> = ({
                     </div>
                 )}
             </div>
-        </div>
+        </div >
     );
 };
 
