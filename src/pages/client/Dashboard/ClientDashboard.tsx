@@ -53,6 +53,8 @@ const ClientDashboard: React.FC = () => {
   const triggerAccountBalanceUpdate = async () => {
     try {
       const token = localStorage.getItem('clientToken');
+      const sessionId = sessionStorage.getItem('sessionId');
+      const sessionToken = sessionStorage.getItem('sessionToken');
       const userData = JSON.parse(localStorage.getItem('clientUser') || '{}');
       const userId = userData.id;
 
@@ -64,7 +66,9 @@ const ClientDashboard: React.FC = () => {
       const response = await axios.get(`${import.meta.env.VITE_API_URL}/api/clients/users/${userId}/accounts`, {
         headers: {
           'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'x-session-id': sessionId,
+          'x-session-token': sessionToken
         }
       });
 
@@ -111,7 +115,7 @@ const ClientDashboard: React.FC = () => {
       // setPartnersData(partnersResponse.partners);
 
       setLastRefresh(new Date());
-      setCountdown(5);
+      setCountdown(30);
 
       if (showRefreshLoader && !isAutoRefresh) {
         toast.success('Dashboard refreshed successfully');
@@ -150,13 +154,13 @@ const ClientDashboard: React.FC = () => {
     // Setup auto-refresh every 5 seconds
     intervalRef.current = setInterval(() => {
       fetchDashboardData(false, true);
-    }, 5000);
+    }, 30000);
 
     // Setup countdown timer
     countdownRef.current = setInterval(() => {
       setCountdown(prev => {
         if (prev <= 1) {
-          return 5; // Reset to 5 when it reaches 0
+          return 30; // Reset to 30 when it reaches 0
         }
         return prev - 1;
       });
@@ -189,12 +193,12 @@ const ClientDashboard: React.FC = () => {
     setTimeout(() => {
       intervalRef.current = setInterval(() => {
         fetchDashboardData(false, true);
-      }, 5000);
+      }, 30000);
 
       countdownRef.current = setInterval(() => {
         setCountdown(prev => {
           if (prev <= 1) {
-            return 5;
+            return 30;
           }
           return prev - 1;
         });

@@ -11,9 +11,14 @@ interface ApiResponse<T> {
 class AdminDashboardApi {
     private getAuthHeaders(): HeadersInit {
         const token = localStorage.getItem('adminToken');
+        const sessionId = sessionStorage.getItem('sessionId');
+        const sessionToken = sessionStorage.getItem('sessionToken');
+
         return {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
+            'Authorization': `Bearer ${token}`,
+            'X-Session-ID': sessionId || '',
+            'X-Session-Token': sessionToken || ''
         };
     }
 

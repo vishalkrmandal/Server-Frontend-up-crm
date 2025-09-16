@@ -3,6 +3,7 @@
 import { useState, useEffect, createContext, useContext } from 'react';
 import { NavigateFunction } from 'react-router-dom';
 import { isImpersonationActive, getImpersonationInfo, endImpersonation as endImpersonationUtil } from '@/utils/impersonation';
+import AuthService from '@/services/authService';
 import axios from 'axios';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
@@ -231,51 +232,21 @@ function AuthProviderComponent({ children }: { children: React.ReactNode }) {
     // Enhanced login - maintains existing sessions
     const login = async (email: string, password: string, navigate: NavigateFunction) => {
         try {
-            const api = axios.create({ baseURL: API_URL });
-            const response = await api.post('/api/auth/login', { email, password });
+            await AuthService.login({ email, password }, navigate);
 
-            if (response.data.success) {
-                const { token, user } = response.data;
-                const role = user.role;
-
-                // Store auth data based on role
-                localStorage.setItem(`${role}Token`, token);
-                localStorage.setItem(`${role}User`, JSON.stringify(user));
-
-                // Update role-specific user state
-                if (role === 'admin') {
-                    setAdminUser(user);
-                } else if (role === 'superadmin') {
-                    setSuperadminUser(user);
-                } else if (role === 'agent') {
-                    setAgentUser(user);
-                } else if (role === 'client') {
-                    setClientUser(user);
-                }
-
-                // Update active user state
-                setUser(user);
-                setActiveRole(role);
+            // Update local state after successful login
+            const activeRole = AuthService.getActiveRole();
+            if (activeRole) {
+                const userData = JSON.parse(localStorage.getItem(`${activeRole}User`) || '{}');
+                setUser(userData);
+                setActiveRole(activeRole as any);
                 setIsAuthenticated(true);
-
-                // Set authorization header
-                api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-
-                // Redirect based on role
-                if (role === 'admin' || role === 'superadmin') {
-                    navigate('/admin/dashboard');
-                } else if (role === 'agent') {
-                    navigate('/agent/dashboard');
-                } else {
-                    navigate('/client/dashboard');
-                }
             }
         } catch (error) {
             console.error('Login error:', error);
             throw error;
         }
     };
-
     // Enhanced logout - maintains other sessions
     const logout = (role?: string, navigate?: NavigateFunction) => {
         if (role) {
@@ -329,6 +300,9 @@ function AuthProviderComponent({ children }: { children: React.ReactNode }) {
 
         keysToRemove.forEach(key => localStorage.removeItem(key));
 
+        // Capture current role before resetting state
+        const currentRole = activeRole;
+
         // Reset all auth state
         setUser(null);
         setAdminUser(null);
@@ -344,9 +318,17 @@ function AuthProviderComponent({ children }: { children: React.ReactNode }) {
         const api = axios.create({ baseURL: API_URL });
         delete api.defaults.headers.common['Authorization'];
 
-        // Redirect to login if navigate function is provided
+        // Redirect to role-specific login page if navigate function is provided
         if (navigate) {
-            navigate('/');
+            if (currentRole === 'admin') {
+                navigate('/login/admin');
+            } else if (currentRole === 'superadmin') {
+                navigate('/login/superadmin');
+            } else if (currentRole === 'agent') {
+                navigate('/login/agent');
+            } else {
+                navigate('/'); // or '/login' for client/default
+            }
         }
     };
 

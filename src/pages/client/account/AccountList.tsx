@@ -105,9 +105,13 @@ export default function AccountList() {
 
     try {
       const token = localStorage.getItem("clientToken");
+      const sessionId = sessionStorage.getItem('sessionId');
+      const sessionToken = sessionStorage.getItem('sessionToken');
       const response = await axios.get<ApiResponse>(`${API_BASE_URL}/api/accounts`, {
         headers: {
-          Authorization: `Bearer ${token}`
+          Authorization: `Bearer ${token}`,
+          'x-session-id': sessionId || '',
+          'x-session-token': sessionToken || ''
         }
       });
 
@@ -296,6 +300,8 @@ export default function AccountList() {
   const handlePasswordChange = async () => {
     try {
       const token = localStorage.getItem("clientToken");
+      const sessionId = sessionStorage.getItem('sessionId');
+      const sessionToken = sessionStorage.getItem('sessionToken');
       const payload: any = {};
       let hasChanges = false;
       let hasErrors = false;
@@ -349,7 +355,9 @@ export default function AccountList() {
           payload,
           {
             headers: {
-              Authorization: `Bearer ${token}`
+              Authorization: `Bearer ${token}`,
+              'x-session-id': sessionId || '',
+              'x-session-token': sessionToken || ''
             }
           }
         );

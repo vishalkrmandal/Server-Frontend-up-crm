@@ -4,6 +4,8 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from './hooks/useAuth';
 import { useEffect, useState } from 'react';
 import { isImpersonationActive } from '@/utils/impersonation';
+import AuthService from '@/services/authService';
+
 
 interface ProtectedRouteProps {
   allowedRoles: string[];
@@ -37,6 +39,12 @@ const ProtectedRoute = ({ allowedRoles }: ProtectedRouteProps) => {
   };
 
   useEffect(() => {
+
+    // SMART REDIRECT INTEGRATION: Store intended destination if not authenticated
+    if (!AuthService.isAuthenticated() && location.pathname !== '/login' && !location.pathname.startsWith('/login/')) {
+      AuthService.storeIntendedDestination(location.pathname);
+    }
+
     // Check if impersonation is active
     const impersonationActive = isImpersonationActive();
 
@@ -123,11 +131,26 @@ const ProtectedRoute = ({ allowedRoles }: ProtectedRouteProps) => {
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
         <div className="text-center">
           <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600 dark:text-gray-300 font-medium">Loading...</p>
+          <p className="text-gray-600 dark:text-gray-300 font-medium">Validating session...</p>
         </div>
       </div>
     );
   }
+
+  // ENHANCED AUTHENTICATION CHECK using AuthService
+  if (!AuthService.isAuthenticated()) {
+    const pathBasedRole = getExpectedRoleFromPath(location.pathname);
+
+    if (pathBasedRole) {
+      // Redirect to the appropriate login for the path
+      const loginPath = pathBasedRole === 'client' ? '/login' : `/login/${pathBasedRole}`;
+      return <Navigate to={loginPath} replace />;
+    }
+
+    // Default fallback
+    return <Navigate to="/login" replace />;
+  }
+
 
   // Get user based on current activeRole
   const userString = activeRole ? localStorage.getItem(`${activeRole}User`) : null;

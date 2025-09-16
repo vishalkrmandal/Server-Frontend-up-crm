@@ -49,9 +49,13 @@ const Master = () => {
         try {
             setLoading(prev => ({ ...prev, masters: true }));
             const token = getToken('client');
+            const sessionId = sessionStorage.getItem('sessionId');
+            const sessionToken = sessionStorage.getItem('sessionToken');
             const response = await axios.get(`${API_URL}/api/copy-trade/masters`, {
                 headers: {
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
+                    'x-session-id': sessionId || '',
+                    'x-session-token': sessionToken || ''
                 }
             });
             console.log('Fetched masters:', response.data);

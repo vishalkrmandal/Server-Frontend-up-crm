@@ -86,7 +86,9 @@ export default function Withdrawal() {
   // API headers with auth token
   const getAuthHeaders = () => ({
     headers: {
-      Authorization: `Bearer ${getToken()}`
+      Authorization: `Bearer ${getToken()}`,
+      'x-session-id': sessionStorage.getItem('sessionId') || '',
+      'x-session-token': sessionStorage.getItem('sessionToken') || ''
     }
   });
 
@@ -94,6 +96,8 @@ export default function Withdrawal() {
   const triggerAccountBalanceUpdate = async () => {
     try {
       const token = localStorage.getItem('clientToken');
+      const sessionId = sessionStorage.getItem('sessionId');
+      const sessionToken = sessionStorage.getItem('sessionToken');
       const userData = JSON.parse(localStorage.getItem('clientUser') || '{}');
       const userId = userData.id;
 
@@ -105,7 +109,9 @@ export default function Withdrawal() {
       const response = await axios.get(`${import.meta.env.VITE_API_URL}/api/clients/users/${userId}/accounts`, {
         headers: {
           'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'x-session-id': sessionId || '',
+          'x-session-token': sessionToken || ''
         }
       });
 

@@ -40,6 +40,7 @@
     "@radix-ui/react-tooltip": "^1.1.8",
     "@reduxjs/toolkit": "^2.8.2",
     "@tanstack/react-query": "^5.85.5",
+    "@types/uuid": "^10.0.0",
     "@vitejs/plugin-react": "^4.3.4",
     "axios": "^1.7.8",
     "buffer": "^6.0.3",
@@ -78,6 +79,7 @@
     "tailwind-merge": "^2.5.2",
     "tailwindcss-animate": "^1.0.7",
     "use-ref-state": "^0.0.3",
+    "uuid": "^13.0.0",
     "zod": "^3.23.8",
     "zustand": "^5.0.5"
   },

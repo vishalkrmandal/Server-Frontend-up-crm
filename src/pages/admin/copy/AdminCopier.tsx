@@ -84,7 +84,8 @@ const AdminCopier = () => {
     const { getToken } = useAuth();
     const navigate = useNavigate();
 
-
+    const sessionId = sessionStorage.getItem('sessionId');
+    const sessionToken = sessionStorage.getItem('sessionToken');
 
     const { data: masters = [], isLoading: loading, refetch } = useQuery({
         queryKey: ['masters-copiers'],
@@ -92,7 +93,9 @@ const AdminCopier = () => {
             const token = getToken('admin');
             const response = await axios.get(`${API_URL}/api/copy-copier/masters-copiers`, {
                 headers: {
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
+                    'X-Session-ID': sessionId || '',
+                    'X-Session-Token': sessionToken || ''
                 }
             });
 
@@ -117,7 +120,9 @@ const AdminCopier = () => {
                 pageSize: 50
             }, {
                 headers: {
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
+                    'X-Session-ID': sessionId || '',
+                    'X-Session-Token': sessionToken || ''
                 }
             });
 
@@ -144,7 +149,9 @@ const AdminCopier = () => {
                 copierAccounts: [copierAccount]
             }, {
                 headers: {
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
+                    'X-Session-ID': sessionId || '',
+                    'X-Session-Token': sessionToken || ''
                 }
             });
 
@@ -170,7 +177,9 @@ const AdminCopier = () => {
             const response = await axios.delete(`${API_URL}/api/copy-copier/unlink-copier`, {
                 data: { mt5Account: unlinkAccount },
                 headers: {
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
+                    'X-Session-ID': sessionId || '',
+                    'X-Session-Token': sessionToken || ''
                 }
             });
 

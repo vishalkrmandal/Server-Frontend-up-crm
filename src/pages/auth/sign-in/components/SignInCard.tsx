@@ -16,8 +16,10 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
 import ForgotPassword from './ForgotPassword';
+import AuthService from '@/services/authService';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
+// const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 const loginSchema = z.object({
     email: z.string().email('Please enter a valid email address'),
@@ -145,66 +147,87 @@ export default function SignInCard({ loginType = 'client' }: SignInCardProps) {
         setIsSubmitting(true);
 
         try {
-            const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    email: values.email,
-                    password: values.password,
-                    loginType: loginType
-                }),
-            });
+            // Use AuthService instead of direct fetch
+            await AuthService.login({
+                email: values.email,
+                password: values.password,
+                loginType: loginType
+            }, navigate);
 
-            const data = await response.json();
+            // Success handling is done in AuthService
+            toast.success('Login successful!');
 
-            if (data.success) {
-                const userRole = data.user.role;
+            // Handle smart redirect
+            AuthService.handleSmartRedirect(navigate);
 
-                // Validate if user role matches the login interface
-                if (userRole !== loginType) {
-                    const correctPath = userRole === 'client' ? '/login' : `/login/${userRole}`;
-                    toast.error(`This login interface is for ${loginType}s only. Your account role is ${userRole}. Please use ${correctPath}`);
-
-                    setTimeout(() => {
-                        navigate(correctPath);
-                    }, 2000);
-
-                    setIsSubmitting(false);
-                    return;
-                }
-
-                // Store token and user info in localStorage based on role
-                localStorage.setItem(`${userRole}Token`, data.token);
-                localStorage.setItem(`${userRole}User`, JSON.stringify(data.user));
-
-                if (data.user.isEmailVerified === true) {
-                    toast.success('Login successful! Redirecting...', { duration: 2000 });
-
-                    setTimeout(() => {
-                        if (userRole === 'superadmin') {
-                            window.location.href = '/superadmin/configure';
-                        } else if (userRole === 'agent') {
-                            window.location.href = '/agent/dashboard';
-                        } else if (userRole === 'admin') {
-                            window.location.href = '/admin/dashboard';
-                        } else {
-                            window.location.href = '/client/dashboard';
-                        }
-                    }, 1000);
-                } else {
-                    toast.error('Please verify your email address first');
-                }
-            } else {
-                toast.error(data.message || 'Login failed');
-            }
-        } catch (error) {
+        } catch (error: any) {
             console.error('Login error:', error);
-            toast.error('An error occurred during login');
+            toast.error(error.message || 'Login failed');
         } finally {
             setIsSubmitting(false);
         }
+
+        // try {
+        //     const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+        //         method: 'POST',
+        //         headers: {
+        //             'Content-Type': 'application/json',
+        //         },
+        //         body: JSON.stringify({
+        //             email: values.email,
+        //             password: values.password,
+        //             loginType: loginType
+        //         }),
+        //     });
+
+        //     const data = await response.json();
+
+        //     if (data.success) {
+        //         const userRole = data.user.role;
+
+        //         // Validate if user role matches the login interface
+        //         if (userRole !== loginType) {
+        //             const correctPath = userRole === 'client' ? '/login' : `/login/${userRole}`;
+        //             toast.error(`This login interface is for ${loginType}s only. Your account role is ${userRole}. Please use ${correctPath}`);
+
+        //             setTimeout(() => {
+        //                 navigate(correctPath);
+        //             }, 2000);
+
+        //             setIsSubmitting(false);
+        //             return;
+        //         }
+
+        //         // Store token and user info in localStorage based on role
+        //         localStorage.setItem(`${userRole}Token`, data.token);
+        //         localStorage.setItem(`${userRole}User`, JSON.stringify(data.user));
+
+        //         if (data.user.isEmailVerified === true) {
+        //             toast.success('Login successful! Redirecting...', { duration: 2000 });
+
+        //             setTimeout(() => {
+        //                 if (userRole === 'superadmin') {
+        //                     window.location.href = '/superadmin/configure';
+        //                 } else if (userRole === 'agent') {
+        //                     window.location.href = '/agent/dashboard';
+        //                 } else if (userRole === 'admin') {
+        //                     window.location.href = '/admin/dashboard';
+        //                 } else {
+        //                     window.location.href = '/client/dashboard';
+        //                 }
+        //             }, 1000);
+        //         } else {
+        //             toast.error('Please verify your email address first');
+        //         }
+        //     } else {
+        //         toast.error(data.message || 'Login failed');
+        //     }
+        // } catch (error) {
+        //     console.error('Login error:', error);
+        //     toast.error('An error occurred during login');
+        // } finally {
+        //     setIsSubmitting(false);
+        // }
     };
 
     // Role switcher component with visibility rules

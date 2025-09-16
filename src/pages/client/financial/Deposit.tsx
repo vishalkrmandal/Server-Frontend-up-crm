@@ -73,11 +73,15 @@ export default function Deposit() {
 
   // Get token from localStorage
   const getToken = () => localStorage.getItem('clientToken');
+  const sessionId = sessionStorage.getItem('sessionId');
+  const sessionToken = sessionStorage.getItem('sessionToken');
 
   // API headers with auth token
   const getAuthHeaders = () => ({
     headers: {
-      Authorization: `Bearer ${getToken()}`
+      Authorization: `Bearer ${getToken()}`,
+      'x-session-id': sessionId || '',
+      'x-session-token': sessionToken || ''
     }
   });
 
@@ -85,6 +89,8 @@ export default function Deposit() {
   const triggerAccountBalanceUpdate = async () => {
     try {
       const token = localStorage.getItem('clientToken');
+      const sessionId = sessionStorage.getItem('sessionId');
+      const sessionToken = sessionStorage.getItem('sessionToken');
       const userData = JSON.parse(localStorage.getItem('clientUser') || '{}');
       const userId = userData.id;
 
@@ -96,7 +102,9 @@ export default function Deposit() {
       const response = await axios.get(`${import.meta.env.VITE_API_URL}/api/clients/users/${userId}/accounts`, {
         headers: {
           'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'x-session-id': sessionId || '',
+          'x-session-token': sessionToken || ''
         }
       });
 
@@ -332,7 +340,9 @@ export default function Deposit() {
       await axios.post(`${API_BASE_URL}/api/clientdeposits`, formData, {
         headers: {
           Authorization: `Bearer ${getToken()}`,
-          'Content-Type': 'multipart/form-data'
+          'Content-Type': 'multipart/form-data',
+          'x-session-id': sessionId || '',
+          'x-session-token': sessionToken || ''
         }
       });
 

@@ -4,6 +4,9 @@ import axios from 'axios';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
+const sessionId = sessionStorage.getItem('sessionId');
+const sessionToken = sessionStorage.getItem('sessionToken');
+
 const clientService = {
 
     // Get all clients
@@ -12,6 +15,8 @@ const clientService = {
             const response = await axios.get(`${API_BASE_URL}/api/clients`, {
                 headers: {
                     Authorization: `Bearer ${localStorage.getItem('adminToken')}`,
+                    'X-Session-ID': sessionId || '',
+                    'X-Session-Token': sessionToken || ''
                 }
             });
             console.log("Client data response:", response.data);
@@ -27,6 +32,8 @@ const clientService = {
             const response = await axios.get(`${API_BASE_URL}/api/clients/${id}`, {
                 headers: {
                     Authorization: `Bearer ${localStorage.getItem('adminToken')}`,
+                    'X-Session-ID': sessionId || '',
+                    'X-Session-Token': sessionToken || ''
                 }
             });
             return response.data;
@@ -41,6 +48,8 @@ const clientService = {
             const response = await axios.put(`${API_BASE_URL}/api/clients/${id}`, clientData, {
                 headers: {
                     Authorization: `Bearer ${localStorage.getItem('adminToken')}`,
+                    'X-Session-ID': sessionId || '',
+                    'X-Session-Token': sessionToken || ''
                 }
             });
             return response.data;
@@ -55,7 +64,8 @@ const clientService = {
             const response = await axios.put(`${API_BASE_URL}/api/clients/${id}/update-password`, { password }, {
                 headers: {
                     Authorization: `Bearer ${localStorage.getItem('adminToken')}`,
- 
+                    'X-Session-ID': sessionId || '',
+                    'X-Session-Token': sessionToken || ''
                 }
             });
             return response.data;
@@ -70,6 +80,8 @@ const clientService = {
             const response = await axios.get(`${API_BASE_URL}/api/clients/${id}/password`, {
                 headers: {
                     Authorization: `Bearer ${localStorage.getItem('adminToken')}`,
+                    'X-Session-ID': sessionId || '',
+                    'X-Session-Token': sessionToken || ''
                 }
             });
             return response.data;
@@ -84,6 +96,8 @@ const clientService = {
             const response = await axios.put(`${API_BASE_URL}/api/clients/${id}/suspend`, {}, {
                 headers: {
                     Authorization: `Bearer ${localStorage.getItem('adminToken')}`,
+                    'X-Session-ID': sessionId || '',
+                    'X-Session-Token': sessionToken || ''
                 }
             });
             return response.data;
@@ -98,6 +112,8 @@ const clientService = {
             const response = await axios.put(`${API_BASE_URL}/api/clients/${id}/activate`, {}, {
                 headers: {
                     Authorization: `Bearer ${localStorage.getItem('adminToken')}`,
+                    'X-Session-ID': sessionId || '',
+                    'X-Session-Token': sessionToken || ''
                 }
             });
             return response.data;
@@ -112,7 +128,8 @@ const clientService = {
             const response = await axios.get(`${API_BASE_URL}/api/clients/users/${userId}/accounts`, {
                 headers: {
                     Authorization: `Bearer ${localStorage.getItem('adminToken')}`,
-
+                    'X-Session-ID': sessionId || '',
+                    'X-Session-Token': sessionToken || ''
                 }
             });
             return response.data;
@@ -127,6 +144,8 @@ const clientService = {
             const response = await axios.get(`${API_BASE_URL}/api/clients/export/excel`, {
                 headers: {
                     Authorization: `Bearer ${localStorage.getItem('adminToken')}`,
+                    'X-Session-ID': sessionId || '',
+                    'X-Session-Token': sessionToken || ''
                 },
                 responseType: 'blob'
             });
@@ -150,6 +169,8 @@ const clientService = {
             const response = await axios.get(`${API_BASE_URL}/api/clients/export/pdf`, {
                 headers: {
                     Authorization: `Bearer ${localStorage.getItem('adminToken')}`,
+                    'X-Session-ID': sessionId || '',
+                    'X-Session-Token': sessionToken || ''
                 },
                 responseType: 'blob'
             });
@@ -172,6 +193,8 @@ const clientService = {
         const response = await axios.post(`${API_BASE_URL}/api/auth/admin/impersonate/${clientId}`, {}, {
             headers: {
                 Authorization: `Bearer ${localStorage.getItem('adminToken')}`,
+                'X-Session-ID': sessionId || '',
+                'X-Session-Token': sessionToken || ''
             }
         });
         return response.data;

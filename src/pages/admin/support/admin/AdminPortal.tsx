@@ -152,6 +152,9 @@ export default function AdminPortal() {
         }
     }
 
+    const sessionId = sessionStorage.getItem('sessionId');
+    const sessionToken = sessionStorage.getItem('sessionToken');
+
     const fetchTickets = async () => {
         try {
             const token = getToken()
@@ -172,7 +175,9 @@ export default function AdminPortal() {
 
             const response = await axios.get(url, {
                 headers: {
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
+                    'X-Session-ID': sessionId || '',
+                    'X-Session-Token': sessionToken || ''
                 }
             })
 
@@ -216,7 +221,9 @@ export default function AdminPortal() {
                 `${API_BASE_URL}/api/tickets/stats`,
                 {
                     headers: {
-                        Authorization: `Bearer ${token}`
+                        Authorization: `Bearer ${token}`,
+                        'X-Session-ID': sessionId || '',
+                        'X-Session-Token': sessionToken || ''
                     }
                 }
             )

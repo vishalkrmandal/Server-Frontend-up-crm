@@ -142,7 +142,9 @@ export default function OpenNewAccount() {
         platform: "MetaTrader 5"
       }, {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem('clientToken')}`
+          Authorization: `Bearer ${localStorage.getItem('clientToken')}`,
+          'x-session-id': sessionStorage.getItem('sessionId') || '',
+          'x-session-token': sessionStorage.getItem('sessionToken') || ''
         }
       });
 

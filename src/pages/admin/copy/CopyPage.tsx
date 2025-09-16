@@ -95,12 +95,17 @@ const CopyPage: React.FC = () => {
         return localStorage.getItem('adminToken');
     };
 
+    const sessionId = sessionStorage.getItem('sessionId');
+    const sessionToken = sessionStorage.getItem('sessionToken');
+
     // Create axios instance with default config
     const createApiClient = () => {
         const client = axios.create({
             baseURL: API_URL,
             headers: {
                 'Content-Type': 'application/json',
+                'X-Session-ID': sessionId || '',
+                'X-Session-Token': sessionToken || ''
             },
         });
 

@@ -108,11 +108,15 @@ const DepositsPage = () => {
 
     // Get token from localStorage
     const getToken = () => localStorage.getItem('adminToken');
+    const sessionId = sessionStorage.getItem('sessionId');
+    const sessionToken = sessionStorage.getItem('sessionToken');
 
     // API headers with auth token
     const getAuthHeaders = () => ({
         headers: {
-            Authorization: `Bearer ${getToken()}`
+            Authorization: `Bearer ${getToken()}`,
+            'X-Session-ID': sessionId || '',
+            'X-Session-Token': sessionToken || ''
         }
     });
     // Debounced search effect

@@ -48,6 +48,8 @@ export default function TransactionHistory() {
       setError("")
 
       const token = localStorage.getItem("clientToken")
+      const sessionId = sessionStorage.getItem('sessionId');
+      const sessionToken = sessionStorage.getItem('sessionToken');
       if (!token) {
         setError("Authentication required")
         setLoading(false)
@@ -66,7 +68,9 @@ export default function TransactionHistory() {
 
       const response = await axios.get(`${API_BASE_URL}/api/transactions?${params.toString()}`, {
         headers: {
-          Authorization: `Bearer ${token}`
+          Authorization: `Bearer ${token}`,
+          'x-session-id': sessionId || '',
+          'x-session-token': sessionToken || ''
         }
       })
 
@@ -126,9 +130,13 @@ export default function TransactionHistory() {
       if (search) params.append("search", search)
 
       const token = localStorage.getItem("clientToken")
+      const sessionId = sessionStorage.getItem('sessionId');
+      const sessionToken = sessionStorage.getItem('sessionToken');
       const response = await axios.get(`${API_BASE_URL}/api/transactions/export?${params.toString()}`, {
         headers: {
-          Authorization: `Bearer ${token}`
+          Authorization: `Bearer ${token}`,
+          'x-session-id': sessionId || '',
+          'x-session-token': sessionToken || ''
         }
       })
 
@@ -210,11 +218,15 @@ export default function TransactionHistory() {
       if (search) params.append("search", search)
 
       const token = localStorage.getItem("clientToken")
+      const sessionId = sessionStorage.getItem('sessionId');
+      const sessionToken = sessionStorage.getItem('sessionToken');
       console.log("Making API request...") // Debug log
 
       const response = await axios.get(`${API_BASE_URL}/api/transactions/export?${params.toString()}`, {
         headers: {
-          Authorization: `Bearer ${token}`
+          Authorization: `Bearer ${token}`,
+          'x-session-id': sessionId || '',
+          'x-session-token': sessionToken || ''
         }
       })
 

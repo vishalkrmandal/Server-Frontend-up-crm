@@ -72,6 +72,7 @@ const CopyRequest = () => {
     // Get auth token
     const getAuthToken = () => {
         return localStorage.getItem('clientToken');
+
     };
 
     // Create axios instance with default config
@@ -89,6 +90,16 @@ const CopyRequest = () => {
             if (token) {
                 config.headers.Authorization = `Bearer ${token}`;
             }
+
+            // Add session headers
+            const sessionId = sessionStorage.getItem('sessionId');
+            const sessionToken = sessionStorage.getItem('sessionToken');
+
+            if (sessionId && sessionToken) {
+                config.headers['x-session-id'] = sessionId;
+                config.headers['x-session-token'] = sessionToken;
+            }
+
             return config;
         });
 

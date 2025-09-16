@@ -11,6 +11,9 @@ import { NotificationProvider } from "@/context/NotificationContext"
 import ImpersonationBanner from '@/pages/auth/ImpersonationBanner'
 import SessionIndicator from '@/components/SessionIndicator'
 import { useAuth } from "@/hooks/useAuth"
+import ActivityMonitor from '@/components/ActivityMonitor';
+import AuthService from '@/services/authService';
+
 
 export default function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
@@ -140,6 +143,15 @@ export default function Layout() {
     document.addEventListener('touchend', handleEnd)
   }
 
+  // Add session expiry handlers
+  const handleSessionExpiring = (timeRemaining: number) => {
+    console.log(`Session expiring in ${timeRemaining} minutes`);
+    // Could show a toast notification here
+  };
+
+  const handleSessionExpired = () => {
+    AuthService.logout(undefined, undefined, 'Session expired');
+  };
 
   return (
     <NotificationProvider userType="client">
@@ -252,6 +264,12 @@ export default function Layout() {
           </div>
         </div>
       </div>
+
+      {/* Add ActivityMonitor before closing div */}
+      <ActivityMonitor
+        onSessionExpiring={handleSessionExpiring}
+        onSessionExpired={handleSessionExpired}
+      />
     </NotificationProvider>
   )
 }

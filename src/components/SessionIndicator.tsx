@@ -13,6 +13,7 @@ import {
     LogOut,
     ExternalLink
 } from 'lucide-react';
+import AuthService from '@/services/authService';
 
 interface SessionIndicatorProps {
     className?: string;
@@ -65,6 +66,9 @@ const SessionIndicator: React.FC<SessionIndicatorProps> = ({ className = '' }) =
     const activeSessions = getAllActiveSessions();
     const multipleRoles = hasMultipleRoles();
 
+    const [sessionStatus, setSessionStatus] = useState<'active' | 'expiring' | 'expired'>('active');
+    const [timeRemaining, setTimeRemaining] = useState<number | null>(null);
+
     // Calculate dropdown position
     useEffect(() => {
         if (isOpen && buttonRef.current) {
@@ -75,6 +79,37 @@ const SessionIndicator: React.FC<SessionIndicatorProps> = ({ className = '' }) =
             });
         }
     }, [isOpen]);
+
+    // Add session monitoring effect
+    useEffect(() => {
+        const checkSessionStatus = () => {
+            if (!AuthService.isAuthenticated()) {
+                setSessionStatus('expired');
+                return;
+            }
+
+            const sessionStart = sessionStorage.getItem('sessionStartTime');
+            if (sessionStart) {
+                const elapsed = Date.now() - parseInt(sessionStart);
+                const remaining = (15 * 60 * 1000) - elapsed; // 15 minutes timeout
+
+                if (remaining <= 0) {
+                    setSessionStatus('expired');
+                } else if (remaining <= 2 * 60 * 1000) { // 2 minutes warning
+                    setSessionStatus('expiring');
+                    setTimeRemaining(Math.ceil(remaining / 1000 / 60));
+                } else {
+                    setSessionStatus('active');
+                    setTimeRemaining(null);
+                }
+            }
+        };
+
+        const interval = setInterval(checkSessionStatus, 30000); // Check every 30 seconds
+        checkSessionStatus(); // Initial check
+
+        return () => clearInterval(interval);
+    }, []);
 
     if (!activeRole || activeSessions.length === 0) {
         return null;
@@ -109,13 +144,28 @@ const SessionIndicator: React.FC<SessionIndicatorProps> = ({ className = '' }) =
                 onClick={() => setIsOpen(!isOpen)}
                 className={`
                     flex items-center gap-2 px-3 py-1 rounded-lg text-white 
-                    transition-all duration-200 shadow-lg
+                    transition-all duration-200 shadow-lg relative
                     ${currentRoleConfig.color} ${currentRoleConfig.hoverColor}
                     ${multipleRoles ? 'cursor-pointer' : 'cursor-default'}
+                    ${sessionStatus === 'expiring' ? 'animate-pulse border-2 border-yellow-400' : ''}
+                    ${sessionStatus === 'expired' ? 'border-2 border-red-500' : ''}
                 `}
             >
                 <CurrentIcon className="w-4 h-4" />
                 {/* <span className="font-medium text-sm">{currentRoleConfig.name}</span> */}
+
+                {/* Session status indicator */}
+                {sessionStatus === 'expiring' && timeRemaining && (
+                    <span className="absolute -top-1 -right-1 bg-yellow-500 text-xs px-1 rounded-full font-bold animate-pulse">
+                        {timeRemaining}m
+                    </span>
+                )}
+                {sessionStatus === 'expired' && (
+                    <span className="absolute -top-1 -right-1 bg-red-500 text-xs px-1 rounded-full font-bold">
+                        !
+                    </span>
+                )}
+
                 {multipleRoles && (
                     <>
                         <span className="text-xs bg-white/20 px-1.5 py-0.5 rounded-full font-semibold">

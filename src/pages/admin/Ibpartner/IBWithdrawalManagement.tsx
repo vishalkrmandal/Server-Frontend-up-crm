@@ -120,11 +120,13 @@ const IBWithdrawalManagement = () => {
         fetchData();
     }, [statusFilter]);
 
+    const sessionId = sessionStorage.getItem('sessionId');
+    const sessionToken = sessionStorage.getItem('sessionToken');
+
     const fetchData = async () => {
         try {
             setLoading(true);
             const token = localStorage.getItem('adminToken');
-
             if (!token) {
                 toast.error('Authentication token not found');
                 return;
@@ -133,7 +135,13 @@ const IBWithdrawalManagement = () => {
             // Fetch withdrawals
             const withdrawalsResponse = await axios.get(
                 `${API_BASE_URL}/api/admin/ib-withdrawals?status=${statusFilter}`,
-                { headers: { Authorization: `Bearer ${token}` } }
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        'X-Session-ID': sessionId || '',
+                        'X-Session-Token': sessionToken || ''
+                    }
+                },
             );
 
             if (withdrawalsResponse.data.success) {
@@ -143,7 +151,13 @@ const IBWithdrawalManagement = () => {
             // Fetch stats
             const statsResponse = await axios.get(
                 `${API_BASE_URL}/api/admin/ib-withdrawals/stats`,
-                { headers: { Authorization: `Bearer ${token}` } }
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        'X-Session-ID': sessionId || '',
+                        'X-Session-Token': sessionToken || ''
+                    }
+                }
             );
 
             if (statsResponse.data.success) {
@@ -163,7 +177,13 @@ const IBWithdrawalManagement = () => {
             const token = localStorage.getItem('adminToken');
             const response = await axios.get(
                 `${API_BASE_URL}/api/admin/ib-withdrawals/${withdrawal._id}`,
-                { headers: { Authorization: `Bearer ${token}` } }
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        'X-Session-ID': sessionId || '',
+                        'X-Session-Token': sessionToken || ''
+                    }
+                }
             );
 
             if (response.data.success) {
@@ -186,7 +206,13 @@ const IBWithdrawalManagement = () => {
             const response = await axios.put(
                 `${API_BASE_URL}/api/admin/ib-withdrawals/${selectedWithdrawal._id}/approve`,
                 { adminNotes, transactionId },
-                { headers: { Authorization: `Bearer ${token}` } }
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        'X-Session-ID': sessionId || '',
+                        'X-Session-Token': sessionToken || ''
+                    }
+                }
             );
 
             if (response.data.success) {
@@ -219,7 +245,13 @@ const IBWithdrawalManagement = () => {
             const response = await axios.put(
                 `${API_BASE_URL}/api/admin/ib-withdrawals/${selectedWithdrawal._id}/reject`,
                 { rejectedReason, adminNotes },
-                { headers: { Authorization: `Bearer ${token}` } }
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        'X-Session-ID': sessionId || '',
+                        'X-Session-Token': sessionToken || ''
+                    }
+                }
             );
 
             if (response.data.success) {

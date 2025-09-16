@@ -10,6 +10,8 @@ import Header from "./Header"
 import { NotificationProvider } from "@/context/NotificationContext"
 import ImpersonationBanner from '@/pages/auth/ImpersonationBanner'
 import SessionIndicator from "@/components/SessionIndicator"
+import AuthService from '@/services/authService';
+import ActivityMonitor from "@/components/ActivityMonitor"
 
 export default function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
@@ -135,6 +137,16 @@ export default function AdminLayout() {
     document.addEventListener('touchend', handleEnd)
   }
 
+  // Add session expiry handlers
+  const handleSessionExpiring = (timeRemaining: number) => {
+    console.log(`Session expiring in ${timeRemaining} minutes`);
+    // Could show a toast notification here
+  };
+
+  const handleSessionExpired = () => {
+    AuthService.logout(undefined, undefined, 'Session expired');
+  };
+
   return (
     <NotificationProvider userType="admin">
       <div className="relative min-h-screen bg-background">
@@ -204,6 +216,12 @@ export default function AdminLayout() {
           </div>
         </div>
       </div>
+
+      {/* Add ActivityMonitor before closing div */}
+      <ActivityMonitor
+        onSessionExpiring={handleSessionExpiring}
+        onSessionExpired={handleSessionExpired}
+      />
     </NotificationProvider>
   )
 }

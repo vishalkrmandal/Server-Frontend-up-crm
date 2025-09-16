@@ -82,7 +82,9 @@ export const useDailyPerformance = (options: UseDailyPerformanceOptions = {}) =>
 
             const response = await fetch(`${API_BASE_URL}/api/daily-performance/trends?days=${days}`, {
                 headers: {
-                    'Authorization': `Bearer ${localStorage.getItem('clientToken')}`
+                    'Authorization': `Bearer ${localStorage.getItem('clientToken')}`,
+                    'x-session-id': sessionStorage.getItem('sessionId') || '',
+                    'x-session-token': sessionStorage.getItem('sessionToken') || ''
                 }
             });
 
@@ -104,7 +106,9 @@ export const useDailyPerformance = (options: UseDailyPerformanceOptions = {}) =>
         try {
             const response = await fetch(`${API_BASE_URL}/api/daily-performance/today`, {
                 headers: {
-                    'Authorization': `Bearer ${localStorage.getItem('clientToken')}`
+                    'Authorization': `Bearer ${localStorage.getItem('clientToken')}`,
+                    'x-session-id': sessionStorage.getItem('sessionId') || '',
+                    'x-session-token': sessionStorage.getItem('sessionToken') || ''
                 }
             });
 

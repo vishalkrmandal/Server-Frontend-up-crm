@@ -23,6 +23,8 @@ export default function Transfer() {
   const triggerAccountBalanceUpdate = async () => {
     try {
       const token = localStorage.getItem('clientToken');
+      const sessionId = sessionStorage.getItem('sessionId');
+      const sessionToken = sessionStorage.getItem('sessionToken');
       const userData = JSON.parse(localStorage.getItem('clientUser') || '{}');
       const userId = userData.id;
 
@@ -34,7 +36,9 @@ export default function Transfer() {
       const response = await axios.get(`${import.meta.env.VITE_API_URL}/api/clients/users/${userId}/accounts`, {
         headers: {
           'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'x-session-id': sessionId || '',
+          'x-session-token': sessionToken || ''
         }
       });
 
@@ -62,12 +66,17 @@ export default function Transfer() {
       // Trigger account balance update on initial load
       triggerAccountBalanceUpdate();
 
+      const sessionId = sessionStorage.getItem('sessionId');
+      const sessionToken = sessionStorage.getItem('sessionToken');
+
       // Fetch accounts
       const accountsResponse = await axios.get(
         `${API_BASE_URL}/api/transfers/accounts`,
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("clientToken")}`,
+            'x-session-id': sessionId || '',
+            'x-session-token': sessionToken || ''
           },
         }
       );
@@ -78,6 +87,8 @@ export default function Transfer() {
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("clientToken")}`,
+            'x-session-id': sessionId || '',
+            'x-session-token': sessionToken || ''
           },
         }
       );
@@ -139,6 +150,7 @@ export default function Transfer() {
       return;
     }
 
+
     try {
       setTransferring(true);
 
@@ -148,6 +160,8 @@ export default function Transfer() {
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("clientToken")}`,
+            'x-session-id': sessionStorage.getItem('sessionId') || '',
+            'x-session-token': sessionStorage.getItem('sessionToken') || ''
           },
         }
       );

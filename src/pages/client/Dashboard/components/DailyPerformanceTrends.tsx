@@ -86,9 +86,14 @@ const DailyPerformanceTrends: React.FC = () => {
     const fetchPerformanceData = async () => {
         try {
             setLoading(true);
+            const sessionId = sessionStorage.getItem('sessionId');
+            const sessionToken = sessionStorage.getItem('sessionToken');
             const response = await fetch(`/api/daily-performance/trends?days=${days}`, {
                 headers: {
-                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+                    'x-session-id': sessionId || '',
+                    'x-session-token': sessionToken || ''
+
                 }
             });
 

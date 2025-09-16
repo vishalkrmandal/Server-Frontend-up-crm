@@ -90,9 +90,13 @@ const Copier = () => {
         queryKey: ['masters-copiers'],
         queryFn: async () => {
             const token = getToken('client');
+            const sessionId = sessionStorage.getItem('sessionId');
+            const sessionToken = sessionStorage.getItem('sessionToken');
             const response = await axios.get(`${API_URL}/api/copy-copier/masters-copiers`, {
                 headers: {
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
+                    'x-session-id': sessionId || '',
+                    'x-session-token': sessionToken || ''
                 }
             });
 
@@ -111,13 +115,17 @@ const Copier = () => {
             if (!selectedCopierAccount) return null;
 
             const token = getToken('client');
+            const sessionId = sessionStorage.getItem('sessionId');
+            const sessionToken = sessionStorage.getItem('sessionToken');
             const response = await axios.post(`${API_URL}/api/copy-copier/trade-history`, {
                 copierAccounts: [selectedCopierAccount],
                 page: 1,
                 pageSize: 50
             }, {
                 headers: {
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
+                    'x-session-id': sessionId || '',
+                    'x-session-token': sessionToken || ''
                 }
             });
 
@@ -140,11 +148,15 @@ const Copier = () => {
         setCheckingOpenTrades(copierAccount);
         try {
             const token = getToken('client');
+            const sessionId = sessionStorage.getItem('sessionId');
+            const sessionToken = sessionStorage.getItem('sessionToken');
             const response = await axios.post(`${API_URL}/api/copy-copier/check-open-trades`, {
                 copierAccounts: [copierAccount]
             }, {
                 headers: {
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
+                    'x-session-id': sessionId || '',
+                    'x-session-token': sessionToken || ''
                 }
             });
 
@@ -167,10 +179,14 @@ const Copier = () => {
 
         try {
             const token = getToken('client');
+            const sessionId = sessionStorage.getItem('sessionId');
+            const sessionToken = sessionStorage.getItem('sessionToken');
             const response = await axios.delete(`${API_URL}/api/copy-copier/unlink-copier`, {
                 data: { mt5Account: unlinkAccount },
                 headers: {
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
+                    'x-session-id': sessionId || '',
+                    'x-session-token': sessionToken || ''
                 }
             });
 

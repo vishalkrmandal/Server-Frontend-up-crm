@@ -54,13 +54,18 @@ const AdminMaster = () => {
         fetchMasters();
     }, []);
 
+    const sessionId = sessionStorage.getItem('sessionId');
+    const sessionToken = sessionStorage.getItem('sessionToken');
+
     const fetchMasters = async () => {
         try {
             setLoading(prev => ({ ...prev, masters: true }));
             const token = getToken('admin');
             const response = await axios.get(`${API_URL}/api/copy-trade/masters`, {
                 headers: {
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
+                    'X-Session-ID': sessionId || '',
+                    'X-Session-Token': sessionToken || ''
                 }
             });
             console.log('Fetched masters:', response.data);
@@ -108,7 +113,9 @@ const AdminMaster = () => {
             const token = getToken('admin');
             const response = await axios.delete(`${API_URL}/api/copy-trade/masters/${deleteDialog.masterAccount}`, {
                 headers: {
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
+                    'X-Session-ID': sessionId || '',
+                    'X-Session-Token': sessionToken || ''
                 }
             });
 

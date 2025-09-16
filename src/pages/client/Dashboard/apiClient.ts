@@ -57,6 +57,15 @@ class ApiClient {
                     config.headers.Authorization = `Bearer ${token}`;
                 }
 
+                // Add session headers
+                const sessionId = sessionStorage.getItem('sessionId');
+                const sessionToken = sessionStorage.getItem('sessionToken');
+
+                if (sessionId && sessionToken) {
+                    config.headers['x-session-id'] = sessionId;
+                    config.headers['x-session-token'] = sessionToken;
+                }
+
                 // Add request timestamp for debugging
                 config.metadata = { startTime: Date.now() };
 

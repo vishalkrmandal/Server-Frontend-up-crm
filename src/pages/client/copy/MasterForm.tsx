@@ -52,10 +52,15 @@ const MasterForm = () => {
     const fetchAccounts = async () => {
         try {
             const token = getToken('client');
+            const sessionId = sessionStorage.getItem('sessionId');
+            const sessionToken = sessionStorage.getItem('sessionToken');
+
             // const response = await axios.get(`${API_URL}/api/copy-trade/masters-accounts`, {
             const response = await axios.get(`${API_URL}/api/accounts`, {
                 headers: {
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
+                    'x-session-id': sessionId || '',
+                    'x-session-token': sessionToken || ''
                 }
             });
 
@@ -73,9 +78,13 @@ const MasterForm = () => {
         try {
             setFetchingData(true);
             const token = getToken('client');
+            const sessionId = sessionStorage.getItem('sessionId');
+            const sessionToken = sessionStorage.getItem('sessionToken');
             const response = await axios.get(`${API_URL}/api/copy-trade/masters/${masterId}`, {
                 headers: {
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
+                    'x-session-id': sessionId || '',
+                    'x-session-token': sessionToken || ''
                 }
             });
 
@@ -148,6 +157,8 @@ const MasterForm = () => {
         try {
             setLoading(true);
             const token = getToken('client');
+            const sessionId = sessionStorage.getItem('sessionId');
+            const sessionToken = sessionStorage.getItem('sessionToken');
 
             const url = isEdit
                 ? `${API_URL}/api/copy-trade/masters/${formData.accountId}`
@@ -158,7 +169,9 @@ const MasterForm = () => {
             const response = await axios[method](url, formData, {
                 headers: {
                     Authorization: `Bearer ${token}`,
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
+                    'x-session-id': sessionId || '',
+                    'x-session-token': sessionToken || ''
                 }
             });
 

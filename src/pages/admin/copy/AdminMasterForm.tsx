@@ -49,13 +49,18 @@ const AdminMasterForm = () => {
         }
     }, [masterId]);
 
+    const sessionId = sessionStorage.getItem('sessionId');
+    const sessionToken = sessionStorage.getItem('sessionToken');
+
     const fetchAccounts = async () => {
         try {
             const token = getToken('admin');
             // const response = await axios.get(`${API_URL}/api/copy-trade/masters-accounts`, {
             const response = await axios.get(`${API_URL}/api/copy-trade/admin/accounts`, {
                 headers: {
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
+                    'X-Session-ID': sessionId || '',
+                    'X-Session-Token': sessionToken || ''
                 }
             });
 
@@ -75,7 +80,9 @@ const AdminMasterForm = () => {
             const token = getToken('admin');
             const response = await axios.get(`${API_URL}/api/copy-trade/masters/${masterId}`, {
                 headers: {
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
+                    'X-Session-ID': sessionId || '',
+                    'X-Session-Token': sessionToken || ''
                 }
             });
 
@@ -158,6 +165,8 @@ const AdminMasterForm = () => {
             const response = await axios[method](url, formData, {
                 headers: {
                     Authorization: `Bearer ${token}`,
+                    'X-Session-ID': sessionId || '',
+                    'X-Session-Token': sessionToken || '',
                     'Content-Type': 'application/json'
                 }
             });
