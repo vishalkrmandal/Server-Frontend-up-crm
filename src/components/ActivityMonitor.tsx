@@ -22,19 +22,6 @@ const ActivityMonitor: React.FC<ActivityMonitorProps> = ({
 
     useEffect(() => {
         const checkSession = () => {
-            const currentPath = sessionStorage.getItem('currentPath');
-            let userRole = 'client'; // default
-            console.log('Current Path:', currentPath);
-
-            if (currentPath) {
-                if (currentPath.startsWith('/admin/')) {
-                    userRole = 'admin';
-                } else if (currentPath.startsWith('/superadmin/')) {
-                    userRole = 'superadmin';
-                } else if (currentPath.startsWith('/agent/')) {
-                    userRole = 'agent';
-                }
-            }
 
             if (!AuthService.isAuthenticated()) {
                 // Store the role before session data gets cleared
