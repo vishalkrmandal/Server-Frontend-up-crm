@@ -13,21 +13,15 @@ import TradingPlatforms from './pages/client/Trading/TradingPlatforms';
 import ReferFriend from './pages/client/Refer/ReferFriend';
 import CreatePartnerAccount from './pages/client/Partner/CreatePartnerAccount';
 import IBDashboard from './pages/client/Partner/IBDashboard';
-import IBAccounts from './pages/client/Partner/IBAccounts';
-import AutoRebateReport from './pages/client/Partner/AutoRebateReport';
 import TicketDetail from './pages/client/support/app/client/ticket/TicketDetail';
 import ClientPortal from './pages/client/support/app/client/ClientPortal';
 import ProfilePage from './pages/client/layout/profile/ProfilePage';
 import IBWithdrawal from './pages/client/Partner/IBWithdrawal';
 import TradeCommission from './pages/client/Partner/TradeCommission';
 import PartnerSummary from './pages/client/Partner/Commission/PartnerSummary';
+import CopyRequest from './pages/client/copy/CopyRequest';
 
 
-// import Rating from './pages/client/copytrading/Rating';
-// import CopierArea from './pages/client/copytrading/CopierArea';
-// import MasterArea from './pages/client/copytrading/MasterArea';
-// import TermsConditions from './pages/client/copytrading/TermsConditions';
-// import TradingSignals from './pages/client/trading-signals/TradingSignals';
 
 import AdminPortal from './pages/admin/support/admin/AdminPortal';
 import AdminTicketDetail from './pages/admin/support/admin/ticket/AdminTicketDetail';
@@ -43,7 +37,13 @@ import IBPartnersPage from './pages/admin/Ibpartner/IBPartnersPage';
 import ConfigurationPage from './pages/admin/configure/ConfigurePage';
 import ClientTickets from './pages/admin/support/admin/ticket/ClientTickets';
 import IBWithdrawalManagement from './pages/admin/Ibpartner/IBWithdrawalManagement';
-import SignIn from './pages/auth/sign-in/SignIn';
+
+// Role-based login components
+import ClientLogin from './pages/auth/sign-in/ClientLogin';
+import AdminLogin from './pages/auth/sign-in/AdminLogin';
+import SuperAdminLogin from './pages/auth/sign-in/SuperAdminLogin';
+import AgentLogin from './pages/auth/sign-in/AgentLogin';
+// import SignIn from './pages/auth/sign-in/SignIn';
 import SignUp from './pages/auth/sign-in/SignUp';
 import ReferralRouteHandler from './pages/auth/sign-in/ReferralRouteHandler';
 import ResetPassword from './pages/auth/sign-in/components/ResetPassword';
@@ -56,16 +56,43 @@ import SuperadminLayout from './pages/superAdmin/layout/Layout';
 import AdminRegistration from './pages/superAdmin/AdminRegistration';
 import SuperadminConfigurationPage from './pages/superAdmin/configure/ConfigurePage';
 import AgentLayout from './pages/agent/layout/Layout';
+import CopyPage from './pages/admin/copy/CopyPage';
+import Rating from './pages/client/copy/Rating';
+import Master from './pages/client/copy/Master';
+import Copier from './pages/client/copy/Copier';
+import TermsConditions from './pages/client/copy/TermsConditions';
+import MasterProfile from './pages/client/copy/MasterProfile';
+import MasterForm from './pages/client/copy/MasterForm';
+import AdminMaster from './pages/admin/copy/AdminMaster';
+import AdminCopier from './pages/admin/copy/AdminCopier';
+import AdminMasterForm from './pages/admin/copy/AdminMasterForm';
 
 const routes: RouteObject[] = [
+  // Root and default client login routes
   {
     path: '/',
-    element: <SignIn />
+    element: <ClientLogin />
   },
   {
     path: '/login',
-    element: <SignIn />
+    element: <ClientLogin />
   },
+
+  // Role-based login routes
+  {
+    path: '/login/admin',
+    element: <AdminLogin />
+  },
+  {
+    path: '/login/superadmin',
+    element: <SuperAdminLogin />
+  },
+  {
+    path: '/login/agent',
+    element: <AgentLogin />
+  },
+
+  // Auth routes
   {
     path: '/reset-password/:token',
     element: <ResetPassword />
@@ -191,14 +218,44 @@ const routes: RouteObject[] = [
               {
                 path: 'ib-commission/:partnerId',
                 element: <TradeCommission />
+              }
+
+            ]
+          },
+          {
+            path: 'copy-trading',
+            children: [
+              {
+                path: 'copy-request',
+                element: <CopyRequest />
               },
               {
-                path: 'ib-accounts',
-                element: <IBAccounts />
+                path: 'rating',
+                element: <Rating />
               },
               {
-                path: 'auto-rebate-report',
-                element: <AutoRebateReport />
+                path: 'master',
+                element: <Master />
+              },
+              {
+                path: 'master/create',
+                element: <MasterForm />
+              },
+              {
+                path: 'master/update/:masterId',
+                element: <MasterForm />
+              },
+              {
+                path: 'master/:traderId',
+                element: <MasterProfile />
+              },
+              {
+                path: 'copier',
+                element: <Copier />
+              },
+              {
+                path: 'terms-conditions',
+                element: <TermsConditions />
               }
             ]
           },
@@ -218,34 +275,6 @@ const routes: RouteObject[] = [
             ]
           },
 
-          // Copy Trading
-          // {
-          //   path: 'copy-trading',
-          //   children: [
-          //     {
-          //       path: 'rating',
-          //       element: <Rating />
-          //     },
-          //     {
-          //       path: 'copier-area',
-          //       element: <CopierArea />
-          //     },
-          //     {
-          //       path: 'master-area',
-          //       element: <MasterArea />
-          //     },
-          //     {
-          //       path: 'terms',
-          //       element: <TermsConditions />
-          //     }
-          //   ]
-          // },
-
-          // Trading Signals
-          // {
-          //   path: 'trading-signals',
-          //   element: <TradingSignals />
-          // }
         ]
       }
     ]
@@ -336,6 +365,31 @@ const routes: RouteObject[] = [
                 path: 'client/:id/tickets',
                 element: <ClientTickets />
               },
+            ]
+          },
+          {
+            path: 'copy',
+            children: [
+              {
+                path: 'copy-request',
+                element: <CopyPage />
+              },
+              {
+                path: 'admin-master',
+                element: <AdminMaster />
+              },
+              {
+                path: 'admin-copier',
+                element: <AdminCopier />
+              },
+              {
+                path: 'admin-master-form',
+                element: <AdminMasterForm />
+              },
+              {
+                path: 'master/update/:masterId',
+                element: <AdminMasterForm />
+              }
             ]
           },
           // Admin Agents Registration

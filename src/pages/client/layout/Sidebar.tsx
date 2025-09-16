@@ -6,8 +6,8 @@ import type React from "react"
 import { useState, useEffect, useRef } from "react"
 import { Link, useLocation } from "react-router-dom"
 import {
-  ChevronDown,
-  ChevronRight,
+
+
   BarChart2,
   DollarSign,
   User,
@@ -16,6 +16,23 @@ import {
   Briefcase,
   HeadphonesIcon,
   Home,
+  UserPlus,
+  BarChart3,
+  Percent,
+  CreditCard,
+  PlusCircle,
+  ArrowUpDown,
+  ArrowDownToLine,
+  List,
+  Trophy,
+  History,
+  Wallet,
+  CopyPlus,
+  Copy,
+  UsersRound,
+  ChevronDown,
+  ChevronRight,
+
 } from "lucide-react"
 
 interface SidebarProps {
@@ -32,12 +49,17 @@ interface MenuItem {
   submenu?: {
     title: string
     path: string
+
+    icon: React.ElementType  // Add this line
+
   }[]
 }
 
 export default function Sidebar({ open, isMobile = false, onItemClick }: SidebarProps) {
   const location = useLocation()
+
   const [expandedMenus, setExpandedMenus] = useState<Record<string, boolean>>({})
+
   const [isHoveringCollapsed, setIsHoveringCollapsed] = useState(false)
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
@@ -45,25 +67,29 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
     {
       title: "Dashboard",
       icon: Home,
-      path: "/client",
+      path: "/client/dashboard",
     },
     {
       title: "Financial Operations",
       icon: DollarSign,
       submenu: [
-        { title: "Deposit", path: "/client/financial/deposit" },
-        { title: "Withdrawal", path: "/client/financial/withdrawal" },
-        { title: "Transfer", path: "/client/financial/transfer" },
-        { title: "Transaction History", path: "/client/financial/history" },
+
+        { title: "Deposit", path: "/client/financial/deposit", icon: Wallet },
+        { title: "Withdrawal", path: "/client/financial/withdrawal", icon: ArrowDownToLine },
+        { title: "Transfer", path: "/client/financial/transfer", icon: ArrowUpDown },
+        { title: "Transaction History", path: "/client/financial/history", icon: History },
+
       ],
     },
     {
       title: "My Account",
       icon: User,
       submenu: [
-        { title: "Open New Account", path: "/client/account/new" },
-        { title: "Account List", path: "/client/account/list" },
-        { title: "Trading Contest", path: "/client/account/trading-contest" },
+
+        { title: "Open New Account", path: "/client/account/new", icon: PlusCircle },
+        { title: "Account List", path: "/client/account/list", icon: List },
+        { title: "Trading Contest", path: "/client/account/trading-contest", icon: Trophy },
+
       ],
     },
     {
@@ -80,16 +106,29 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
       title: "Partner Zone",
       icon: Briefcase,
       submenu: [
-        { title: "Create New Account", path: "/client/partner/new-account" },
-        { title: "Partner Dashboard", path: "/client/partner/dashboard" },
-        { title: "IB Commission", path: "/client/partner/ib-commission" },
-        { title: "IB Withdrawal", path: "/client/partner/ib-withdrawal" },
+
+        { title: "Create New Account", path: "/client/partner/new-account", icon: UserPlus },
+        { title: "Partner Dashboard", path: "/client/partner/dashboard", icon: BarChart3 },
+        { title: "IB Commission", path: "/client/partner/ib-commission", icon: Percent },
+        { title: "IB Withdrawal", path: "/client/partner/ib-withdrawal", icon: CreditCard },
       ],
     },
     {
+      title: "Copy Trading",
+      icon: Copy,
+      submenu: [
+        { title: "Copy Request", path: "/client/copy-trading/copy-request", icon: CopyPlus },
+        { title: "Rating", path: "/client/copy-trading/rating", icon: UsersRound },
+        { title: "Master", path: "/client/copy-trading/master", icon: UsersRound },
+        { title: "Copier", path: "/client/copy-trading/copier", icon: UsersRound },
+        { title: "Terms & Conditions", path: "/client/copy-trading/terms-conditions", icon: UsersRound },
+      ],
+    },
+
+    {
       title: "Customer Support",
       icon: HeadphonesIcon,
-      submenu: [{ title: "My Enquiries", path: "/client/support/clientportal" }],
+      submenu: [{ title: "My Enquiries", path: "/client/support/clientportal", icon: UsersRound },],
     },
   ]
 
@@ -185,16 +224,32 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
   return (
     <aside
       className={`
-        ${isMobile
+      ${isMobile
           ? `fixed left-0 top-0 z-50 h-full w-64 transform transition-transform duration-300 ease-in-out ${open ? 'translate-x-0' : '-translate-x-full'
           }`
-          : `${shouldShowExpanded ? "w-64" : "w-20"} transition-all duration-500 ease-in-out`
-        } 
-        flex flex-col flex-shrink-0 overflow-hidden h-full bg-[#F5F5F5] dark:bg-[#111315]
+          : `${shouldShowExpanded ? "w-56" : "w-20"} transition-all duration-500 ease-in-out`
+        } flex flex-col flex-shrink-0 rounded-r-lg overflow-hidden h-full
+        ${isMobile
+          ? 'bg-gradient-to-t from-[#AFE1CE] via-[#CAF0E8] to-[#CAF0E8] dark:from-[#111315] dark:via-[#111315] dark:to-[#111315]'
+          : 'bg-gradient-to-t from-[#AFE1CE]/90 via-[#CAF0E8]/50 to-[#EAF3F1] dark:from-[#111315] dark:via-[#111315] dark:to-[#111315] dark:backdrop-blur-md'
+        }
       `}
       onMouseEnter={handleSidebarMouseEnter}
       onMouseLeave={handleSidebarMouseLeave}
     >
+      {/* Animated Background Layer */}
+      {/* <div className="absolute inset-0 bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-gray-900 dark:via-slate-800 dark:to-indigo-900"> */}
+      {/* Sidebar-specific animated blobs */}
+      {/* <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-8 left-8 w-28 h-28 bg-blue-300/60 rounded-full mix-blend-multiply filter blur-xl animate-blob dark:bg-blue-600/30"></div>
+          <div className="absolute top-1/3 right-6 w-24 h-24 bg-purple-300/50 rounded-full mix-blend-multiply filter blur-xl animate-blob animation-delay-2000 dark:bg-purple-600/25"></div>
+          <div className="absolute bottom-1/3 left-6 w-26 h-26 bg-indigo-300/55 rounded-full mix-blend-multiply filter blur-xl animate-blob animation-delay-4000 dark:bg-indigo-600/30"></div>
+          <div className="absolute bottom-12 right-10 w-20 h-20 bg-cyan-300/45 rounded-full mix-blend-multiply filter blur-xl animate-blob animation-delay-1000 dark:bg-cyan-600/20"></div>
+          <div className="absolute top-2/3 left-1/3 w-18 h-18 bg-teal-300/40 rounded-full mix-blend-multiply filter blur-xl animate-blob animation-delay-3000 dark:bg-teal-600/25"></div>
+          <div className="absolute top-1/2 right-8 w-16 h-16 bg-pink-300/35 rounded-full mix-blend-multiply filter blur-xl animate-blob animation-delay-5000 dark:bg-pink-600/20"></div>
+        </div>
+      </div> */}
+
       {/* Header */}
       <div className="flex h-16 items-center justify-center border-gray-200 dark:border-gray-700 transition-all duration-500 ease-in-out flex-shrink-0">
         <div className={`transition-all duration-500 ease-in-out ${shouldShowExpanded ? 'opacity-100 scale-100' : 'opacity-100 scale-100'}`}>
@@ -217,9 +272,9 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
                   <button
                     onClick={() => toggleMenu(item.title)}
                     className={`flex w-full items-center rounded-sidebar px-3 py-2 text-sm font-medium transition-all duration-300 ease-in-out ${isSubmenuActive(item.submenu)
-                      ? "bg-gray-200 text-gray-900 dark:bg-gray-700 dark:text-gray-100 font-semibold"
-                      : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
-                      } ${shouldShowExpanded ? "" : "justify-center"}`}
+                      ? "bg-gradient-to-r from-[#134E5E] via-[#71B280] to-[#134E5E] bg-[length:200%_auto] text-white font-semibold hover:bg-[position:right_center]"
+                      : "text-gray-700 dark:text-gray-300 hover:bg-gradient-to-r hover:from-[#134E5E] hover:via-[#71B280] hover:to-[#134E5E] hover:bg-[length:200%_auto] hover:text-white hover:font-semibold hover:bg-[position:right_center]"
+                      }${shouldShowExpanded ? "" : " justify-center"}`}
                   >
                     <item.icon className={`h-5 w-5 transition-all duration-300 ease-in-out ${isSubmenuActive(item.submenu)
                       ? "text-gray-900 dark:text-gray-100"
@@ -248,7 +303,7 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
                           <div className={`absolute left-6 top-0 h-full w-8 flex items-center transition-all duration-400 ease-in-out ${shouldShowExpanded && expandedMenus[item.title] ? 'opacity-100' : 'opacity-0'
                             }`}>
                             <svg
-                              className="w-8 h-12 text-gray-300 dark:text-gray-600"
+                              className="w-8 h-12 text-[#389370] dark:text-gray-600"
                               viewBox="0 0 32 48"
                               fill="none"
                             >
@@ -279,9 +334,10 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
                             to={subItem.path}
                             onClick={handleItemClick}
                             className={`block rounded-sidebar ml-12 px-3 py-2 text-sm font-medium transition-all duration-300 ease-in-out ${isActive(subItem.path)
-                              ? "bg-gray-200 text-gray-900 dark:bg-gray-700 dark:text-gray-100 font-semibold"
-                              : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100"
+                              ? "bg-gradient-to-r from-[#4CB8C4] via-[#3CD3AD] to-[#4CB8C4] bg-[length:200%_auto] text-white font-semibold hover:bg-[position:right_center]"
+                              : "text-gray-600 dark:text-gray-200 hover:bg-gradient-to-r hover:from-[#4CB8C4] hover:via-[#3CD3AD] hover:to-[#4CB8C4] hover:bg-[length:200%_auto] hover:text-white hover:font-semibold hover:bg-[position:right_center]"
                               }`}
+
                           >
                             <span className="whitespace-nowrap">{subItem.title}</span>
                           </Link>
@@ -296,13 +352,13 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
                   to={item.path || "#"}
                   onClick={handleItemClick}
                   className={`flex items-center rounded-sidebar px-3 py-2 text-sm font-medium transition-all duration-300 ease-in-out ${isActive(item.path || "")
-                    ? "bg-gray-200 text-gray-900 dark:bg-gray-700 dark:text-gray-100 font-semibold"
-                    : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
+                    ? "bg-gradient-to-r from-[#4CB8C4] via-[#3CD3AD] to-[#4CB8C4] bg-[length:200%_auto] text-white font-semibold hover:bg-[position:right_center]"
+                    : "text-gray-600 dark:text-gray-200 hover:bg-gradient-to-r hover:from-[#4CB8C4] hover:via-[#3CD3AD] hover:to-[#4CB8C4] hover:bg-[length:200%_auto] hover:text-white hover:font-semibold hover:bg-[position:right_center]"
                     } ${shouldShowExpanded ? "" : "justify-center"}`}
                 >
                   <item.icon className={`h-5 w-5 transition-all duration-300 ease-in-out ${isActive(item.path || "")
                     ? "text-gray-900 dark:text-gray-100"
-                    : "text-gray-500 dark:text-gray-400"
+                    : "text-gray-500 dark:text-gray-200"
                     }`} />
                   <span className={`ml-3 whitespace-nowrap transition-all duration-500 ease-in-out overflow-hidden ${shouldShowExpanded ? 'opacity-100 max-w-full' : 'opacity-0 max-w-0 ml-0'
                     }`}>

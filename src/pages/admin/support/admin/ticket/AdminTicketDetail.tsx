@@ -180,6 +180,9 @@ export default function AdminTicketDetail() {
         }
     }
 
+    const sessionId = sessionStorage.getItem('sessionId');
+    const sessionToken = sessionStorage.getItem('sessionToken');
+
     // UPDATED: Get appropriate client detail path based on user role
     const getClientDetailPath = (clientId: string) => {
         switch (userRole) {
@@ -202,6 +205,8 @@ export default function AdminTicketDetail() {
                 {
                     headers: {
                         Authorization: `Bearer ${token}`,
+                        'X-Session-ID': sessionId || '',
+                        'X-Session-Token': sessionToken || ''
                     },
                 }
             );
@@ -310,6 +315,8 @@ export default function AdminTicketDetail() {
                 {
                     headers: {
                         Authorization: `Bearer ${token}`,
+                        'X-Session-ID': sessionId || '',
+                        'X-Session-Token': sessionToken || ''
                     },
                 }
             )
@@ -347,6 +354,8 @@ export default function AdminTicketDetail() {
                 {
                     headers: {
                         Authorization: `Bearer ${token}`,
+                        'X-Session-ID': sessionId || '',
+                        'X-Session-Token': sessionToken || ''
                     },
                 }
             );
@@ -437,6 +446,8 @@ export default function AdminTicketDetail() {
                 {
                     headers: {
                         Authorization: `Bearer ${token}`,
+                        'X-Session-ID': sessionId || '',
+                        'X-Session-Token': sessionToken || '',
                         "Content-Type": "multipart/form-data",
                     },
                 }
@@ -489,6 +500,8 @@ export default function AdminTicketDetail() {
                 {
                     headers: {
                         Authorization: `Bearer ${token}`,
+                        'X-Session-ID': sessionId,
+                        'X-Session-Token': sessionToken
                     },
                 }
             )

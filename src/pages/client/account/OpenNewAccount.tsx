@@ -30,7 +30,7 @@ export default function OpenNewAccount() {
   const [selectedGroup, setSelectedGroup] = useState<AccountGroup | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+  // const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [formValues, setFormValues] = useState({
     leverage: "",
@@ -41,7 +41,7 @@ export default function OpenNewAccount() {
 
   // Fetch data with better error handling
   const fetchData = useCallback(async () => {
-    setIsLoading(true);
+    // setIsLoading(true);
     setError(null);
 
     try {
@@ -64,7 +64,7 @@ export default function OpenNewAccount() {
       setError("Failed to load account options. Please refresh the page to try again.");
       toast.error("Failed to load account options");
     } finally {
-      setIsLoading(false);
+      // setIsLoading(false);
     }
   }, []);
 
@@ -142,7 +142,9 @@ export default function OpenNewAccount() {
         platform: "MetaTrader 5"
       }, {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem('clientToken')}`
+          Authorization: `Bearer ${localStorage.getItem('clientToken')}`,
+          'x-session-id': sessionStorage.getItem('sessionId') || '',
+          'x-session-token': sessionStorage.getItem('sessionToken') || ''
         }
       });
 
@@ -178,16 +180,16 @@ export default function OpenNewAccount() {
       .filter(item => item.length > 0);
   };
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="text-center">
-          <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4 text-primary" />
-          <p className="text-muted-foreground">Loading account options...</p>
-        </div>
-      </div>
-    );
-  }
+  // if (isLoading) {
+  //   return (
+  //     <div className="flex items-center justify-center min-h-[400px]">
+  //       <div className="text-center">
+  //         <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4 text-primary" />
+  //         <p className="text-muted-foreground">Loading account options...</p>
+  //       </div>
+  //     </div>
+  //   );
+  // }
 
   if (error) {
     return (
@@ -246,12 +248,43 @@ export default function OpenNewAccount() {
                   {groups.map((group) => (
                     <div key={group._id} className="w-full flex-shrink-0 px-2">
                       <div
-                        className={`rounded-lg border-2 bg-card p-6 shadow-sm transition-all duration-300 cursor-pointer hover:shadow-lg ${selectedGroup?.value === group.value
-                          ? "border-primary ring-2 ring-primary/20 shadow-md"
-                          : "border-border hover:border-primary/50"
+                        className={`relative rounded-lg border-2 bg-gradient-to-br from-[#AFE1CE]/25 via-white/95 to-[#C5DCDB]/35 dark:from-slate-900/90 dark:via-slate-800/95 dark:to-slate-900/90 p-6 shadow-lg transition-all duration-500 cursor-pointer hover:shadow-xl hover:from-[#AFE1CE]/35 hover:to-[#C5DCDB]/45 dark:hover:from-slate-800/95 dark:hover:to-slate-700/90 backdrop-blur-sm overflow-hidden ${selectedGroup?.value === group.value
+                          ? "border-emerald-400 dark:border-emerald-500 ring-2 ring-emerald-400/40 dark:ring-emerald-500/30 shadow-xl shadow-emerald-400/20 dark:shadow-emerald-500/15"
+                          : "border-[#C5DCDB]/60 dark:border-slate-700 hover:border-emerald-400/70 dark:hover:border-emerald-500/50"
                           }`}
                         onClick={() => handleSelect(group)}
                       >
+                        {/* Diamond Crystal Pattern Overlay */}
+                        <div className="absolute inset-0 opacity-60 dark:opacity-40 pointer-events-none overflow-hidden">
+                          {/* Background crystal shimmer */}
+                          <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-transparent via-white/5 to-transparent"></div>
+
+                          {/* Large diamonds */}
+                          <div className="absolute top-4 left-6 diamond-large diamond-sparkle" style={{ animationDelay: '0s' }}></div>
+                          <div className="absolute top-8 right-8 diamond-large diamond-sparkle" style={{ animationDelay: '1s' }}></div>
+                          <div className="absolute bottom-12 left-12 diamond-large diamond-sparkle" style={{ animationDelay: '2s' }}></div>
+
+                          {/* Medium diamonds */}
+                          <div className="absolute top-12 left-1/3 diamond diamond-sparkle" style={{ animationDelay: '0.5s' }}></div>
+                          <div className="absolute top-6 right-1/4 diamond diamond-sparkle" style={{ animationDelay: '1.5s' }}></div>
+                          <div className="absolute bottom-8 right-6 diamond diamond-sparkle" style={{ animationDelay: '2.5s' }}></div>
+                          <div className="absolute bottom-16 left-8 diamond diamond-sparkle" style={{ animationDelay: '0.8s' }}></div>
+
+                          {/* Small diamonds */}
+                          <div className="absolute top-16 left-4 diamond-small diamond-sparkle" style={{ animationDelay: '0.3s' }}></div>
+                          <div className="absolute top-3 right-12 diamond-small diamond-sparkle" style={{ animationDelay: '1.3s' }}></div>
+                          <div className="absolute bottom-4 left-1/2 diamond-small diamond-sparkle" style={{ animationDelay: '2.3s' }}></div>
+                          <div className="absolute bottom-20 right-4 diamond-small diamond-sparkle" style={{ animationDelay: '1.8s' }}></div>
+                          <div className="absolute top-1/2 left-2 diamond-small diamond-sparkle" style={{ animationDelay: '0.9s' }}></div>
+
+                          {/* Hexagon crystals */}
+                          <div className="absolute top-10 right-1/3 crystal-hexagon diamond-sparkle" style={{ animationDelay: '1.2s' }}></div>
+                          <div className="absolute bottom-6 left-1/4 crystal-hexagon diamond-sparkle" style={{ animationDelay: '2.2s' }}></div>
+
+                          {/* Corner accent diamonds */}
+                          <div className="absolute top-2 right-2 diamond-small opacity-30" style={{ transform: 'rotate(45deg) scale(0.8)' }}></div>
+                          <div className="absolute bottom-2 left-2 diamond-small opacity-30" style={{ transform: 'rotate(45deg) scale(0.8)' }}></div>
+                        </div>
                         <div className="flex items-center justify-between mb-4">
                           <h3 className="text-lg font-semibold">{group.name}</h3>
                           {group.name === "BASIC" && (
@@ -323,15 +356,47 @@ export default function OpenNewAccount() {
               {/* Cards Container */}
               <div className="flex-1 overflow-hidden">
                 <div className="grid gap-6 md:grid-cols-3">
+
                   {visibleGroups.map((group) => (
                     <div
                       key={group._id}
-                      className={`rounded-lg border-2 bg-card p-6 shadow-sm transition-all duration-300 cursor-pointer hover:shadow-lg ${selectedGroup?.value === group.value
-                        ? "border-primary ring-2 ring-primary/20 shadow-md"
-                        : "border-border hover:border-primary/50"
+                      className={`m-2 border-rounded relative rounded-xl border-2 bg-gradient-to-br from-emerald-100/80 via-white/95 to-teal-50/90 dark:from-slate-900/95 dark:via-slate-800/90 dark:to-emerald-950/95 p-4 shadow-2xl transition-all duration-700 cursor-pointer hover:shadow-[0_25px_50px_-12px_rgba(34,197,94,0.25)] hover:scale-[1.02] hover:from-emerald-200/90 hover:via-white hover:to-teal-100/95 dark:hover:from-slate-800/98 dark:hover:via-slate-700/95 dark:hover:to-emerald-900/98 backdrop-blur-md overflow-hidden border-gradient-to-r hover:rotate-[0.5deg] transform-gpu ${selectedGroup?.value === group.value
+                        ? "border-emerald-400 dark:border-emerald-500 ring-4 ring-emerald-400/40 dark:ring-emerald-500/30 shadow-[0_25px_50px_-12px_rgba(34,197,94,0.4)] scale-105 bg-gradient-to-br from-emerald-200/90 via-white to-teal-100/95 dark:from-slate-800/95 dark:via-slate-700/90 dark:to-emerald-900/90"
+                        : "border-emerald-200/60 dark:border-slate-700/60 hover:border-emerald-400/80 dark:hover:border-emerald-500/60 hover:ring-2 hover:ring-emerald-300/30"
                         }`}
                       onClick={() => handleSelect(group)}
                     >
+                      {/* Diamond Crystal Pattern Overlay */}
+                      <div className="absolute inset-0 opacity-60 dark:opacity-40 pointer-events-none overflow-hidden">
+                        {/* Background crystal shimmer */}
+                        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-transparent via-white/5 to-transparent"></div>
+
+                        {/* Large diamonds */}
+                        <div className="absolute top-4 left-6 diamond-large diamond-sparkle" style={{ animationDelay: '0s' }}></div>
+                        <div className="absolute top-8 right-8 diamond-large diamond-sparkle" style={{ animationDelay: '1s' }}></div>
+                        <div className="absolute bottom-12 left-12 diamond-large diamond-sparkle" style={{ animationDelay: '2s' }}></div>
+
+                        {/* Medium diamonds */}
+                        <div className="absolute top-12 left-1/3 diamond diamond-sparkle" style={{ animationDelay: '0.5s' }}></div>
+                        <div className="absolute top-6 right-1/4 diamond diamond-sparkle" style={{ animationDelay: '1.5s' }}></div>
+                        <div className="absolute bottom-8 right-6 diamond diamond-sparkle" style={{ animationDelay: '2.5s' }}></div>
+                        <div className="absolute bottom-16 left-8 diamond diamond-sparkle" style={{ animationDelay: '0.8s' }}></div>
+
+                        {/* Small diamonds */}
+                        <div className="absolute top-16 left-4 diamond-small diamond-sparkle" style={{ animationDelay: '0.3s' }}></div>
+                        <div className="absolute top-3 right-12 diamond-small diamond-sparkle" style={{ animationDelay: '1.3s' }}></div>
+                        <div className="absolute bottom-4 left-1/2 diamond-small diamond-sparkle" style={{ animationDelay: '2.3s' }}></div>
+                        <div className="absolute bottom-20 right-4 diamond-small diamond-sparkle" style={{ animationDelay: '1.8s' }}></div>
+                        <div className="absolute top-1/2 left-2 diamond-small diamond-sparkle" style={{ animationDelay: '0.9s' }}></div>
+
+                        {/* Hexagon crystals */}
+                        <div className="absolute top-10 right-1/3 crystal-hexagon diamond-sparkle" style={{ animationDelay: '1.2s' }}></div>
+                        <div className="absolute bottom-6 left-1/4 crystal-hexagon diamond-sparkle" style={{ animationDelay: '2.2s' }}></div>
+
+                        {/* Corner accent diamonds */}
+                        <div className="absolute top-2 right-2 diamond-small opacity-30" style={{ transform: 'rotate(45deg) scale(0.8)' }}></div>
+                        <div className="absolute bottom-2 left-2 diamond-small opacity-30" style={{ transform: 'rotate(45deg) scale(0.8)' }}></div>
+                      </div>
                       <div className="flex items-center justify-between mb-4">
                         <h3 className="text-lg font-semibold">{group.name}</h3>
                         {group.name === "BASIC" && (

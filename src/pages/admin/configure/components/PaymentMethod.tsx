@@ -84,11 +84,18 @@ export default function PaymentMethod() {
         fetchPaymentMethods()
     }, [])
 
+    const sessionId = sessionStorage.getItem('sessionId');
+    const sessionToken = sessionStorage.getItem('sessionToken');
+
     const fetchPaymentMethods = async () => {
         try {
             const token = localStorage.getItem('adminToken') // Assuming you store token in localStorage
             const response = await axios.get(`${API_BASE_URL}/api/payment-methods`, {
-                headers: { Authorization: `Bearer ${token}` }
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'X-Session-ID': sessionId || '',
+                    'X-Session-Token': sessionToken || ''
+                }
             })
             setPaymentMethods(response.data.data)
         } catch (error) {
@@ -138,14 +145,18 @@ export default function PaymentMethod() {
                 await axios.put(`${API_BASE_URL}/api/payment-methods/${currentMethod._id}`, formData, {
                     headers: {
                         Authorization: `Bearer ${token}`,
-                        'Content-Type': 'multipart/form-data'
+                        'Content-Type': 'multipart/form-data',
+                        'X-Session-ID': sessionId || '',
+                        'X-Session-Token': sessionToken || ''
                     }
                 })
             } else {
                 await axios.post(`${API_BASE_URL}/api/payment-methods`, formData, {
                     headers: {
                         Authorization: `Bearer ${token}`,
-                        'Content-Type': 'multipart/form-data'
+                        'Content-Type': 'multipart/form-data',
+                        'X-Session-ID': sessionId || '',
+                        'X-Session-Token': sessionToken || ''
                     }
                 })
             }
@@ -166,7 +177,11 @@ export default function PaymentMethod() {
         try {
             const token = localStorage.getItem('adminToken')
             await axios.delete(`${API_BASE_URL}/api/payment-methods/${currentMethod._id}`, {
-                headers: { Authorization: `Bearer ${token}` }
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'X-Session-ID': sessionId || '',
+                    'X-Session-Token': sessionToken || ''
+                }
             })
 
             fetchPaymentMethods()
@@ -222,7 +237,11 @@ export default function PaymentMethod() {
         try {
             const token = localStorage.getItem('adminToken')
             const response = await axios.get(`${API_BASE_URL}/api/payment-methods/${method._id}`, {
-                headers: { Authorization: `Bearer ${token}` }
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'X-Session-ID': sessionId || '',
+                    'X-Session-Token': sessionToken || ''
+                }
             })
 
             setSelectedMethodDetails(response.data.data)
@@ -256,7 +275,11 @@ export default function PaymentMethod() {
             setLoading(true);
             const token = localStorage.getItem("adminToken");
             const response = await axios.get(`${API_BASE_URL}/api/exchanges`, {
-                headers: { Authorization: `Bearer ${token}` },
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'X-Session-ID': sessionId || '',
+                    'X-Session-Token': sessionToken || ''
+                },
             });
             console.log(response.data.data);
             setExchanges(response.data.data);
@@ -273,7 +296,11 @@ export default function PaymentMethod() {
         try {
             const token = localStorage.getItem("adminToken");
             const response = await axios.get(`${API_BASE_URL}/api/exchanges/currencies`, {
-                headers: { Authorization: `Bearer ${token}` },
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'X-Session-ID': sessionId || '',
+                    'X-Session-Token': sessionToken || ''
+                },
             });
             console.log(response.data.data);
             setCurrencies(response.data.data);
@@ -342,7 +369,11 @@ export default function PaymentMethod() {
     const handleExchangeSave = async () => {
         try {
             const token = localStorage.getItem("adminToken");
-            const headers = { Authorization: `Bearer ${token}` };
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'X-Session-ID': sessionId || '',
+                'X-Session-Token': sessionToken || ''
+            };
 
             if (currentExchange && currentExchange._id) {
                 // Update existing exchange
@@ -374,7 +405,11 @@ export default function PaymentMethod() {
 
             const token = localStorage.getItem("adminToken");
             await axios.delete(`${API_BASE_URL}/api/exchanges/${currentExchange._id}`, {
-                headers: { Authorization: `Bearer ${token}` },
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'X-Session-ID': sessionId || '',
+                    'X-Session-Token': sessionToken || ''
+                },
             });
 
             fetchExchanges();
@@ -435,6 +470,38 @@ export default function PaymentMethod() {
         );
     };
 
+    const QRCodeOnlySection = () => (
+        <div className="space-y-2">
+            <Label>QR Code</Label>
+            <div className="flex items-center space-x-2">
+                <Input
+                    id="qr-file-input"
+                    type="file"
+                    accept="image/jpeg,image/png,image/gif"
+                    onChange={handleQRFileChange}
+                />
+                {qrFile && (
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={removeQRFile}
+                        title="Remove file"
+                    >
+                        <X className="h-4 w-4" />
+                    </Button>
+                )}
+            </div>
+            {qrPreview && (
+                <div className="mt-2 relative">
+                    <img
+                        src={qrPreview}
+                        alt="QR Code Preview"
+                        className="max-w-36 h-auto max-h-32 object-contain border rounded"
+                    />
+                </div>
+            )}
+        </div>
+    );
 
     return (
         <>
@@ -641,37 +708,7 @@ export default function PaymentMethod() {
                                     {/* QR Code and Payment Link Section */}
                                     <div className="space-y-4">
                                         <div className="grid grid-cols-2 gap-4">
-                                            <div className="space-y-2">
-                                                <Label>QR Code</Label>
-                                                <div className="flex items-center space-x-2">
-                                                    <Input
-                                                        id="qr-file-input"
-                                                        type="file"
-                                                        accept="image/jpeg,image/png,image/gif"
-                                                        onChange={handleQRFileChange}
-                                                    />
-                                                    {qrFile && (
-                                                        <Button
-                                                            variant="ghost"
-                                                            size="icon"
-                                                            onClick={removeQRFile}
-                                                            title="Remove file"
-                                                        >
-                                                            <X className="h-4 w-4" />
-                                                        </Button>
-                                                    )}
-                                                </div>
-
-                                                {qrPreview && (
-                                                    <div className="mt-2 relative">
-                                                        <img
-                                                            src={qrPreview}
-                                                            alt="QR Code Preview"
-                                                            className="max-w-full h-auto max-h-48 object-contain border rounded"
-                                                        />
-                                                    </div>
-                                                )}
-                                            </div>
+                                            <QRCodeOnlySection />
                                             <div className="space-y-2">
                                                 <Label>Payment Link</Label>
                                                 <Input
@@ -725,6 +762,8 @@ export default function PaymentMethod() {
                                         />
                                     </div>
 
+                                    <QRCodeOnlySection />
+
                                     <div className="flex items-center space-x-2">
                                         <Checkbox
                                             id="wallet-active"
@@ -764,6 +803,8 @@ export default function PaymentMethod() {
                                             placeholder="Enter payment details"
                                         />
                                     </div>
+
+                                    <QRCodeOnlySection />
 
                                     <div className="flex items-center space-x-2">
                                         <Checkbox

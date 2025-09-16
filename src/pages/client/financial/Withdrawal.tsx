@@ -86,13 +86,53 @@ export default function Withdrawal() {
   // API headers with auth token
   const getAuthHeaders = () => ({
     headers: {
-      Authorization: `Bearer ${getToken()}`
+      Authorization: `Bearer ${getToken()}`,
+      'x-session-id': sessionStorage.getItem('sessionId') || '',
+      'x-session-token': sessionStorage.getItem('sessionToken') || ''
     }
   });
+
+  // Helper function to trigger account balance update
+  const triggerAccountBalanceUpdate = async () => {
+    try {
+      const token = localStorage.getItem('clientToken');
+      const sessionId = sessionStorage.getItem('sessionId');
+      const sessionToken = sessionStorage.getItem('sessionToken');
+      const userData = JSON.parse(localStorage.getItem('clientUser') || '{}');
+      const userId = userData.id;
+
+      console.log('Token:', token ? 'exists' : 'missing');
+      console.log('UserId:', userId);
+
+      if (!token || !userId) return;
+
+      const response = await axios.get(`${import.meta.env.VITE_API_URL}/api/clients/users/${userId}/accounts`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+          'x-session-id': sessionId || '',
+          'x-session-token': sessionToken || ''
+        }
+      });
+
+      console.log('Response:', response.data);
+
+    } catch (error) {
+      if (error instanceof Error) {
+        console.log('Error:', error.message);
+      } else {
+        console.log('Error:', error);
+      }
+    }
+  };
 
   // Fetch user accounts
   useEffect(() => {
     const fetchAccounts = async () => {
+
+      // Trigger account balance update on initial load
+      triggerAccountBalanceUpdate();
+
       setIsLoading(prev => ({ ...prev, accounts: true }));
       try {
         const response = await axios.get(`${API_BASE_URL}/api/accounts`, getAuthHeaders());
@@ -683,6 +723,36 @@ export default function Withdrawal() {
                             value={bankDetails.ifscCode}
                             onChange={handleBankDetailChange}
                             readOnly={profilePaymentMethods ? true : false}
+                            required
+                          />
+                        </div>
+                      </motion.div>
+                    )}
+
+                    {method === "ewallet" && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.3 }}
+                        className="space-y-3 overflow-hidden"
+                      >
+                        <div>
+                          <Label>E-Wallet Type</Label>
+                          <div className="p-2 bg-muted rounded">
+                            {eWalletType ? eWalletType.toUpperCase() : 'Not selected'}
+                          </div>
+                        </div>
+                        <div>
+                          <Label htmlFor="walletAddress">
+                            {profilePaymentMethods && selectedWallet ? `${selectedWallet.name} Address` : 'Wallet Address'}
+                          </Label>
+                          <Input
+                            id="walletAddress"
+                            name="walletId"
+                            value={eWalletDetails.walletId}
+                            onChange={handleEWalletDetailChange}
+                            readOnly={profilePaymentMethods && selectedWallet ? true : false}
                             required
                           />
                         </div>

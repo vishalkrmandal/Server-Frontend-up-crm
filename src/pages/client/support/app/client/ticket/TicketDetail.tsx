@@ -317,7 +317,7 @@ export default function TicketDetail() {
     if (loading) {
         return (
             <div className="flex min-h-screen flex-col">
-                <header className="border-b bg-background">
+                <header className="border-b rounded-lg bg-background">
                     <div className="container mx-auto flex h-16 items-center px-4">
                         <Link to="/client/support/clientportal?tab=notifications" className="flex items-center gap-2">
                             <ChevronLeft className="h-4 w-4" />
@@ -338,7 +338,7 @@ export default function TicketDetail() {
     if (error || !ticket) {
         return (
             <div className="flex min-h-screen flex-col">
-                <header className="border-b bg-background">
+                <header className="border-b rounded-lg bg-background">
                     <div className="container mx-auto flex h-16 items-center px-4">
                         <Link to="/client/support/clientportal?tab=notifications" className="flex items-center gap-2">
                             <ChevronLeft className="h-4 w-4" />
@@ -368,7 +368,7 @@ export default function TicketDetail() {
 
     return (
         <div className="flex min-h-screen flex-col">
-            <header className="border-b bg-background">
+            <header className="border-b rounded-lg bg-background">
                 <div className="container mx-auto flex h-16 items-center px-4">
                     <Link to="/client/support/clientportal?tab=notifications" className="flex items-center gap-2">
                         <ChevronLeft className="h-4 w-4" />

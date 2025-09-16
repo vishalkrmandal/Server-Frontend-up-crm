@@ -63,7 +63,7 @@ export default function Deposit() {
   const [proofPreview, setProofPreview] = useState<string | null>(null);
   const [selectedAccount, setSelectedAccount] = useState("");
   const [amount, setAmount] = useState("");
-  const [notes, setNotes] = useState("");
+  const [transactionId, settransactionId] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoading, setIsLoading] = useState({
     accounts: false,
@@ -73,16 +73,58 @@ export default function Deposit() {
 
   // Get token from localStorage
   const getToken = () => localStorage.getItem('clientToken');
+  const sessionId = sessionStorage.getItem('sessionId');
+  const sessionToken = sessionStorage.getItem('sessionToken');
 
   // API headers with auth token
   const getAuthHeaders = () => ({
     headers: {
-      Authorization: `Bearer ${getToken()}`
+      Authorization: `Bearer ${getToken()}`,
+      'x-session-id': sessionId || '',
+      'x-session-token': sessionToken || ''
     }
   });
 
+  // Helper function to trigger account balance update
+  const triggerAccountBalanceUpdate = async () => {
+    try {
+      const token = localStorage.getItem('clientToken');
+      const sessionId = sessionStorage.getItem('sessionId');
+      const sessionToken = sessionStorage.getItem('sessionToken');
+      const userData = JSON.parse(localStorage.getItem('clientUser') || '{}');
+      const userId = userData.id;
+
+      console.log('Token:', token ? 'exists' : 'missing');
+      console.log('UserId:', userId);
+
+      if (!token || !userId) return;
+
+      const response = await axios.get(`${import.meta.env.VITE_API_URL}/api/clients/users/${userId}/accounts`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+          'x-session-id': sessionId || '',
+          'x-session-token': sessionToken || ''
+        }
+      });
+
+      console.log('Response:', response.data);
+
+    } catch (error) {
+      if (error instanceof Error) {
+        console.log('Error:', error.message);
+      } else {
+        console.log('Error:', error);
+      }
+    }
+  };
+
   // Fetch data on component mount
   useEffect(() => {
+
+    // Trigger account balance update on initial load
+    triggerAccountBalanceUpdate();
+
     fetchAccounts();
     fetchPaymentMethods();
     fetchDeposits();
@@ -166,7 +208,7 @@ export default function Deposit() {
     setSelectedMethod(null);
     setSelectedMethodDetails(null);
     setAmount("");
-    setNotes("");
+    settransactionId("");
     setProofFile(null);
     setProofPreview(null);
     setStep(1);
@@ -246,6 +288,11 @@ export default function Deposit() {
       return false;
     }
 
+    if (!transactionId || transactionId.trim() === "") {
+      toast.error("Please enter transaction ID");
+      return false;
+    }
+
     if (!proofFile) {
       toast.error("Please upload proof of payment");
       return false;
@@ -286,14 +333,16 @@ export default function Deposit() {
         formData.append('proofOfPayment', proofFile);
       }
 
-      if (notes) {
-        formData.append('notes', notes);
+      if (transactionId) {
+        formData.append('transactionId', transactionId);
       }
 
       await axios.post(`${API_BASE_URL}/api/clientdeposits`, formData, {
         headers: {
           Authorization: `Bearer ${getToken()}`,
-          'Content-Type': 'multipart/form-data'
+          'Content-Type': 'multipart/form-data',
+          'x-session-id': sessionId || '',
+          'x-session-token': sessionToken || ''
         }
       });
 
@@ -404,24 +453,56 @@ export default function Deposit() {
 
                   {Object.keys(paymentMethods)
                     .filter(key => key !== 'Bank Account' && key !== 'Crypto Wallet')
-                    .map(type => (
-                      paymentMethods[type] && paymentMethods[type].length > 0 && (
-                        <div
-                          key={type}
-                          className="flex cursor-pointer items-center rounded-lg border p-4 hover:border-primary"
-                          onClick={() => selectPaymentType(type)}
-                        >
-                          <div className="mr-4 rounded-full bg-primary/10 p-2 text-primary">
-                            <Wallet className="h-6 w-6" />
-                          </div>
-                          <div className="flex-1">
-                            <h3 className="font-medium">{type}</h3>
-                            <p className="text-sm text-muted-foreground">Deposit using {type.toLowerCase()}</p>
-                          </div>
-                          <ArrowRight className="h-5 w-5 text-muted-foreground" />
+                    .map(type =>
+                      paymentMethods[type] && paymentMethods[type].length > 0 ? (
+                        <div key={type} className="space-y-3">
+                          <h3 className="font-medium">{type}</h3>
+                          {paymentMethods[type].map(method => (
+                            <div
+                              key={method._id}
+                              className="p-4 border rounded-lg"
+                            >
+                              <h4 className="font-medium">{method.accountHolderName || type}</h4>
+                              {/* Add QR Code display for other payment types */}
+                              {method.qrCode && (
+                                <div className="mt-4 space-y-2">
+                                  <Label className="text-sm text-muted-foreground">QR Code</Label>
+                                  <div className="flex flex-col items-start">
+                                    <img
+                                      src={`${API_BASE_URL.replace('/api', '')}${method.qrCode}`}
+                                      alt="Payment QR Code"
+                                      className="object-contain h-auto max-h-32"
+                                    />
+                                    <div className="mt-2">
+                                      <a
+                                        href={`${API_BASE_URL.replace('/api', '')}${method.qrCode}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-primary hover:underline text-sm flex items-center"
+                                      >
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-1">
+                                          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                          <polyline points="15 3 21 3 21 9"></polyline>
+                                          <line x1="10" y1="14" x2="21" y2="3"></line>
+                                        </svg>
+                                        View full image
+                                      </a>
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
+                              <Button
+                                className="mt-4"
+                                onClick={() => selectMethod(method)}
+                              >
+                                Select this method
+                              </Button>
+                            </div>
+                          ))}
                         </div>
-                      )
-                    ))}
+                      ) : null
+                    )
+                  }
                 </div>
               )}
             </motion.div>
@@ -469,12 +550,13 @@ export default function Deposit() {
 
                 {selectedPaymentType === 'E-Wallet' && paymentMethods['Crypto Wallet']?.length > 0 && (
                   <Tabs defaultValue={paymentMethods['Crypto Wallet'][0]._id}>
-                    <TabsList className="grid grid-cols-3 mb-4">
+                    <TabsList className="flex flex-nowrap mb-4 px-4 justify-between">
                       {paymentMethods['Crypto Wallet'].map(wallet => (
                         <TabsTrigger
                           key={wallet._id}
                           value={wallet._id}
                           onClick={() => selectMethod(wallet)}
+                          className="data-[state=active]:bg-card px-4"
                         >
                           {wallet.walletName}
                         </TabsTrigger>
@@ -488,6 +570,36 @@ export default function Deposit() {
                           <p className="text-sm text-muted-foreground mt-2">
                             Wallet Address: {wallet.walletAddress}
                           </p>
+
+                          {/* Add QR Code display for wallet */}
+                          {/* {wallet.qrCode && (
+                            <div className="mt-4 space-y-2">
+                              <Label className="text-sm text-muted-foreground">QR Code</Label>
+                              <div className="flex flex-col items-start">
+                                <img
+                                  src={`${API_BASE_URL.replace('/api', '')}${wallet.qrCode}`}
+                                  alt="Wallet QR Code"
+                                  className="object-contain h-auto max-h-32"
+                                />
+                                <div className="mt-2">
+                                  <a
+                                    href={`${API_BASE_URL.replace('/api', '')}${wallet.qrCode}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-primary hover:underline text-sm flex items-center"
+                                  >
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-1">
+                                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                      <polyline points="15 3 21 3 21 9"></polyline>
+                                      <line x1="10" y1="14" x2="21" y2="3"></line>
+                                    </svg>
+                                    View full image
+                                  </a>
+                                </div>
+                              </div>
+                            </div>
+                          )} */}
+
                           <Button
                             className="mt-4"
                             onClick={() => selectMethod(wallet)}
@@ -525,14 +637,22 @@ export default function Deposit() {
               </div>
 
               <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-4 items-start">
                   <div>
                     <Label className="text-sm text-muted-foreground">Payment Type</Label>
                     <p>{selectedMethodDetails?.type}</p>
                   </div>
                   <div>
                     <Label className="text-sm text-muted-foreground">Active/Status</Label>
-                    <p>{selectedMethodDetails?.active ? 'Account is Active' : 'Account is Inactive'}</p>
+                    <div className="flex items-center">
+                      <p className="text-sm">Account is</p>
+                      <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${selectedMethodDetails?.active
+                        ? 'bg-green-100 text-green-800 dark:bg-green-800/20 dark:text-green-400'
+                        : 'bg-red-100 text-red-800 dark:bg-red-800/20 dark:text-red-400'
+                        }`}>
+                        {selectedMethodDetails?.active ? 'Active' : 'Inactive'}
+                      </span>
+                    </div>
                   </div>
                 </div>
 
@@ -564,28 +684,49 @@ export default function Deposit() {
                 {selectedMethodDetails?.type === 'Crypto Wallet' && (
                   <>
                     <div className="grid grid-cols-2 gap-4">
+
                       <div>
                         <Label className="text-sm text-muted-foreground">Wallet Address</Label>
-                        <p className="break-all">{selectedMethodDetails.walletAddress}</p>
+                        <div className="flex items-center gap-2">
+                          <p className="break-all flex-1 text-sm font-mono text-gray-800 dark:text-gray-200">
+                            {selectedMethodDetails.walletAddress}
+                          </p>
+                        </div>
+
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          title="Copy Wallet Address"
+                          className="bg-blue-700 text-white hover:bg-blue-600"
+                          onClick={() => {
+                            navigator.clipboard.writeText(selectedMethodDetails.walletAddress || '');
+                            toast.success('Wallet address copied to clipboard');
+                          }}
+                        >
+                          Copy
+                        </Button>
                       </div>
                       <div>
                         <Label className="text-sm text-muted-foreground">Wallet Name</Label>
                         <p>{selectedMethodDetails.walletName}</p>
                       </div>
+
                     </div>
                   </>
                 )}
 
                 {selectedMethodDetails?.qrCode && (
-                  <div className="space-y-2">
-                    <Label className="text-sm text-muted-foreground">QR Code</Label>
-                    <div className="flex flex-col items-start">
-                      <img
-                        src={`${API_BASE_URL.replace('/api', '')}${selectedMethodDetails.qrCode}`}
-                        alt="QR Code"
-                        className="object-contain h-auto max-h-48"
-                      />
-                      <div className="mt-2">
+                  <div className="col-span-2 space-y-4 mt-6">
+                    <Label className="text-sm text-muted-foreground text-center block">QR Code</Label>
+                    <div className="flex flex-col items-center">
+                      <div className="w-60 max-w-md">
+                        <img
+                          src={`${API_BASE_URL.replace('/api', '')}${selectedMethodDetails.qrCode}`}
+                          alt="QR Code"
+                          className="w-60 h-auto object-contain"
+                        />
+                      </div>
+                      <div className="mt-4">
                         <a
                           href={`${API_BASE_URL.replace('/api', '')}${selectedMethodDetails.qrCode}`}
                           target="_blank"
@@ -674,12 +815,13 @@ export default function Deposit() {
               </div>
 
               <div>
-                <Label htmlFor="notes">Additional Notes (Optional)</Label>
+                <Label htmlFor="transactionId">Transaction ID *</Label>
                 <Input
-                  id="notes"
-                  placeholder="Any additional information about your deposit"
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
+                  id="transactionId"
+                  placeholder="Enter your transaction ID"
+                  value={transactionId}
+                  onChange={(e) => settransactionId(e.target.value)}
+                  required
                 />
               </div>
 
@@ -728,11 +870,12 @@ export default function Deposit() {
 
               <Button
                 type="submit"
-                className="w-full bg-blue-800 hover:bg-blue-800 disabled:bg-blue-600 disabled:opacity-100 disabled:pointer-events-auto disabled:cursor-not-allowed text-white"
+                className="w-full bg-green-500 hover:bg-green-400 disabled:bg-green-300 disabled:opacity-100 disabled:pointer-events-auto disabled:cursor-not-allowed text-white"
                 disabled={
                   isSubmitting ||
                   !selectedAccount ||
                   !amount ||
+                  !transactionId ||
                   !selectedMethod ||
                   !proofFile
                 }

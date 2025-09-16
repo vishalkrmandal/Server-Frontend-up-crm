@@ -77,6 +77,8 @@ const TransactionsPage = () => {
     const [detailsDialogOpen, setDetailsDialogOpen] = useState(false)
 
     // const closeButtonRef = useRef(null);
+    const sessionId = sessionStorage.getItem('sessionId');
+    const sessionToken = sessionStorage.getItem('sessionToken');
 
     // Fetch transactions data
     useEffect(() => {
@@ -87,7 +89,9 @@ const TransactionsPage = () => {
                 // For now, we'll use a simulated delay and sample data
                 const response = await axios.get<ApiResponse>(`${API_BASE_URL}/api/admin/transactions`, {
                     headers: {
-                        Authorization: `Bearer ${localStorage.getItem('adminToken')}`
+                        Authorization: `Bearer ${localStorage.getItem('adminToken')}`,
+                        'X-Session-ID': sessionId || '',
+                        'X-Session-Token': sessionToken || ''
                     }
                 })
 

@@ -162,12 +162,16 @@ const TradingContest = () => {
         setIsRequestPending(true)
         try {
             const clientToken = localStorage.getItem("clientToken") || "";
+            const sessionId = sessionStorage.getItem('sessionId');
+            const sessionToken = sessionStorage.getItem('sessionToken');
 
             const response = await fetch(`${API_BASE_URL}/api/trading/all`, {
                 method: 'GET',
                 headers: {
                     'Authorization': `Bearer ${clientToken}`,
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
+                    'x-session-id': sessionId || '',
+                    'x-session-token': sessionToken || ''
                 }
             })
 
@@ -196,12 +200,16 @@ const TradingContest = () => {
         setIsRequestPending(true)
         try {
             const clientToken = localStorage.getItem("clientToken") || "";
+            const sessionId = sessionStorage.getItem('sessionId');
+            const sessionToken = sessionStorage.getItem('sessionToken');
 
             const response = await fetch(`${API_BASE_URL}/api/trading/open`, {
                 method: 'GET',
                 headers: {
                     'Authorization': `Bearer ${clientToken}`,
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
+                    'x-session-id': sessionId || '',
+                    'x-session-token': sessionToken || ''
                 }
             })
 
@@ -230,12 +238,16 @@ const TradingContest = () => {
         setIsRequestPending(true)
         try {
             const clientToken = localStorage.getItem("clientToken") || "";
+            const sessionId = sessionStorage.getItem('sessionId');
+            const sessionToken = sessionStorage.getItem('sessionToken');
 
             const response = await fetch(`${API_BASE_URL}/api/trading/closed`, {
                 method: 'GET',
                 headers: {
                     'Authorization': `Bearer ${clientToken}`,
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
+                    'x-session-id': sessionId || '',
+                    'x-session-token': sessionToken || ''
                 }
             })
 

@@ -96,6 +96,9 @@ export default function ClientDetail() {
         }
     };
 
+    const sessionId = sessionStorage.getItem('sessionId');
+    const sessionToken = sessionStorage.getItem('sessionToken');
+
     const fetchClient = async () => {
         try {
             const token = getToken();
@@ -110,6 +113,8 @@ export default function ClientDetail() {
                 {
                     headers: {
                         Authorization: `Bearer ${token}`,
+                        'X-Session-ID': sessionId || '',
+                        'X-Session-Token': sessionToken || ''
                     },
                 }
             );
@@ -143,6 +148,8 @@ export default function ClientDetail() {
                 {
                     headers: {
                         Authorization: `Bearer ${token}`,
+                        'X-Session-ID': sessionId || '',
+                        'X-Session-Token': sessionToken || ''
                     },
                 }
             );

@@ -40,10 +40,14 @@ export interface IBPartner {
 // Setup axios instance with auth token and ngrok bypass
 const getAuthHeader = () => {
     const token = localStorage.getItem('adminToken');
+    const sessionId = sessionStorage.getItem('sessionId');
+    const sessionToken = sessionStorage.getItem('sessionToken');
     return {
         headers: {
             Authorization: token ? `Bearer ${token}` : '',
-            'ngrok-skip-browser-warning': 'true'
+            'X-Session-ID': sessionId || '',
+            'X-Session-Token': sessionToken || ''
+
         }
     };
 };

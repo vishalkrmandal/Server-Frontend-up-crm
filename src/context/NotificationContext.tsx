@@ -55,9 +55,16 @@ export function NotificationProvider({ children, userType }: NotificationProvide
         const token = getToken(userType as 'client' | 'admin' | 'agent')
         if (!token) return
 
+        const sessionId = sessionStorage.getItem('sessionId');
+        const sessionToken = sessionStorage.getItem('sessionToken');
+
         try {
             const socketInstance = io(API_URL, {
-                auth: { token },
+                auth: {
+                    token,
+                    sessionId: sessionId || '',
+                    sessionToken: sessionToken || ''
+                },
                 transports: ['websocket', 'polling'],
                 autoConnect: true,
                 reconnection: true,
@@ -180,12 +187,17 @@ export function NotificationProvider({ children, userType }: NotificationProvide
         const token = getToken(userType as 'client' | 'admin' | 'agent')
         if (!token) return
 
+        const sessionId = sessionStorage.getItem('sessionId');
+        const sessionToken = sessionStorage.getItem('sessionToken');
+
         setLoading(true)
         try {
             const response = await fetch(`${API_URL}/api/notifications?page=${page}&limit=${limit}`, {
                 headers: {
                     'Authorization': `Bearer ${token}`,
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
+                    'x-session-id': sessionId || '',
+                    'x-session-token': sessionToken || ''
                 }
             })
 
@@ -211,12 +223,17 @@ export function NotificationProvider({ children, userType }: NotificationProvide
         const token = getToken(userType as 'client' | 'admin' | 'agent')
         if (!token) return
 
+        const sessionId = sessionStorage.getItem('sessionId');
+        const sessionToken = sessionStorage.getItem('sessionToken');
+
         try {
             const response = await fetch(`${API_URL}/api/notifications/${notificationId}/read`, {
                 method: 'PATCH',
                 headers: {
                     'Authorization': `Bearer ${token}`,
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
+                    'x-session-id': sessionId || '',
+                    'x-session-token': sessionToken || ''
                 }
             })
 
@@ -240,12 +257,17 @@ export function NotificationProvider({ children, userType }: NotificationProvide
         const token = getToken(userType as 'client' | 'admin' | 'agent')
         if (!token) return
 
+        const sessionId = sessionStorage.getItem('sessionId');
+        const sessionToken = sessionStorage.getItem('sessionToken');
+
         try {
             const response = await fetch(`${API_URL}/api/notifications/mark-all-read`, {
                 method: 'PATCH',
                 headers: {
                     'Authorization': `Bearer ${token}`,
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
+                    'x-session-id': sessionId || '',
+                    'x-session-token': sessionToken || ''
                 }
             })
 
@@ -267,12 +289,17 @@ export function NotificationProvider({ children, userType }: NotificationProvide
         const token = getToken(userType as 'client' | 'admin' | 'agent')
         if (!token) return
 
+        const sessionId = sessionStorage.getItem('sessionId');
+        const sessionToken = sessionStorage.getItem('sessionToken');
+
         try {
             const response = await fetch(`${API_URL}/api/notifications/${notificationId}`, {
                 method: 'DELETE',
                 headers: {
                     'Authorization': `Bearer ${token}`,
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
+                    'x-session-id': sessionId || '',
+                    'x-session-token': sessionToken || ''
                 }
             })
 

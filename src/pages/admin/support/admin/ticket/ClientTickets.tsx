@@ -144,6 +144,9 @@ export default function ClientTickets() {
         }
     };
 
+    const sessionId = sessionStorage.getItem('sessionId');
+    const sessionToken = sessionStorage.getItem('sessionToken');
+
     const fetchClientData = async () => {
         try {
             const token = getToken();
@@ -158,6 +161,8 @@ export default function ClientTickets() {
                 {
                     headers: {
                         Authorization: `Bearer ${token}`,
+                        'X-Session-ID': sessionId || '',
+                        'X-Session-Token': sessionToken || ''
                     },
                 }
             );
@@ -187,6 +192,8 @@ export default function ClientTickets() {
                 {
                     headers: {
                         Authorization: `Bearer ${token}`,
+                        'X-Session-ID': sessionId || '',
+                        'X-Session-Token': sessionToken || ''
                     },
                 }
             );

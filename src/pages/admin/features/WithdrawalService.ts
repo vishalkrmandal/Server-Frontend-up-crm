@@ -16,12 +16,17 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 
 // Get token from localStorage
 const getToken = () => localStorage.getItem('adminToken') || localStorage.getItem('superadminToken');
+const sessionId = sessionStorage.getItem('sessionId');
+const sessionToken = sessionStorage.getItem('sessionToken');
 
 // API headers with auth token and ngrok bypass
 const getAuthHeaders = () => ({
     headers: {
         Authorization: `Bearer ${getToken()}`,
-        'ngrok-skip-browser-warning': 'true'
+        'X-Session-ID': sessionId || '',
+        'X-Session-Token': sessionToken || ''
+
+
     }
 });
 

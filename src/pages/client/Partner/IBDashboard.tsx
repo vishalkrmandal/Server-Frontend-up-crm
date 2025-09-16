@@ -46,11 +46,13 @@ interface IBPartner {
         firstname: string;
         lastname: string;
         email: string;
-    };
+    } | null;
     referralCode: string;
     level: number;
     totalVolume: number;
     totalEarned: number;
+    totalBalance: number;
+    totalEquity: number;
 }
 
 interface IBSummary {
@@ -279,6 +281,7 @@ const IBDashboard = () => {
                 </Card>
 
                 {/* IB Partners Card */}
+                {/* <Card className="border border-gray-200 dark:border-gray-800 bg-gradient-to-r from-[#AFE1CE] via-[#CAF0E8] to-[#e5f5ef]"> */}
                 <Card className="border border-gray-200 dark:border-gray-800">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-400">
@@ -330,6 +333,8 @@ const IBDashboard = () => {
                                             <TableHead className="font-semibold">Referral Code</TableHead>
                                             <TableHead className="font-semibold">Level</TableHead>
                                             <TableHead className="font-semibold">Total Volume</TableHead>
+                                            <TableHead className="font-semibold">Total Balance</TableHead>
+                                            <TableHead className="font-semibold">Total Equity</TableHead>
                                             <TableHead className="font-semibold">Commission Earned</TableHead>
                                         </TableRow>
                                     </TableHeader>
@@ -338,13 +343,14 @@ const IBDashboard = () => {
                                             partnersList.map((partner) => (
                                                 <TableRow key={partner._id} className="hover:bg-gray-50 dark:hover:bg-gray-800/30">
                                                     <TableCell>
-                                                        <div className="space-y-1">
-                                                            <div className="font-medium">
-                                                                {partner.userId.firstname} {partner.userId.lastname}
-                                                            </div>
-                                                            <div className="text-sm text-muted-foreground">
-                                                                {partner.userId.email}
-                                                            </div>
+                                                        <div className="font-medium">
+                                                            {partner.userId ?
+                                                                `${partner.userId.firstname || 'N/A'} ${partner.userId.lastname || 'N/A'}`
+                                                                : 'User Not Found'
+                                                            }
+                                                        </div>
+                                                        <div className="text-sm text-muted-foreground">
+                                                            {partner.userId?.email || 'N/A'}
                                                         </div>
                                                     </TableCell>
                                                     <TableCell>
@@ -352,13 +358,19 @@ const IBDashboard = () => {
                                                             {partner.referralCode}
                                                         </Badge>
                                                     </TableCell>
-                                                    <TableCell>
+                                                    <TableCell className='whitespace-nowrap'>
                                                         <Badge variant="secondary">
                                                             Level {partner.level}
                                                         </Badge>
                                                     </TableCell>
                                                     <TableCell className="font-mono text-blue-600">
                                                         {partner.totalVolume.toFixed(2)}
+                                                    </TableCell>
+                                                    <TableCell className="font-mono text-orange-600">
+                                                        ${partner.totalBalance.toFixed(2)}
+                                                    </TableCell>
+                                                    <TableCell className="font-mono text-amber-600">
+                                                        ${partner.totalEquity.toFixed(2)}
                                                     </TableCell>
                                                     <TableCell className="font-mono font-medium text-green-600">
                                                         ${partner.totalEarned.toFixed(2)}
@@ -498,7 +510,7 @@ const IBDashboard = () => {
                     </Card>
                 </TabsContent>
             </Tabs>
-        </div>
+        </div >
     );
 };
 

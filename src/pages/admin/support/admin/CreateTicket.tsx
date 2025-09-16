@@ -94,6 +94,9 @@ export default function CreateTicket() {
         }
     }
 
+    const sessionId = sessionStorage.getItem('sessionId');
+    const sessionToken = sessionStorage.getItem('sessionToken');
+
     const fetchClients = async () => {
         try {
             const token = getToken();
@@ -111,6 +114,8 @@ export default function CreateTicket() {
                 {
                     headers: {
                         Authorization: `Bearer ${token}`,
+                        'X-Session-ID': sessionId || '',
+                        'X-Session-Token': sessionToken || ''
                     },
                 }
             );
@@ -204,6 +209,8 @@ export default function CreateTicket() {
                 {
                     headers: {
                         Authorization: `Bearer ${token}`,
+                        'X-Session-ID': sessionId || '',
+                        'X-Session-Token': sessionToken || '',
                         "Content-Type": "multipart/form-data",
                     },
                 }
