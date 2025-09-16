@@ -33,7 +33,7 @@ const ActivityMonitor: React.FC<ActivityMonitorProps> = ({
             const sessionStart = sessionStorage.getItem('sessionStartTime');
             if (sessionStart) {
                 const elapsed = Date.now() - parseInt(sessionStart);
-                const remaining = (3 * 60 * 1000) - elapsed; // 3 minutes
+                const remaining = (15 * 60 * 1000) - elapsed; // 3 minutes
                 const remainingMinutes = Math.ceil(remaining / 1000 / 60);
 
                 if (remaining <= 0) {
