@@ -229,7 +229,7 @@ const IBDashboard = () => {
                         <Banknote className="h-4 w-4 text-green-600" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-green-600">${ibSummary.totalCommission.toFixed(2)}</div>
+                        <div className="text-2xl font-bold text-green-600">${(ibSummary.totalCommission || 0).toFixed(2)}</div>
                         <p className="text-xs text-muted-foreground mt-1">
                             Lifetime Earnings
                         </p>
@@ -245,7 +245,7 @@ const IBDashboard = () => {
                         <Wallet className="h-4 w-4 text-blue-600" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-blue-600">${ibSummary.withdrawableBalance.toFixed(2)}</div>
+                        <div className="text-2xl font-bold text-blue-600">${(ibSummary.withdrawableBalance || 0).toFixed(2)}</div>
                         <div className="mt-2">
                             {ibSummary.withdrawableBalance > 0 ? (
                                 <Button
@@ -273,7 +273,7 @@ const IBDashboard = () => {
                         <History className="h-4 w-4 text-purple-600" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold text-purple-600">${ibSummary.totalWithdrawals.toFixed(2)}</div>
+                        <div className="text-2xl font-bold text-purple-600">${(ibSummary.totalWithdrawals || 0).toFixed(2)}</div>
                         <p className="text-xs text-muted-foreground mt-1">
                             Successfully Withdrawn
                         </p>
@@ -364,16 +364,16 @@ const IBDashboard = () => {
                                                         </Badge>
                                                     </TableCell>
                                                     <TableCell className="font-mono text-blue-600">
-                                                        {partner.totalVolume.toFixed(2)}
+                                                        {(partner.totalVolume || 0).toFixed(2)}
                                                     </TableCell>
                                                     <TableCell className="font-mono text-orange-600">
-                                                        ${partner.totalBalance.toFixed(2)}
+                                                        ${(partner.totalBalance || 0).toFixed(2)}
                                                     </TableCell>
                                                     <TableCell className="font-mono text-amber-600">
-                                                        ${partner.totalEquity.toFixed(2)}
+                                                        ${(partner.totalEquity || 0).toFixed(2)}
                                                     </TableCell>
                                                     <TableCell className="font-mono font-medium text-green-600">
-                                                        ${partner.totalEarned.toFixed(2)}
+                                                        ${(partner.totalEarned || 0).toFixed(2)}
                                                     </TableCell>
                                                 </TableRow>
                                             ))
@@ -440,7 +440,7 @@ const IBDashboard = () => {
                                                         {formatDate(withdrawal.createdAt)}
                                                     </TableCell>
                                                     <TableCell className="font-mono font-bold">
-                                                        ${withdrawal.amount.toFixed(2)}
+                                                        ${(withdrawal.amount || 0).toFixed(2)}
                                                     </TableCell>
                                                     <TableCell>
                                                         <Badge variant="outline" className="capitalize">
