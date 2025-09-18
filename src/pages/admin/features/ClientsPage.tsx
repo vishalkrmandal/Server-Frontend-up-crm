@@ -209,7 +209,7 @@ const ClientsPage = () => {
                 toast.success("Client access prepared successfully");
 
                 // Handle the impersonation - this will open a new tab
-                impersonateClient(response.clientToken, response.user);
+                impersonateClient(response, response.user);
             } else {
                 toast.dismiss();
                 toast.error("Failed to access client account");
