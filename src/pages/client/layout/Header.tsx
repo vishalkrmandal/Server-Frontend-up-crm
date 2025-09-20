@@ -147,7 +147,7 @@ export default function Header({ toggleSidebar, isMobile }: HeaderProps) {
   }
 
   return (
-    <header className="top-0 z-30 h-16 rounded-lg bg-gradient-to-t from-[#AFE1CE]/90 via-[#C5DCDB]/40 to-[#EBF3F2]/20 backdrop-blur-xl dark:bg-gradient-to-t dark:from-[#111315] dark:via-[#111315] dark:to-[#111315] relative before:absolute before:inset-0 before:z-[-1] before:bg-gradient-to-r before:from-[#EBF4F2] before:via-[#C5DCDB]/10 before:to-transparent before:w-5 sm:before:w-8 md:before:w-12 lg:before:w-16 xl:before:w-20 dark:before:bg-gradient-to-r dark:before:from-[#111315] dark:before:via-[#111315] dark:before:to-[#111315]">
+    <header className="top-0 z-30 h-16 rounded-lg bg-background">
       {/* Animated Background Layer */}
       {/* <div className="absolute inset-0 bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-gray-900 dark:via-slate-800 dark:to-indigo-900"> */}
       {/* Sidebar-specific animated blobs */}
@@ -308,7 +308,7 @@ export default function Header({ toggleSidebar, isMobile }: HeaderProps) {
               className="group flex items-center space-x-2 rounded-lg p-2 text-muted-foreground transition-all duration-200 hover:bg-muted hover:text-foreground active:scale-95"
               aria-label="User menu"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary/80 text-xs font-semibold text-primary-foreground shadow-lg">
+              <div className="flex h-8 w-8 items-center justify-center bg-blue-600 rounded-full bg-gradient-to-br from-primary to-primary/80 text-xs font-semibold text-primary-foreground shadow-lg">
                 {getInitials(userData.firstname, userData.lastname)}
               </div>
               {!isMobile && (
@@ -317,17 +317,17 @@ export default function Header({ toggleSidebar, isMobile }: HeaderProps) {
             </button>
 
             {showUserMenu && (
-              <div className="absolute right-0 top-full mt-2 w-72 rounded-xl border border-border/50 bg-card/95 backdrop-blur-xl shadow-xl">
+              <div className="absolute right-0 top-full mt-2 rounded-xl border border-border/50 bg-card">
                 {/* User Info */}
-                <div className="flex items-center space-x-3 border-b border-border/50 p-4">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary/80 text-sm font-semibold text-primary-foreground shadow-lg">
+                <div className="flex items-center space-x-3 border-b border-border/50 p-2">
+                  <div className="flex h-10 w-10 bg-blue-600 items-center justify-center rounded-full text-sm font-semibold text-primary-foreground shadow-lg">
                     {getInitials(userData.firstname, userData.lastname)}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-foreground truncate">
+                    <h3 className="font-semibold text-foreground truncate text-sm">
                       {userData.firstname.charAt(0).toUpperCase() + userData.firstname.slice(1)} {userData.lastname.charAt(0).toUpperCase() + userData.lastname.slice(1)}
                     </h3>
-                    <p className="text-sm text-muted-foreground truncate">{userData.email}</p>
+                    <p className="text-xxs text-muted-foreground truncate">{userData.email}</p>
                     {activeRole && (
                       <div className="flex items-center mt-1">
                         <Shield className="h-3 w-3 mr-1 text-primary" />
@@ -341,18 +341,18 @@ export default function Header({ toggleSidebar, isMobile }: HeaderProps) {
                 <div className="p-2">
                   <button
                     onClick={handleNavigateToProfile}
-                    className="flex w-full items-center space-x-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground transition-all duration-200 hover:bg-muted/50 hover:text-foreground"
+                    className="flex w-full items-center space-x-3 rounded-lg px-3 py-1 text-xs font-medium text-muted-foreground transition-all duration-200 hover:bg-muted/50 hover:text-foreground"
                   >
                     <User className="h-4 w-4" />
                     <span>My Profile</span>
                   </button>
 
-                  <button className="flex w-full items-center space-x-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground transition-all duration-200 hover:bg-muted/50 hover:text-foreground">
+                  <button className="flex w-full items-center space-x-3 rounded-lg px-3 py-1 text-xs font-medium text-muted-foreground transition-all duration-200 hover:bg-muted/50 hover:text-foreground">
                     <Settings className="h-4 w-4" />
                     <span>Settings</span>
                   </button>
 
-                  <button className="flex w-full items-center space-x-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground transition-all duration-200 hover:bg-muted/50 hover:text-foreground">
+                  <button className="flex w-full items-center space-x-3 rounded-lg px-3 py-1 text-xs font-medium text-muted-foreground transition-all duration-200 hover:bg-muted/50 hover:text-foreground">
                     <Clock className="h-4 w-4" />
                     <span>Activity Log</span>
                   </button>
@@ -361,7 +361,7 @@ export default function Header({ toggleSidebar, isMobile }: HeaderProps) {
 
                   <button
                     onClick={handleLogout}
-                    className="flex w-full items-center space-x-3 rounded-lg px-3 py-2.5 text-sm font-medium text-destructive transition-all duration-200 hover:bg-destructive/10"
+                    className="flex w-full items-center space-x-3 rounded-lg px-3 py-1 text-xs font-medium text-destructive transition-all duration-200 hover:bg-destructive/10"
                   >
                     <LogOut className="h-4 w-4" />
                     <span>Logout</span>
