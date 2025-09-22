@@ -158,6 +158,8 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ initialData, setPro
 
         try {
             const token = localStorage.getItem('clientToken');
+            const sessionId = sessionStorage.getItem('sessionId');
+            const sessionToken = sessionStorage.getItem('sessionToken');
 
             if (!token) {
                 toast.error("Please login to update your profile");
@@ -194,6 +196,8 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ initialData, setPro
                 {
                     headers: {
                         Authorization: `Bearer ${token}`,
+                        'x-session-id': sessionId || '',
+                        'x-session-token': sessionToken || '',
                         'Content-Type': 'multipart/form-data'
                     }
                 }

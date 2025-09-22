@@ -36,6 +36,8 @@ const AccountDetailsForm: React.FC<AccountDetailsFormProps> = ({ initialData, se
 
         try {
             const token = localStorage.getItem('clientToken');
+            const sessionId = sessionStorage.getItem('sessionId');
+            const sessionToken = sessionStorage.getItem('sessionToken');
 
             if (!token) {
                 toast.error("Please login to update your account details");
@@ -47,7 +49,9 @@ const AccountDetailsForm: React.FC<AccountDetailsFormProps> = ({ initialData, se
                 formData,
                 {
                     headers: {
-                        Authorization: `Bearer ${token}`
+                        Authorization: `Bearer ${token}`,
+                        'x-session-id': sessionId || '',
+                        'x-session-token': sessionToken || ''
                     }
                 }
             );

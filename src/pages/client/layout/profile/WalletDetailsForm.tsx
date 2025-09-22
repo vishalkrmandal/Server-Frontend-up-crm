@@ -35,6 +35,8 @@ const WalletDetailsForm: React.FC<WalletDetailsFormProps> = ({ initialData, setP
 
         try {
             const token = localStorage.getItem('clientToken');
+            const sessionId = sessionStorage.getItem('sessionId');
+            const sessionToken = sessionStorage.getItem('sessionToken');
 
             if (!token) {
                 toast.error("Please login to update your wallet details");
@@ -46,7 +48,9 @@ const WalletDetailsForm: React.FC<WalletDetailsFormProps> = ({ initialData, setP
                 formData,
                 {
                     headers: {
-                        Authorization: `Bearer ${token}`
+                        Authorization: `Bearer ${token}`,
+                        'x-session-id': sessionId || '',
+                        'x-session-token': sessionToken || ''
                     }
                 }
             );

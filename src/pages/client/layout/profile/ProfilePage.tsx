@@ -39,6 +39,9 @@ const ProfilePage = () => {
     });
     const [loading, setLoading] = useState(true);
 
+    const sessionId = sessionStorage.getItem('sessionId');
+    const sessionToken = sessionStorage.getItem('sessionToken');
+
     // Fetch profile data when component mounts
     useEffect(() => {
         const fetchProfileData = async () => {
@@ -52,7 +55,9 @@ const ProfilePage = () => {
 
                 const response = await axios.get(`${API_BASE_URL}/api/profile`, {
                     headers: {
-                        Authorization: `Bearer ${token}`
+                        Authorization: `Bearer ${token}`,
+                        'x-session-id': sessionId || '',
+                        'x-session-token': sessionToken || ''
                     }
                 });
 
