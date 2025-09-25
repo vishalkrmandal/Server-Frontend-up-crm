@@ -144,11 +144,11 @@ const TopPerformingClients: React.FC<TopPerformingClientsProps> = ({ clients }) 
                                             <h4 className="font-semibold text-gray-900 dark:text-white text-sm">
                                                 {client.user.firstname} {client.user.lastname}
                                             </h4>
-                                            {index < 3 && (
+                                            {/* {index < 3 && (
                                                 <span className="px-2 py-1 bg-yellow-100 dark:bg-yellow-900/20 text-yellow-800 dark:text-yellow-400 text-xs rounded-full font-medium">
                                                     {index === 0 ? 'Gold' : index === 1 ? 'Silver' : 'Bronze'}
                                                 </span>
-                                            )}
+                                            )} */}
                                         </div>
                                         <div className="text-right">
                                             <p className="text-lg font-bold text-gray-900 dark:text-white">
@@ -213,11 +213,11 @@ const TopPerformingClients: React.FC<TopPerformingClientsProps> = ({ clients }) 
                                                     <h4 className="font-semibold text-gray-900 dark:text-white">
                                                         {client.user.firstname} {client.user.lastname}
                                                     </h4>
-                                                    {index < 3 && (
+                                                    {/* {index < 3 && (
                                                         <span className="px-2 py-1 bg-yellow-100 dark:bg-yellow-900/20 text-yellow-800 dark:text-yellow-400 text-xs rounded-full font-medium">
                                                             {index === 0 ? 'Gold' : index === 1 ? 'Silver' : 'Bronze'}
                                                         </span>
-                                                    )}
+                                                    )} */}
                                                 </div>
 
                                                 <div className="text-sm text-gray-600 dark:text-gray-400 space-y-1">

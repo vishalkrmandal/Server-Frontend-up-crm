@@ -123,11 +123,11 @@ const ActiveAccounts: React.FC<ActiveAccountsProps> = ({
                                     <span className={`px-2 py-1 rounded-full text-xs font-medium ${getAccountTypeColor(account.accountType)}`}>
                                         {account.accountType}
                                     </span>
-                                    {index < 3 && (
+                                    {/* {index < 3 && (
                                         <span className="px-2 py-1 bg-yellow-100 dark:bg-yellow-900/20 text-yellow-800 dark:text-yellow-400 text-xs rounded-full font-medium">
                                             {index === 0 ? 'Gold' : index === 1 ? 'Silver' : 'Bronze'}
                                         </span>
-                                    )}
+                                    )} */}
                                 </div>
                                 <p className="text-sm text-muted-foreground">MT5: {account.mt5Account}</p>
                             </div>
