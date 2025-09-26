@@ -76,7 +76,7 @@ const createAuthService = () => {
 
                 // Role-based navigation
                 if (role === 'superadmin') {
-                    navigate('/superadmin/dashboard');
+                    navigate('/superadmin/configure');
                 } else if (role === 'admin') {
                     navigate('/admin/dashboard');
                 } else if (role === 'agent') {

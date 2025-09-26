@@ -73,6 +73,9 @@ export default function AdminRegistration() {
 
     const { activeRole } = useAuth();
 
+    const sessionId = sessionStorage.getItem('sessionId');
+    const sessionToken = sessionStorage.getItem('sessionToken');
+
     async function onSubmit(values: z.infer<typeof formSchema>) {
         try {
             setIsSubmitting(true);
@@ -93,6 +96,8 @@ export default function AdminRegistration() {
                 method: 'POST',
                 headers: {
                     Authorization: `Bearer ${token}`,
+                    'X-Session-ID': sessionId || "",
+                    'X-Session-Token': sessionToken || "",
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({

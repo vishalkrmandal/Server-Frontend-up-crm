@@ -84,11 +84,18 @@ export default function PaymentMethod() {
         fetchPaymentMethods()
     }, [])
 
+    const sessionId = sessionStorage.getItem('sessionId');
+    const sessionToken = sessionStorage.getItem('sessionToken');
+
     const fetchPaymentMethods = async () => {
         try {
-            const token = localStorage.getItem('adminToken') // Assuming you store token in localStorage
+            const token = localStorage.getItem('superadminToken') // Assuming you store token in localStorage
             const response = await axios.get(`${API_BASE_URL}/api/payment-methods`, {
-                headers: { Authorization: `Bearer ${token}` }
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'X-Session-ID': sessionId || "",
+                    'X-Session-Token': sessionToken || "",
+                }
             })
             setPaymentMethods(response.data.data)
         } catch (error) {
@@ -117,7 +124,7 @@ export default function PaymentMethod() {
     }
     const handleSave = async () => {
         try {
-            const token = localStorage.getItem('adminToken')
+            const token = localStorage.getItem('superadminToken')
 
             // Create FormData to handle both text data and file upload
             const formData = new FormData();
@@ -138,14 +145,18 @@ export default function PaymentMethod() {
                 await axios.put(`${API_BASE_URL}/api/payment-methods/${currentMethod._id}`, formData, {
                     headers: {
                         Authorization: `Bearer ${token}`,
-                        'Content-Type': 'multipart/form-data'
+                        'Content-Type': 'multipart/form-data',
+                        'X-Session-ID': sessionId || "",
+                        'X-Session-Token': sessionToken || "",
                     }
                 })
             } else {
                 await axios.post(`${API_BASE_URL}/api/payment-methods`, formData, {
                     headers: {
                         Authorization: `Bearer ${token}`,
-                        'Content-Type': 'multipart/form-data'
+                        'Content-Type': 'multipart/form-data',
+                        'X-Session-ID': sessionId || "",
+                        'X-Session-Token': sessionToken || "",
                     }
                 })
             }
@@ -164,9 +175,13 @@ export default function PaymentMethod() {
 
     const handleDelete = async () => {
         try {
-            const token = localStorage.getItem('adminToken')
+            const token = localStorage.getItem('superadminToken')
             await axios.delete(`${API_BASE_URL}/api/payment-methods/${currentMethod._id}`, {
-                headers: { Authorization: `Bearer ${token}` }
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'X-Session-ID': sessionId || "",
+                    'X-Session-Token': sessionToken || "",
+                }
             })
 
             fetchPaymentMethods()
@@ -220,9 +235,13 @@ export default function PaymentMethod() {
 
     const viewMethodDetails = async (method: { id?: number; name?: string; type?: string; accounts?: string; active?: boolean; _id?: any }) => {
         try {
-            const token = localStorage.getItem('adminToken')
+            const token = localStorage.getItem('superadminToken')
             const response = await axios.get(`${API_BASE_URL}/api/payment-methods/${method._id}`, {
-                headers: { Authorization: `Bearer ${token}` }
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'X-Session-ID': sessionId || "",
+                    'X-Session-Token': sessionToken || "",
+                }
             })
 
             setSelectedMethodDetails(response.data.data)
@@ -254,9 +273,13 @@ export default function PaymentMethod() {
     const fetchExchanges = async () => {
         try {
             setLoading(true);
-            const token = localStorage.getItem("adminToken");
+            const token = localStorage.getItem("superadminToken");
             const response = await axios.get(`${API_BASE_URL}/api/exchanges`, {
-                headers: { Authorization: `Bearer ${token}` },
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'X-Session-ID': sessionId || "",
+                    'X-Session-Token': sessionToken || "",
+                }
             });
             console.log(response.data.data);
             setExchanges(response.data.data);
@@ -271,9 +294,13 @@ export default function PaymentMethod() {
     // Fetch currencies with flags
     const fetchCurrencies = async () => {
         try {
-            const token = localStorage.getItem("adminToken");
+            const token = localStorage.getItem("superadminToken");
             const response = await axios.get(`${API_BASE_URL}/api/exchanges/currencies`, {
-                headers: { Authorization: `Bearer ${token}` },
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'X-Session-ID': sessionId || "",
+                    'X-Session-Token': sessionToken || "",
+                }
             });
             console.log(response.data.data);
             setCurrencies(response.data.data);
@@ -341,7 +368,7 @@ export default function PaymentMethod() {
     // Add/update exchange rate
     const handleExchangeSave = async () => {
         try {
-            const token = localStorage.getItem("adminToken");
+            const token = localStorage.getItem("superadminToken");
             const headers = { Authorization: `Bearer ${token}` };
 
             if (currentExchange && currentExchange._id) {
@@ -372,7 +399,7 @@ export default function PaymentMethod() {
         try {
             if (!currentExchange || !currentExchange._id) return;
 
-            const token = localStorage.getItem("adminToken");
+            const token = localStorage.getItem("superadminToken");
             await axios.delete(`${API_BASE_URL}/api/exchanges/${currentExchange._id}`, {
                 headers: { Authorization: `Bearer ${token}` },
             });

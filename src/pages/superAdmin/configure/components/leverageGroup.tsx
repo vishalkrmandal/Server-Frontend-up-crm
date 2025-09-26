@@ -33,6 +33,11 @@ export default function LeverageAndGroup() {
         fetchLeverages()
         fetchGroups()
     }, [])
+
+
+    const sessionId = sessionStorage.getItem('sessionId');
+    const sessionToken = sessionStorage.getItem('sessionToken');
+
     const fetchLeverages = async () => {
         try {
             const token = localStorage.getItem("superadminToken");
@@ -43,6 +48,8 @@ export default function LeverageAndGroup() {
             const res = await axios.get(`${API_BASE_URL}/api/leverages`, {
                 headers: {
                     Authorization: `Bearer ${token}`,
+                    'X-Session-ID': sessionId || "",
+                    'X-Session-Token': sessionToken || "",
                 },
             })
             setLeverages(res.data.data)
@@ -69,6 +76,8 @@ export default function LeverageAndGroup() {
                 await axios.put(`${API_BASE_URL}/api/leverages/${currentLeverage._id}`, currentLeverage, {
                     headers: {
                         Authorization: `Bearer ${token}`,
+                        'X-Session-ID': sessionId || "",
+                        'X-Session-Token': sessionToken || "",
                     },
                 })
                 toast.success('Leverage updated successfully')
@@ -77,6 +86,8 @@ export default function LeverageAndGroup() {
                 await axios.post(`${API_BASE_URL}/api/leverages`, currentLeverage, {
                     headers: {
                         Authorization: `Bearer ${token}`,
+                        'X-Session-ID': sessionId || "",
+                        'X-Session-Token': sessionToken || "",
                     },
                 })
                 toast.success('Leverage created successfully')
@@ -111,6 +122,8 @@ export default function LeverageAndGroup() {
             await axios.delete(`${API_BASE_URL}/api/leverages/${currentLeverage._id}`, {
                 headers: {
                     Authorization: `Bearer ${token}`,
+                    'X-Session-ID': sessionId || "",
+                    'X-Session-Token': sessionToken || "",
                 },
             });
 
@@ -140,6 +153,8 @@ export default function LeverageAndGroup() {
             const res = await axios.get(`${API_BASE_URL}/api/groups`, {
                 headers: {
                     Authorization: `Bearer ${token}`,
+                    'X-Session-ID': sessionId || "",
+                    'X-Session-Token': sessionToken || "",
                 },
             })
             setGroups(res.data.data)
@@ -159,7 +174,9 @@ export default function LeverageAndGroup() {
             }
             const res = await axios.get(`${API_BASE_URL}/api/groups/mt5-groups`, {
                 headers: {
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
+                    'X-Session-ID': sessionId || "",
+                    'X-Session-Token': sessionToken || "",
                 }
             })
             // Directly use the lstGroups from the response
@@ -186,7 +203,9 @@ export default function LeverageAndGroup() {
                 // Update existing group
                 await axios.put(`${API_BASE_URL}/api/groups/${currentGroup._id}`, currentGroup, {
                     headers: {
-                        Authorization: `Bearer ${localStorage.getItem('superadminToken')}`
+                        Authorization: `Bearer ${localStorage.getItem('superadminToken')}`,
+                        'X-Session-ID': sessionId || "",
+                        'X-Session-Token': sessionToken || "",
                     }
                 })
                 toast.success('Group updated successfully')
@@ -194,7 +213,9 @@ export default function LeverageAndGroup() {
                 // Create new group
                 await axios.post(`${API_BASE_URL}/api/groups`, currentGroup, {
                     headers: {
-                        Authorization: `Bearer ${localStorage.getItem('superadminToken')}`
+                        Authorization: `Bearer ${localStorage.getItem('superadminToken')}`,
+                        'X-Session-ID': sessionId || "",
+                        'X-Session-Token': sessionToken || "",
                     }
                 })
                 toast.success('Group created successfully')
@@ -219,7 +240,9 @@ export default function LeverageAndGroup() {
         try {
             await axios.delete(`${API_BASE_URL}/api/groups/${currentGroup._id}`, {
                 headers: {
-                    Authorization: `Bearer ${localStorage.getItem('superadminToken')}`
+                    Authorization: `Bearer ${localStorage.getItem('superadminToken')}`,
+                    'X-Session-ID': sessionId || "",
+                    'X-Session-Token': sessionToken || "",
                 }
             })
             toast.success('Group deleted successfully')
