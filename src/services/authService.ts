@@ -218,6 +218,8 @@ const createAuthService = () => {
 
             if (response.ok) {
                 resetActivityTimer();
+                // Update session start time to synchronize with ActivityMonitor
+                sessionStorage.setItem('sessionStartTime', Date.now().toString());
             }
         } catch (error) {
             console.error('Session extension failed:', error);
