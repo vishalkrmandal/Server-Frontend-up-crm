@@ -93,6 +93,8 @@ const IBDashboard = () => {
         try {
             if (!refreshing) setLoading(true);
             const token = localStorage.getItem('clientToken');
+            const sessionId = sessionStorage.getItem('sessionId');
+            const sessionToken = sessionStorage.getItem('sessionToken');
 
             if (!token) {
                 toast.error('Authentication token not found');
@@ -101,7 +103,11 @@ const IBDashboard = () => {
 
             // Fetch dashboard summary
             const dashboardResponse = await axios.get(`${API_BASE_URL}/api/ibclients/ib-configurations/dashboard`, {
-                headers: { Authorization: `Bearer ${token}` }
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'x-session-id': sessionId || '',
+                    'x-session-token': sessionToken || ''
+                }
             });
 
             if (dashboardResponse.data.success) {
@@ -110,7 +116,11 @@ const IBDashboard = () => {
 
             // Fetch partners list
             const partnersResponse = await axios.get(`${API_BASE_URL}/api/ibclients/ib-configurations/partners`, {
-                headers: { Authorization: `Bearer ${token}` }
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'x-session-id': sessionId || '',
+                    'x-session-token': sessionToken || ''
+                }
             });
 
             if (partnersResponse.data.success) {
@@ -119,7 +129,11 @@ const IBDashboard = () => {
 
             // Fetch withdrawal history using new endpoint
             const withdrawalsResponse = await axios.get(`${API_BASE_URL}/api/ibclients/withdrawals/history`, {
-                headers: { Authorization: `Bearer ${token}` }
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'x-session-id': sessionId || '',
+                    'x-session-token': sessionToken || ''
+                }
             });
 
             if (withdrawalsResponse.data.success) {

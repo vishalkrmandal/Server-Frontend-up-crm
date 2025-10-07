@@ -106,6 +106,9 @@ export default function TicketDetail() {
         return localStorage.getItem("clientToken");
     };
 
+    const sessionId = sessionStorage.getItem('sessionId');
+    const sessionToken = sessionStorage.getItem('sessionToken');
+
     useEffect(() => {
         fetchTicket();
 
@@ -185,6 +188,8 @@ export default function TicketDetail() {
                 {
                     headers: {
                         Authorization: `Bearer ${token}`,
+                        'X-Session-Id': sessionId || '',
+                        'X-Session-Token': sessionToken || ''
                     },
                 }
             );
@@ -280,6 +285,8 @@ export default function TicketDetail() {
                 {
                     headers: {
                         Authorization: `Bearer ${token}`,
+                        'X-Session-Id': sessionId || '',
+                        'X-Session-Token': sessionToken || '',
                         "Content-Type": "multipart/form-data",
                     },
                 }

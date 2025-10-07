@@ -31,6 +31,9 @@ const TicketList = () => {
         return clientToken ? clientToken : null;
     };
 
+    const sessionId = sessionStorage.getItem('sessionId');
+    const sessionToken = sessionStorage.getItem('sessionToken');
+
     const fetchTickets = async () => {
         try {
             const token = getToken();
@@ -46,6 +49,8 @@ const TicketList = () => {
                 {
                     headers: {
                         Authorization: `Bearer ${token}`,
+                        'X-Session-Id': sessionId || '',
+                        'X-Session-Token': sessionToken || ''
                     },
                 }
             );

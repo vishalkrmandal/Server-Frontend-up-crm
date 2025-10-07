@@ -32,6 +32,8 @@ import {
 } from "lucide-react";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const sessionId = sessionStorage.getItem('sessionId');
+const sessionToken = sessionStorage.getItem('sessionToken');
 
 interface ProfileDetails {
     user: {
@@ -113,7 +115,11 @@ const IBWithdrawal = () => {
 
             // Fetch profile details
             const profileResponse = await axios.get(`${API_BASE_URL}/api/ibclients/withdrawals/profile-details`, {
-                headers: { Authorization: `Bearer ${token}` }
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'x-session-id': sessionId || '',
+                    'x-session-token': sessionToken || ''
+                }
             });
 
             if (profileResponse.data.success) {
@@ -122,7 +128,11 @@ const IBWithdrawal = () => {
 
             // Fetch withdrawal history
             const historyResponse = await axios.get(`${API_BASE_URL}/api/ibclients/withdrawals/history`, {
-                headers: { Authorization: `Bearer ${token}` }
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'x-session-id': sessionId || '',
+                    'x-session-token': sessionToken || ''
+                }
             });
 
             if (historyResponse.data.success) {
@@ -191,7 +201,13 @@ const IBWithdrawal = () => {
             const response = await axios.post(
                 `${API_BASE_URL}/api/ibclients/withdrawals/request`,
                 requestData,
-                { headers: { Authorization: `Bearer ${token}` } }
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        'x-session-id': sessionId || '',
+                        'x-session-token': sessionToken || ''
+                    }
+                }
             );
 
             if (response.data.success) {
@@ -215,7 +231,13 @@ const IBWithdrawal = () => {
 
             const response = await axios.delete(
                 `${API_BASE_URL}/api/ibclients/withdrawals/${withdrawalId}`,
-                { headers: { Authorization: `Bearer ${token}` } }
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        'x-session-id': sessionId || '',
+                        'x-session-token': sessionToken || ''
+                    }
+                }
             );
 
             if (response.data.success) {

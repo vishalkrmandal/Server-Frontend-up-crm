@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button"
 import { toast } from "sonner"
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const sessionId = sessionStorage.getItem('sessionId');
+const sessionToken = sessionStorage.getItem('sessionToken');
 
 interface ParentDetails {
     name: string;
@@ -50,7 +52,9 @@ const ReferFriend = () => {
 
                 const response = await axios.get(`${API_BASE_URL}/api/ibclients/ib-configurations/my-code`, {
                     headers: {
-                        Authorization: `Bearer ${token}`
+                        Authorization: `Bearer ${token}`,
+                        'x-session-id': sessionId || '',
+                        'x-session-token': sessionToken || ''
                     }
                 });
 
@@ -86,7 +90,10 @@ const ReferFriend = () => {
                 {},
                 {
                     headers: {
-                        Authorization: `Bearer ${token}`
+                        Authorization: `Bearer ${token}`,
+                        'x-session-id': sessionId || '',
+                        'x-session-token': sessionToken || ''
+
                     }
                 }
             );

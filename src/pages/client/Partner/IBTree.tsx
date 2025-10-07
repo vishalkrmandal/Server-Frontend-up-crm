@@ -37,12 +37,16 @@ const IBTree = ({ }: IBTreeProps) => {
         try {
             setLoading(true);
             const token = localStorage.getItem('clientToken');
+            const sessionId = sessionStorage.getItem('sessionId');
+            const sessionToken = sessionStorage.getItem('sessionToken');
 
             if (!token) return;
 
             const response = await axios.get(`${API_BASE_URL}/api/ibclients/ib-configurations/tree`, {
                 headers: {
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
+                    'x-session-id': sessionId || '',
+                    'x-session-token': sessionToken || ''
                 }
             });
 

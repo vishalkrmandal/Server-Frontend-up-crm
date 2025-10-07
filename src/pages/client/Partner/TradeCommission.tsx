@@ -38,6 +38,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import * as React from 'react';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const sessionId = sessionStorage.getItem('sessionId');
+const sessionToken = sessionStorage.getItem('sessionToken');
 
 interface TradeCommission {
     acNo: string;
@@ -148,7 +150,9 @@ const TradeCommission = () => {
 
             const response = await axios.get(`${API_BASE_URL}/api/ibclients/commission/trade-commissions`, {
                 headers: {
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
+                    'x-session-id': sessionId || '',
+                    'x-session-token': sessionToken || ''
                 }
             });
 
@@ -175,7 +179,9 @@ const TradeCommission = () => {
 
             const response = await axios.get(`${API_BASE_URL}/api/ibclients/commission/partners`, {
                 headers: {
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
+                    'x-session-id': sessionId || '',
+                    'x-session-token': sessionToken || ''
                 }
             });
 
@@ -199,7 +205,9 @@ const TradeCommission = () => {
 
             const response = await axios.get(`${API_BASE_URL}/api/ibclients/commission/partner/${partnerId}`, {
                 headers: {
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
+                    'x-session-id': sessionId || '',
+                    'x-session-token': sessionToken || ''
                 }
             });
 
@@ -233,7 +241,9 @@ const TradeCommission = () => {
 
             const response = await axios.get(`${API_BASE_URL}/api/ibclients/commission/summary?period=30`, {
                 headers: {
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
+                    'x-session-id': sessionId || '',
+                    'x-session-token': sessionToken || ''
                 }
             });
 

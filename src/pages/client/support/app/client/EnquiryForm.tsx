@@ -28,6 +28,8 @@ const EnquiryForm: React.FC<EnquiryFormProps> = ({ onTabChange }) => {
         const clientToken = localStorage.getItem("clientToken");
         return clientToken ? clientToken : null;
     };
+    const sessionId = sessionStorage.getItem('sessionId');
+    const sessionToken = sessionStorage.getItem('sessionToken');
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {
@@ -97,6 +99,8 @@ const EnquiryForm: React.FC<EnquiryFormProps> = ({ onTabChange }) => {
                 {
                     headers: {
                         Authorization: `Bearer ${token}`,
+                        'X-Session-Id': sessionId || '',
+                        'X-Session-Token': sessionToken || '',
                         "Content-Type": "multipart/form-data",
                     },
                 }
