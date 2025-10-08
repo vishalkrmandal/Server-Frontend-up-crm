@@ -898,10 +898,10 @@ export default function Deposit() {
             <table className="w-full">
               <thead>
                 <tr className="border-b">
-                  <th className="pb-2 text-left font-medium">Date</th>
+                  <th className="pb-2 text-left font-medium">Account</th>
                   <th className="pb-2 text-left font-medium">Method</th>
                   <th className="pb-2 text-left font-medium">Amount</th>
-                  <th className="pb-2 text-left font-medium">Account</th>
+                  <th className="pb-2 text-left font-medium">Date</th>
                   <th className="pb-2 text-left font-medium">Status</th>
                 </tr>
               </thead>
@@ -909,12 +909,12 @@ export default function Deposit() {
                 {deposits.length > 0 ? (
                   deposits.map((deposit) => (
                     <tr key={deposit._id} className="border-b last:border-0">
-                      <td className="py-3 text-sm">{formatDate(deposit.createdAt)}</td>
+                      <td className="py-3 text-sm">{deposit.account?.mt5Account}</td>
                       <td className="py-3 text-sm">
                         {deposit.paymentMethod?.type || deposit.paymentType}
                       </td>
                       <td className="py-3 text-sm">${deposit.amount.toFixed(2)}</td>
-                      <td className="py-3 text-sm">{deposit.account?.mt5Account}</td>
+                      <td className="py-3 text-sm">{formatDate(deposit.createdAt)}</td>
                       <td className="py-3 text-sm">
                         <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${getStatusBadgeClass(deposit.status)}`}>
                           {deposit.status}
