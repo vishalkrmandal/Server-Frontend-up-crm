@@ -19,7 +19,7 @@ const MasterProfile = () => {
     const { traderId } = useParams<{ traderId: string }>();
     const navigate = useNavigate();
     const [trader, setTrader] = useState<MasterTrader | null>(null);
-    const [performancePeriod, setPerformancePeriod] = useState<'1W' | '1M' | '3M' | '6M' | 'ALL'>('3M');
+    const [performancePeriod, setPerformancePeriod] = useState<'1W' | '1M' | '3M' | '6M' | 'ALL'>('1W');
 
     const [showCopyDialog, setShowCopyDialog] = useState(false);
     const [copierAccounts, setCopierAccounts] = useState<CopierAccount[]>([]);
