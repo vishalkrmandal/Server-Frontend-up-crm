@@ -438,13 +438,13 @@ const AdminCopier = () => {
                     <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Copy Trading</h1>
                     <p className="text-gray-600 dark:text-gray-400 mt-2">Manage your copy trading activities and monitor performance</p>
                 </div>
-                <button
-                    onClick={() => navigate('/admin/copy-trading/rating')}
+                {/* <button
+                    onClick={() => navigate('/admin/copy/rating')}
                     className="bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white px-6 py-3 rounded-lg flex items-center gap-2 transition-colors"
                 >
                     <Users size={20} />
                     Browse Masters
-                </button>
+                </button> */}
             </div>
 
             {/* Add this after the header div */}
