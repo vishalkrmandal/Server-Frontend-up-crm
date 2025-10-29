@@ -257,7 +257,7 @@ const AdminMasterForm = () => {
                                         <option value="">Select an account</option>
                                         {accounts.map((account) => (
                                             <option key={account._id} value={account.mt5Account}>
-                                                {account.mt5Account} - {account.accountType} (Balance: ${account.balance.toLocaleString()})
+                                                {account.mt5Account} - {account.accountType} (Balance: ${account.balance?.toLocaleString() ?? '0'})
                                             </option>
                                         ))}
                                     </>
