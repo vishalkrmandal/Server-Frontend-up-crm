@@ -38,8 +38,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import * as React from 'react';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-const sessionId = sessionStorage.getItem('sessionId');
-const sessionToken = sessionStorage.getItem('sessionToken');
 
 interface TradeCommission {
     acNo: string;
@@ -137,6 +135,10 @@ const TradeCommission = () => {
             fetchPartnersWithCommissions()
         ]);
     };
+
+    const sessionId = sessionStorage.getItem('sessionId');
+    const sessionToken = sessionStorage.getItem('sessionToken');
+
 
     const fetchTradeCommissions = async () => {
         try {
