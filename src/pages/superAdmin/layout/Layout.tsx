@@ -8,7 +8,7 @@ import { Toaster } from 'react-hot-toast'
 import Sidebar from "./Sidebar"
 import Header from "./Header"
 import { NotificationProvider } from "@/context/NotificationContext"
-import ImpersonationBanner from '@/pages/auth/ImpersonationBanner'
+// import ImpersonationBanner from '@/pages/auth/ImpersonationBanner'
 import SessionIndicator from '@/components/SessionIndicator'
 
 export default function SuperadminLayout() {
@@ -163,7 +163,7 @@ export default function SuperadminLayout() {
       />
 
       <div className="relative min-h-screen bg-background">
-        <ImpersonationBanner />
+        {/* <ImpersonationBanner /> */}
 
         {/* Main layout container with background */}
         <div className="flex h-screen bg-background">

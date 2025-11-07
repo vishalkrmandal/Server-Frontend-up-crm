@@ -8,7 +8,7 @@ import { Toaster } from 'react-hot-toast'
 import Sidebar from "./Sidebar"
 import Header from "./Header"
 import { NotificationProvider } from "@/context/NotificationContext"
-import ImpersonationBanner from '@/pages/auth/ImpersonationBanner'
+// import ImpersonationBanner from '@/pages/auth/ImpersonationBanner'
 import SessionIndicator from '@/components/SessionIndicator'
 import { useAuth } from "@/hooks/useAuth"
 import ActivityMonitor from '@/components/ActivityMonitor';
@@ -196,7 +196,7 @@ export default function Layout() {
           <div className="absolute top-10 left-10 w-32 h-32 bg-teal-300 rounded-full mix-blend-multiply filter blur-xl opacity-45 animate-blob animation-delay-7000 dark:bg-teal-600 dark:opacity-20"></div>
         </div> */}
 
-        <ImpersonationBanner />
+        {/* <ImpersonationBanner /> */}
 
         {/* Main layout container with subtle background */}
         <div className="flex h-screen bg-gradient-to-t from-[#AFE1CE]/90 via-[#AFE1CE]/30 to-[#AFE1CE]/10 dark:bg-gradient-to-t dark:from-[#111315] dark:via-[#111315] dark:to-[#111315] backdrop-blur-sm">
