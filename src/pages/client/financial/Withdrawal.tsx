@@ -66,6 +66,17 @@ export default function Withdrawal() {
   const [availableWallets, setAvailableWallets] = useState<any[]>([]);
   const [selectedWallet, setSelectedWallet] = useState<any>(null);
 
+  const [otpStep, setOtpStep] = useState(false);
+  const [otpValue, setOtpValue] = useState("");
+  const [otpKey, setOtpKey] = useState("");
+  const [isOtpSending, setIsOtpSending] = useState(false);
+  const [isOtpVerifying, setIsOtpVerifying] = useState(false);
+  const [otpVerified, setOtpVerified] = useState(false);
+  const [canResendOtp, setCanResendOtp] = useState(false);
+  const [resendTimer, setResendTimer] = useState(60);
+  const [verifiedWithdrawalData, setVerifiedWithdrawalData] = useState(null);
+
+
   // Bank details state
   const [bankDetails, setBankDetails] = useState<BankDetails>({
     bankName: "",
@@ -195,6 +206,89 @@ export default function Withdrawal() {
     fetchLastPaymentMethod();
   }, []);
 
+
+  // Add these functions before the existing handleSubmit function
+  const sendOTP = async () => {
+    if (!selectedAccount || !amount || Number(amount) < 1) {
+      toast.error("Please fill all required fields");
+      return;
+    }
+
+    setIsOtpSending(true);
+    try {
+      // const selectedAccObj = accounts.find(acc => acc._id === selectedAccount);
+
+      const otpData = {
+        accountId: selectedAccount,
+        amount: amount,
+        paymentMethod: method === "ewallet" ? eWalletType : method,
+        bankDetails: method === "bank" ? bankDetails : undefined,
+        eWalletDetails: method === "ewallet" ? eWalletDetails : undefined
+      };
+
+      const response = await axios.post(`${API_BASE_URL}/api/otp/withdrawal/send`, otpData, getAuthHeaders());
+
+      setOtpKey(response.data.otpKey);
+      setOtpStep(true);
+      startResendTimer();
+      toast.success("OTP sent to your email address");
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || "Failed to send OTP");
+    } finally {
+      setIsOtpSending(false);
+    }
+  };
+
+
+  const verifyOTP = async () => {
+    if (!otpValue || otpValue.length !== 6) {
+      toast.error("Please enter a valid 6-digit OTP");
+      return;
+    }
+
+    setIsOtpVerifying(true);
+    try {
+      const response = await axios.post(`${API_BASE_URL}/api/otp/withdrawal/verify`, {
+        otpKey,
+        otp: otpValue
+      }, getAuthHeaders());
+
+      setOtpVerified(true);
+      setVerifiedWithdrawalData(response.data.withdrawalData);
+      toast.success("OTP verified successfully");
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || "Invalid OTP");
+    } finally {
+      setIsOtpVerifying(false);
+    }
+  };
+
+
+  const resendOTP = async () => {
+    try {
+      await axios.post(`${API_BASE_URL}/api/otp/withdrawal/resend`, { otpKey }, getAuthHeaders());
+      setCanResendOtp(false);
+      startResendTimer();
+      toast.success("New OTP sent to your email");
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || "Failed to resend OTP");
+    }
+  };
+
+  const startResendTimer = () => {
+    setResendTimer(60);
+    const timer = setInterval(() => {
+      setResendTimer((prev) => {
+        if (prev <= 1) {
+          setCanResendOtp(true);
+          clearInterval(timer);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+  };
+
   const selectPaymentMethod = (methodType: string) => {
     setMethod(methodType);
 
@@ -305,6 +399,12 @@ export default function Withdrawal() {
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
 
+
+    if (!otpVerified) {
+      toast.error("Please verify OTP first");
+      return;
+    }
+
     if (!amount || Number(amount) < 1) {
       toast.error("Minimum withdrawal amount is $1");
       return;
@@ -333,7 +433,9 @@ export default function Withdrawal() {
         amount: amount,
         paymentMethod: method === "ewallet" ? eWalletType : method,
         bankDetails: method === "bank" ? bankDetails : undefined,
-        eWalletDetails: method === "ewallet" ? eWalletDetails : undefined
+        eWalletDetails: method === "ewallet" ? eWalletDetails : undefined,
+        otpVerified: true,
+        withdrawalData: verifiedWithdrawalData
       };
 
       console.log("Submitting withdrawal request:", withdrawalData);
@@ -349,6 +451,10 @@ export default function Withdrawal() {
       setMethod("");
       setEWalletType("");
       setHasOpenTrades(false);
+      setOtpStep(false);
+      setOtpValue("");
+      setOtpVerified(false);
+      setVerifiedWithdrawalData(null);
       setStep(1);
       toast.success("Withdrawal request submitted successfully!");
     } catch (error: any) {
@@ -784,6 +890,94 @@ export default function Withdrawal() {
                   </div>
                 </div>
 
+
+                {/* Add this section after the amount input */}
+                {!otpStep && (
+                  <div>
+                    <Button
+                      type="button"
+                      onClick={sendOTP}
+                      disabled={isOtpSending || !selectedAccount || !amount || Number(amount) < 1}
+                      className="w-full"
+                    >
+                      {isOtpSending ? (
+                        <>
+                          <Loader className="mr-2 h-4 w-4 animate-spin" />
+                          Sending OTP...
+                        </>
+                      ) : (
+                        "Send OTP to Email"
+                      )}
+                    </Button>
+                  </div>
+                )}
+
+                {otpStep && (
+                  <div className="space-y-4">
+                    <div>
+                      <Label htmlFor="otp">Enter OTP</Label>
+                      <Input
+                        id="otp"
+                        type="text"
+                        placeholder="Enter 6-digit OTP"
+                        maxLength={6}
+                        value={otpValue}
+                        onChange={(e) => setOtpValue(e.target.value.replace(/\D/g, ''))}
+                        className="text-center text-lg tracking-widest"
+                        disabled={otpVerified}
+                        required
+                      />
+                      <p className="text-xs text-muted-foreground mt-1">
+                        OTP sent to your registered email address
+                      </p>
+                    </div>
+
+                    <div className="flex gap-2">
+                      {!otpVerified && (
+                        <>
+                          <Button
+                            type="button"
+                            onClick={verifyOTP}
+                            disabled={isOtpVerifying || !otpValue || otpValue.length !== 6}
+                            className="flex-1"
+                          >
+                            {isOtpVerifying ? (
+                              <>
+                                <Loader className="mr-2 h-4 w-4 animate-spin" />
+                                Verifying...
+                              </>
+                            ) : (
+                              "Verify OTP"
+                            )}
+                          </Button>
+
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={resendOTP}
+                            disabled={!canResendOtp}
+                            className="flex-1"
+                          >
+                            {canResendOtp ? "Resend OTP" : `Resend in ${resendTimer}s`}
+                          </Button>
+                        </>
+                      )}
+                    </div>
+
+                    {otpVerified && (
+                      <div className="p-3 bg-green-50 dark:bg-green-900/20 rounded-md">
+                        <div className="flex items-center">
+                          <div className="h-5 w-5 text-green-600 dark:text-green-400">✓</div>
+                          <p className="ml-3 text-sm text-green-600 dark:text-green-400">
+                            OTP verified successfully. You can now proceed with withdrawal.
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+
                 <div className={`rounded-md p-3 ${hasOpenTrades ? 'bg-red-50 dark:bg-red-900/20' : 'bg-amber-50 dark:bg-amber-900/20'}`}>
                   <div className="flex">
                     <AlertCircle className={`h-5 w-5 ${hasOpenTrades ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'}`} />
@@ -801,7 +995,8 @@ export default function Withdrawal() {
                 <Button
                   type="submit"
                   className="w-full"
-                  disabled={isSubmitting || !amount || Number(amount) < 1 || !selectedAccount}
+                  disabled={isSubmitting || !amount || Number(amount) < 1 || !selectedAccount || !otpVerified}
+
                 >
                   {isSubmitting ? "Processing..." : "Request Withdrawal"}
                 </Button>
