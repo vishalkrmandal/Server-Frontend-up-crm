@@ -7,6 +7,8 @@ import {
     RefreshCw, Trophy
 } from "lucide-react";
 
+const SERVER_NAME = import.meta.env.VITE_SERVER_NAME;
+
 // Active Accounts
 type ActiveAccount = {
     _id: string;
@@ -86,6 +88,10 @@ const ActiveAccounts: React.FC<ActiveAccountsProps> = ({
                     <div>
                         <h3 className="text-lg font-semibold text-foreground">Active Accounts</h3>
                         <p className="text-sm text-muted-foreground">{accounts.length} accounts connected</p>
+                        <div className="flex flex-col-1 text-sm text-muted-foreground">
+                            <h3 className="text-sm font-semibold text-foreground">Server Name:</h3>
+                            <h3 className="text-sm font-semibold text-muted-foreground">&nbsp;{SERVER_NAME}</h3>
+                        </div>
                     </div>
                 </div>
                 <button
