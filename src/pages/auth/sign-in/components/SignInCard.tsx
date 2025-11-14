@@ -319,7 +319,7 @@ export default function SignInCard({ loginType = 'client' }: SignInCardProps) {
                         <img
                             src="/favicon.png"
                             alt="Logo"
-                            className="w-72 h-32"
+                            className="w-48 h-32"
                         />
                     </div>
                     <CardTitle className={`text-3xl font-bold bg-gradient-to-r ${roleConfig.textGradient} bg-clip-text text-transparent`}>
