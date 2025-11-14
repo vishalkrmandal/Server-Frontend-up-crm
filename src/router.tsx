@@ -67,6 +67,9 @@ import AdminMaster from './pages/admin/copy/AdminMaster';
 import AdminCopier from './pages/admin/copy/AdminCopier';
 import AdminMasterForm from './pages/admin/copy/AdminMasterForm';
 
+import Botx from './pages/client/botx/Botx';
+import AdminBotx from './pages/admin/botx/AdminBotx';
+
 const routes: RouteObject[] = [
   // Root and default client login routes
   {
@@ -260,6 +263,11 @@ const routes: RouteObject[] = [
             ]
           },
 
+          {
+            path: 'Botx',
+            element: <Botx />
+          },
+
           // Customer Support
           {
             path: 'support',
@@ -389,6 +397,16 @@ const routes: RouteObject[] = [
               {
                 path: 'master/update/:masterId',
                 element: <AdminMasterForm />
+              }
+            ]
+          },
+
+          {
+            path: 'Botx',
+            children: [
+              {
+                path: '',
+                element: <AdminBotx />
               }
             ]
           },

@@ -8,9 +8,9 @@ import { Toaster } from 'react-hot-toast'
 import Sidebar from "./Sidebar"
 import Header from "./Header"
 import { NotificationProvider } from "@/context/NotificationContext"
-// import ImpersonationBanner from '@/pages/auth/ImpersonationBanner'
-import SessionIndicator from '@/components/SessionIndicator'
-import { useAuth } from "@/hooks/useAuth"
+import ImpersonationBanner from '@/pages/auth/ImpersonationBanner'
+// import SessionIndicator from '@/components/SessionIndicator'
+// import { useAuth } from "@/hooks/useAuth"
 import ActivityMonitor from '@/components/ActivityMonitor';
 import AuthService from '@/services/authService';
 
@@ -20,13 +20,13 @@ export default function Layout() {
   const [isMobile, setIsMobile] = useState(false)
   const location = useLocation()
 
-  const [dragPosition, setDragPosition] = useState({ x: 0, y: 0 })
-  const [isDragging, setIsDragging] = useState(false)
-  const [hasDragged, setHasDragged] = useState(false)
+  // const [dragPosition, setDragPosition] = useState({ x: 0, y: 0 })
+  // const [isDragging, setIsDragging] = useState(false)
+  // const [hasDragged, setHasDragged] = useState(false)
 
-  const { getAllActiveSessions } = useAuth()
-  const activeSessions = getAllActiveSessions()
-  const hasAdminAccess = activeSessions.some(role => role === 'admin' || role === 'superadmin')
+  // const { getAllActiveSessions } = useAuth()
+  // const activeSessions = getAllActiveSessions()
+  // const hasAdminAccess = activeSessions.some(role => role === 'admin' || role === 'superadmin')
 
   // Preserve scroll position and URL state on reload
   useEffect(() => {
@@ -92,56 +92,56 @@ export default function Layout() {
     }
   }
 
-  const handleMouseDown = (e: React.MouseEvent | React.TouchEvent) => {
-    setIsDragging(true)
-    setHasDragged(false)
+  // const handleMouseDown = (e: React.MouseEvent | React.TouchEvent) => {
+  //   setIsDragging(true)
+  //   setHasDragged(false)
 
-    const rect = e.currentTarget.getBoundingClientRect()
+  //   const rect = e.currentTarget.getBoundingClientRect()
 
-    // Handle both mouse and touch events
-    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX
-    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY
+  //   // Handle both mouse and touch events
+  //   const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX
+  //   const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY
 
-    const offsetX = clientX - rect.left
-    const offsetY = clientY - rect.top
+  //   const offsetX = clientX - rect.left
+  //   const offsetY = clientY - rect.top
 
-    const dragElement = e.currentTarget as HTMLElement
+  //   const dragElement = e.currentTarget as HTMLElement
 
-    const handleMove = (e: MouseEvent | TouchEvent) => {
-      setHasDragged(true)
+  //   const handleMove = (e: MouseEvent | TouchEvent) => {
+  //     setHasDragged(true)
 
-      // Handle both mouse and touch events
-      const moveClientX = 'touches' in e ? e.touches[0].clientX : e.clientX
-      const moveClientY = 'touches' in e ? e.touches[0].clientY : e.clientY
+  //     // Handle both mouse and touch events
+  //     const moveClientX = 'touches' in e ? e.touches[0].clientX : e.clientX
+  //     const moveClientY = 'touches' in e ? e.touches[0].clientY : e.clientY
 
-      const newX = moveClientX - offsetX
-      const newY = moveClientY - offsetY
+  //     const newX = moveClientX - offsetX
+  //     const newY = moveClientY - offsetY
 
-      dragElement.style.left = `${newX}px`
-      dragElement.style.top = `${newY}px`
-      dragElement.style.transform = 'none'
+  //     dragElement.style.left = `${newX}px`
+  //     dragElement.style.top = `${newY}px`
+  //     dragElement.style.transform = 'none'
 
-      requestAnimationFrame(() => {
-        setDragPosition({ x: newX, y: newY })
-      })
-    }
+  //     requestAnimationFrame(() => {
+  //       setDragPosition({ x: newX, y: newY })
+  //     })
+  //   }
 
-    const handleEnd = () => {
-      setIsDragging(false)
-      document.removeEventListener('mousemove', handleMove)
-      document.removeEventListener('mouseup', handleEnd)
-      document.removeEventListener('touchmove', handleMove)
-      document.removeEventListener('touchend', handleEnd)
+  //   const handleEnd = () => {
+  //     setIsDragging(false)
+  //     document.removeEventListener('mousemove', handleMove)
+  //     document.removeEventListener('mouseup', handleEnd)
+  //     document.removeEventListener('touchmove', handleMove)
+  //     document.removeEventListener('touchend', handleEnd)
 
-      setTimeout(() => setHasDragged(false), 50)
-    }
+  //     setTimeout(() => setHasDragged(false), 50)
+  //   }
 
-    // Add both mouse and touch event listeners
-    document.addEventListener('mousemove', handleMove)
-    document.addEventListener('mouseup', handleEnd)
-    document.addEventListener('touchmove', handleMove)
-    document.addEventListener('touchend', handleEnd)
-  }
+  //   // Add both mouse and touch event listeners
+  //   document.addEventListener('mousemove', handleMove)
+  //   document.addEventListener('mouseup', handleEnd)
+  //   document.addEventListener('touchmove', handleMove)
+  //   document.addEventListener('touchend', handleEnd)
+  // }
 
   // Add session expiry handlers
   const handleSessionExpiring = (timeRemaining: number) => {
@@ -196,7 +196,7 @@ export default function Layout() {
           <div className="absolute top-10 left-10 w-32 h-32 bg-teal-300 rounded-full mix-blend-multiply filter blur-xl opacity-45 animate-blob animation-delay-7000 dark:bg-teal-600 dark:opacity-20"></div>
         </div> */}
 
-        {/* <ImpersonationBanner /> */}
+        <ImpersonationBanner />
 
         {/* Main layout container with subtle background */}
         <div className="flex h-screen bg-gradient-to-t from-[#AFE1CE]/90 via-[#AFE1CE]/30 to-[#AFE1CE]/10 dark:bg-gradient-to-t dark:from-[#111315] dark:via-[#111315] dark:to-[#111315] backdrop-blur-sm">
@@ -238,7 +238,7 @@ export default function Layout() {
             </main>
 
             {/* Session Indicator - Only show if admin/superadmin session exists */}
-            {hasAdminAccess && (
+            {/* {hasAdminAccess && (
               <div
                 className={`fixed z-[100] cursor-move select-none session-indicator-drag ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
                 style={{
@@ -260,7 +260,7 @@ export default function Layout() {
                   <SessionIndicator />
                 </div>
               </div>
-            )}
+            )} */}
           </div>
         </div>
       </div>

@@ -15,6 +15,7 @@ import {
   HandshakeIcon,
   CopyPlus,
   UsersRound,
+  Bot
 
 } from "lucide-react"
 
@@ -81,6 +82,11 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
         { title: "Master", path: "/admin/copy/admin-master" },
         { title: "Copier", path: "/admin/copy/admin-copier" },
       ],
+    },
+    {
+      title: "BOTX Management",
+      icon: Bot,
+      path: "/admin/botx",
     },
     {
       title: "Support",
