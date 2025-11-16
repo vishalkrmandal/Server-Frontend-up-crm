@@ -18,6 +18,7 @@ export interface IBConfiguration {
     groupId: string | Group;
     level: number;
     bonusPerLot: number;
+    thresholdBalance?: number;
     defaultTimeInSeconds?: number;
     createdAt?: string;
     updatedAt?: string;
@@ -120,12 +121,13 @@ export const createIBConfiguration = async (
     groupId: string,
     level: number,
     bonusPerLot: number,
+    thresholdBalance?: number,
     defaultTimeInSeconds?: number
 ): Promise<IBConfiguration> => {
     try {
         const response = await axios.post(
             `${API_BASE_URL}/api/ib-configurations`,
-            { groupId, level, bonusPerLot, defaultTimeInSeconds },
+            { groupId, level, bonusPerLot, thresholdBalance, defaultTimeInSeconds },
             getAuthHeader()
         );
 
@@ -144,12 +146,13 @@ export const createIBConfiguration = async (
 
 export const updateIBConfiguration = async (
     id: string,
-    bonusPerLot: number
+    bonusPerLot: number,
+    thresholdBalance?: number
 ): Promise<IBConfiguration> => {
     try {
         const response = await axios.put(
             `${API_BASE_URL}/api/ib-configurations/${id}`,
-            { bonusPerLot },
+            { bonusPerLot, thresholdBalance },
             getAuthHeader()
         );
 

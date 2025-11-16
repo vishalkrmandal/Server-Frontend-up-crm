@@ -66,6 +66,7 @@ import MasterForm from './pages/client/copy/MasterForm';
 import AdminMaster from './pages/admin/copy/AdminMaster';
 import AdminCopier from './pages/admin/copy/AdminCopier';
 import AdminMasterForm from './pages/admin/copy/AdminMasterForm';
+import TierBusinessDashboard from './pages/client/Partner/TierBusinessDashboard';
 
 import Botx from './pages/client/botx/Botx';
 import AdminBotx from './pages/admin/botx/AdminBotx';
@@ -205,6 +206,10 @@ const routes: RouteObject[] = [
               {
                 path: 'dashboard',
                 element: <IBDashboard />
+              },
+              {
+                path: 'tier-business',  // ADD THIS ROUTE
+                element: <TierBusinessDashboard />
               },
               {
                 path: 'ib-withdrawal',

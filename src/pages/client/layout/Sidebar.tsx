@@ -32,7 +32,8 @@ import {
   UsersRound,
   ChevronDown,
   ChevronRight,
-  Bot
+  Bot,
+  BarChart
 
 } from "lucide-react"
 
@@ -110,6 +111,7 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
 
         { title: "Create IB Account", path: "/client/partner/new-account", icon: UserPlus },
         { title: "Partner Dashboard", path: "/client/partner/dashboard", icon: BarChart3 },
+        { title: "Tier Business", path: "/client/partner/tier-business", icon: BarChart },
         { title: "IB Commission", path: "/client/partner/ib-commission", icon: Percent },
         { title: "IB Withdrawal", path: "/client/partner/ib-withdrawal", icon: CreditCard },
       ],

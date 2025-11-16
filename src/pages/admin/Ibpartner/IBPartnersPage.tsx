@@ -44,10 +44,12 @@ const IBPartnersPage = () => {
     const [currentConfigId, setCurrentConfigId] = useState("")
     const [newLevel, setNewLevel] = useState("")
     const [newBonusPerLot, setNewBonusPerLot] = useState("")
+    const [newThresholdBalance, setNewThresholdBalance] = useState("")
 
     // Add these state variables after the existing ones
     const [groupDefaultTime, setGroupDefaultTime] = useState<number>(0)
     const [groupDefaultTimeInput, setGroupDefaultTimeInput] = useState<string>("")
+
 
     // Update the formatTime function
     const formatTime = (seconds: number): string => {
@@ -172,6 +174,7 @@ const IBPartnersPage = () => {
         setCurrentConfigId("");
         setNewLevel("");
         setNewBonusPerLot("");
+        setNewThresholdBalance("");
         setIsDialogOpen(true);
     };
 
@@ -181,6 +184,7 @@ const IBPartnersPage = () => {
         setCurrentConfigId(config._id);
         setNewLevel(config.level.toString());
         setNewBonusPerLot(config.bonusPerLot.toString());
+        setNewThresholdBalance((config.thresholdBalance || 0).toString());
         setIsDialogOpen(true);
     };
 
@@ -194,6 +198,7 @@ const IBPartnersPage = () => {
 
             const level = parseInt(newLevel);
             const bonusPerLot = parseFloat(newBonusPerLot);
+            const thresholdBalance = parseFloat(newThresholdBalance);
 
             if (isNaN(level) || level < 1 || level > 10) {
                 toast.error("Level must be between 1 and 10");
@@ -205,16 +210,20 @@ const IBPartnersPage = () => {
                 return;
             }
 
-            if (isEditMode) {
-                // Update existing configuration
-                await updateIBConfiguration(currentConfigId, bonusPerLot);
-                toast.success("IB configuration updated successfully");
-            } else {
-                // Create new configuration
-                await createIBConfiguration(selectedGroup, level, bonusPerLot);
-                toast.success("IB configuration added successfully");
+            if (isNaN(thresholdBalance) || thresholdBalance < 0) {
+                toast.error("Threshold balance must be a valid non-negative number");
+                return;
             }
 
+            if (isEditMode) {
+                // Update this line:
+                await updateIBConfiguration(currentConfigId, bonusPerLot, thresholdBalance);
+                toast.success("IB configuration updated successfully");
+            } else {
+                // Update this line:
+                await createIBConfiguration(selectedGroup, level, bonusPerLot, thresholdBalance);
+                toast.success("IB configuration added successfully");
+            }
             // Refresh configurations
             const updatedConfigs = await getIBConfigurationsByGroup(selectedGroup);
             const safeConfigs = Array.isArray(updatedConfigs) ? updatedConfigs : [];
@@ -323,22 +332,23 @@ const IBPartnersPage = () => {
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead className="w-1/3 font-semibold">Level</TableHead>
-                                <TableHead className="w-1/3 font-semibold">Bonus/Lot</TableHead>
+                                <TableHead className="w-1/5 font-semibold">Level</TableHead>
+                                <TableHead className="w-1/4 font-semibold">Threshold Balance</TableHead>
+                                <TableHead className="w-1/4 font-semibold">Bonus/Lot</TableHead>
                                 <TableHead className="w-1/4 font-semibold">Default Time</TableHead>
-                                <TableHead className="w-1/3 text-right font-semibold">Action</TableHead>
+                                <TableHead className="w-1/5 text-right font-semibold">Action</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {loading ? (
                                 <TableRow>
-                                    <TableCell colSpan={3} className="text-center py-8 text-muted-foreground">
+                                    <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
                                         Loading configurations...
                                     </TableCell>
                                 </TableRow>
                             ) : !selectedGroup ? (
                                 <TableRow>
-                                    <TableCell colSpan={3} className="text-center py-8 text-muted-foreground">
+                                    <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
                                         Please select a group to view configurations.
                                     </TableCell>
                                 </TableRow>
@@ -346,6 +356,7 @@ const IBPartnersPage = () => {
                                 (ibConfigurations || []).map((config) => (
                                     <TableRow key={config._id} className="hover:bg-muted/30">
                                         <TableCell className="font-medium py-4">Level {config.level}</TableCell>
+                                        <TableCell className="py-4">${(config.thresholdBalance || 0).toFixed(2)}</TableCell>
                                         <TableCell className="py-4">${config.bonusPerLot.toFixed(2)}</TableCell>
                                         <TableCell className="py-4">{formatTime(config.defaultTimeInSeconds || 0)}</TableCell>
                                         <TableCell className="text-right py-4">
@@ -362,7 +373,7 @@ const IBPartnersPage = () => {
                                 ))
                             ) : (
                                 <TableRow>
-                                    <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
+                                    <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
                                         No configurations found for this group.
                                     </TableCell>
                                 </TableRow>
@@ -415,6 +426,24 @@ const IBPartnersPage = () => {
                                     onChange={(e) => setNewBonusPerLot(e.target.value)}
                                     className="flex-grow"
                                     placeholder="Enter bonus amount per lot"
+                                />
+                            </div>
+                        </div>
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="thresholdBalance" className="text-right">
+                                Threshold Balance
+                            </Label>
+                            <div className="col-span-3 flex items-center">
+                                <span className="mr-2">$</span>
+                                <Input
+                                    id="thresholdBalance"
+                                    type="number"
+                                    step="0.01"
+                                    min="0"
+                                    value={newThresholdBalance}
+                                    onChange={(e) => setNewThresholdBalance(e.target.value)}
+                                    className="flex-grow"
+                                    placeholder="Enter threshold balance"
                                 />
                             </div>
                         </div>
