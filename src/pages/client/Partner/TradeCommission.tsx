@@ -74,6 +74,7 @@ interface CommissionTotals {
     totalProfit: number;
     totalVolume: number;
     totalRebate: number;
+    todayCommission: number;
 }
 
 interface CommissionSummary {
@@ -97,7 +98,8 @@ const TradeCommission = () => {
     const [totals, setTotals] = useState<CommissionTotals>({
         totalProfit: 0,
         totalVolume: 0,
-        totalRebate: 0
+        totalRebate: 0,
+        todayCommission: 0
     });
     const [summary, setSummary] = useState<CommissionSummary | null>(null);
     const [syncStatus, setSyncStatus] = useState<SyncStatus | null>(null);
@@ -547,7 +549,7 @@ const TradeCommission = () => {
             </div>
 
             {/* Summary Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">
@@ -561,6 +563,23 @@ const TradeCommission = () => {
                         </div>
                         <p className="text-xs text-muted-foreground">
                             From {trades.length} trades
+                        </p>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">
+                            Today's Commission
+                        </CardTitle>
+                        <DollarSign className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold text-orange-600">
+                            ${formatCurrency(totals.todayCommission)}
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                            Earned today
                         </p>
                     </CardContent>
                 </Card>

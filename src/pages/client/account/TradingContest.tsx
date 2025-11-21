@@ -78,6 +78,9 @@ const TradingContest = () => {
     const [openTradesData, setOpenTradesData] = useState<OpenTradesResponse | null>(null)
     const [closedTradesData, setClosedTradesData] = useState<ClosedTradesResponse | null>(null)
 
+    const [dateFilter, setDateFilter] = useState<"all" | "today" | "custom">("all")
+    const [customDate, setCustomDate] = useState<string>("")
+
     // Custom Badge component using Lucide React with shadcn-like styling
     const CustomBadge = ({ variant, className = "", children }: {
         variant?: "default" | "destructive" | "secondary" | "outline",
@@ -336,6 +339,40 @@ const TradingContest = () => {
         const symbolMatch = symbolFilter === "all" || trade.symbol === symbolFilter
         const accountMatch = accountFilter === "all" || trade.account === accountFilter
 
+        // Date filter logic
+        let dateMatch = true
+        if (dateFilter !== "all") {
+            const tradeDate = trade.status === "open" ? trade.openTime : trade.closeTime
+            if (tradeDate && tradeDate !== 'N/A') {
+                try {
+                    let tradeDateObj: Date
+                    if (tradeDate.includes(' ')) {
+                        const normalizedDate = tradeDate.replace(/\./g, '-').replace(' ', 'T')
+                        tradeDateObj = new Date(normalizedDate)
+                    } else {
+                        tradeDateObj = new Date(tradeDate)
+                    }
+
+                    if (!isNaN(tradeDateObj.getTime())) {
+                        const tradeDateStr = tradeDateObj.toISOString().split('T')[0]
+
+                        if (dateFilter === "today") {
+                            const today = new Date().toISOString().split('T')[0]
+                            dateMatch = tradeDateStr === today
+                        } else if (dateFilter === "custom" && customDate) {
+                            dateMatch = tradeDateStr === customDate
+                        }
+                    } else {
+                        dateMatch = false
+                    }
+                } catch {
+                    dateMatch = false
+                }
+            } else {
+                dateMatch = false
+            }
+        }
+
         let profitMatch = true
         if (profitFilter !== "all") {
             const profitValue = getProfitNumber(trade.profit)
@@ -352,7 +389,7 @@ const TradingContest = () => {
             }
         }
 
-        return searchMatch && symbolMatch && accountMatch && profitMatch
+        return searchMatch && symbolMatch && accountMatch && dateMatch && profitMatch
     })
 
     // Pagination
@@ -407,6 +444,8 @@ const TradingContest = () => {
         setSymbolFilter("all")
         setAccountFilter("all")
         setProfitFilter("all")
+        setDateFilter("all")
+        setCustomDate("")
         setCurrentPage(1)
     }
 
@@ -569,7 +608,7 @@ const TradingContest = () => {
                             </div>
 
                             {/* Filter Dropdowns */}
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                                 <Select value={symbolFilter} onValueChange={setSymbolFilter}>
                                     <SelectTrigger className="bg-card border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400">
                                         <SelectValue placeholder="Filter by Symbol" />
@@ -605,6 +644,27 @@ const TradingContest = () => {
                                         <SelectItem value="breakeven" className="text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-700">Break Even</SelectItem>
                                     </SelectContent>
                                 </Select>
+
+
+                                <Select value={dateFilter} onValueChange={(v) => setDateFilter(v as "all" | "today" | "custom")}>
+                                    <SelectTrigger className="bg-card border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400">
+                                        <SelectValue placeholder="Filter by Date" />
+                                    </SelectTrigger>
+                                    <SelectContent className="bg-card border-slate-200 dark:border-slate-700">
+                                        <SelectItem value="all" className="text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-700">All Dates</SelectItem>
+                                        <SelectItem value="today" className="text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-700">Today</SelectItem>
+                                        <SelectItem value="custom" className="text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-700">Custom Date</SelectItem>
+                                    </SelectContent>
+                                </Select>
+
+                                {dateFilter === "custom" && (
+                                    <Input
+                                        type="date"
+                                        value={customDate}
+                                        onChange={(e) => setCustomDate(e.target.value)}
+                                        className="bg-card border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400"
+                                    />
+                                )}
                             </div>
                         </div>
                     </div>
