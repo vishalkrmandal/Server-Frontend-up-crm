@@ -18,9 +18,9 @@ export default function AdminLayout() {
   const [isMobile, setIsMobile] = useState(false)
   const location = useLocation()
 
-  const [dragPosition, setDragPosition] = useState({ x: 0, y: 0 })
-  const [isDragging, setIsDragging] = useState(false)
-  const [hasDragged, setHasDragged] = useState(false)
+  // const [dragPosition, setDragPosition] = useState({ x: 0, y: 0 })
+  // const [isDragging, setIsDragging] = useState(false)
+  const [hasDragged] = useState(false)
 
   // Preserve scroll position and URL state on reload
   useEffect(() => {
@@ -86,56 +86,56 @@ export default function AdminLayout() {
     }
   }
 
-  const handleMouseDown = (e: React.MouseEvent | React.TouchEvent) => {
-    setIsDragging(true)
-    setHasDragged(false)
+  // const handleMouseDown = (e: React.MouseEvent | React.TouchEvent) => {
+  //   setIsDragging(true)
+  //   setHasDragged(false)
 
-    const rect = e.currentTarget.getBoundingClientRect()
+  //   const rect = e.currentTarget.getBoundingClientRect()
 
-    // Handle both mouse and touch events
-    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX
-    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY
+  //   // Handle both mouse and touch events
+  //   const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX
+  //   const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY
 
-    const offsetX = clientX - rect.left
-    const offsetY = clientY - rect.top
+  //   const offsetX = clientX - rect.left
+  //   const offsetY = clientY - rect.top
 
-    const dragElement = e.currentTarget as HTMLElement
+  //   const dragElement = e.currentTarget as HTMLElement
 
-    const handleMove = (e: MouseEvent | TouchEvent) => {
-      setHasDragged(true)
+  //   const handleMove = (e: MouseEvent | TouchEvent) => {
+  //     setHasDragged(true)
 
-      // Handle both mouse and touch events
-      const moveClientX = 'touches' in e ? e.touches[0].clientX : e.clientX
-      const moveClientY = 'touches' in e ? e.touches[0].clientY : e.clientY
+  //     // Handle both mouse and touch events
+  //     const moveClientX = 'touches' in e ? e.touches[0].clientX : e.clientX
+  //     const moveClientY = 'touches' in e ? e.touches[0].clientY : e.clientY
 
-      const newX = moveClientX - offsetX
-      const newY = moveClientY - offsetY
+  //     const newX = moveClientX - offsetX
+  //     const newY = moveClientY - offsetY
 
-      dragElement.style.left = `${newX}px`
-      dragElement.style.top = `${newY}px`
-      dragElement.style.transform = 'none'
+  //     dragElement.style.left = `${newX}px`
+  //     dragElement.style.top = `${newY}px`
+  //     dragElement.style.transform = 'none'
 
-      requestAnimationFrame(() => {
-        setDragPosition({ x: newX, y: newY })
-      })
-    }
+  //     requestAnimationFrame(() => {
+  //       setDragPosition({ x: newX, y: newY })
+  //     })
+  //   }
 
-    const handleEnd = () => {
-      setIsDragging(false)
-      document.removeEventListener('mousemove', handleMove)
-      document.removeEventListener('mouseup', handleEnd)
-      document.removeEventListener('touchmove', handleMove)
-      document.removeEventListener('touchend', handleEnd)
+  //   const handleEnd = () => {
+  //     setIsDragging(false)
+  //     document.removeEventListener('mousemove', handleMove)
+  //     document.removeEventListener('mouseup', handleEnd)
+  //     document.removeEventListener('touchmove', handleMove)
+  //     document.removeEventListener('touchend', handleEnd)
 
-      setTimeout(() => setHasDragged(false), 50)
-    }
+  //     setTimeout(() => setHasDragged(false), 50)
+  //   }
 
-    // Add both mouse and touch event listeners
-    document.addEventListener('mousemove', handleMove)
-    document.addEventListener('mouseup', handleEnd)
-    document.addEventListener('touchmove', handleMove)
-    document.addEventListener('touchend', handleEnd)
-  }
+  //   // Add both mouse and touch event listeners
+  //   document.addEventListener('mousemove', handleMove)
+  //   document.addEventListener('mouseup', handleEnd)
+  //   document.addEventListener('touchmove', handleMove)
+  //   document.addEventListener('touchend', handleEnd)
+  // }
 
   // Add session expiry handlers
   const handleSessionExpiring = (timeRemaining: number) => {
@@ -192,7 +192,7 @@ export default function AdminLayout() {
             </main>
 
             {/* Session Indicator - Draggable */}
-            <div
+            {/* <div
               className={`fixed z-[100] cursor-move select-none session-indicator-drag ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
               style={{
                 left: dragPosition.x || 'calc(100% - 200px)',
@@ -208,11 +208,11 @@ export default function AdminLayout() {
                   e.preventDefault()
                 }
               }}
-            >
-              <div style={{ pointerEvents: hasDragged ? 'none' : 'auto' }}>
-                <SessionIndicator />
-              </div>
+            > */}
+            <div style={{ pointerEvents: hasDragged ? 'none' : 'auto' }}>
+              <SessionIndicator />
             </div>
+            {/* </div> */}
           </div>
         </div>
       </div>
