@@ -9,7 +9,7 @@ import Sidebar from "./Sidebar"
 import Header from "./Header"
 import { NotificationProvider } from "@/context/NotificationContext"
 import ImpersonationBanner from '@/pages/auth/ImpersonationBanner'
-import SessionIndicator from "@/components/SessionIndicator"
+// import SessionIndicator from "@/components/SessionIndicator"
 import AuthService from '@/services/authService';
 import ActivityMonitor from "@/components/ActivityMonitor"
 
@@ -20,7 +20,7 @@ export default function AdminLayout() {
 
   // const [dragPosition, setDragPosition] = useState({ x: 0, y: 0 })
   // const [isDragging, setIsDragging] = useState(false)
-  const [hasDragged] = useState(false)
+  // const [hasDragged, setHasDragged] = useState(false)
 
   // Preserve scroll position and URL state on reload
   useEffect(() => {
@@ -208,11 +208,11 @@ export default function AdminLayout() {
                   e.preventDefault()
                 }
               }}
-            > */}
+            > 
             <div style={{ pointerEvents: hasDragged ? 'none' : 'auto' }}>
               <SessionIndicator />
             </div>
-            {/* </div> */}
+            </div>*/}
           </div>
         </div>
       </div>

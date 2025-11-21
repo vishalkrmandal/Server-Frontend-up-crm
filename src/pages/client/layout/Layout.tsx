@@ -9,7 +9,7 @@ import Sidebar from "./Sidebar"
 import Header from "./Header"
 import { NotificationProvider } from "@/context/NotificationContext"
 import ImpersonationBanner from '@/pages/auth/ImpersonationBanner'
-import SessionIndicator from '@/components/SessionIndicator'
+// import SessionIndicator from '@/components/SessionIndicator'
 import { useAuth } from "@/hooks/useAuth"
 import ActivityMonitor from '@/components/ActivityMonitor';
 import AuthService from '@/services/authService';
@@ -22,11 +22,12 @@ export default function Layout() {
 
   // const [dragPosition, setDragPosition] = useState({ x: 0, y: 0 })
   // const [isDragging, setIsDragging] = useState(false)
-  const [hasDragged] = useState(false)
+  // const [hasDragged, setHasDragged] = useState(false)
 
   const { getAllActiveSessions } = useAuth()
   const activeSessions = getAllActiveSessions()
   const hasAdminAccess = activeSessions.some(role => role === 'admin' || role === 'superadmin')
+  console.log('Active role:', hasAdminAccess)
 
   // Preserve scroll position and URL state on reload
   useEffect(() => {
@@ -238,7 +239,7 @@ export default function Layout() {
             </main>
 
             {/* Session Indicator - Only show if admin/superadmin session exists */}
-            {hasAdminAccess && (
+            {/* {hasAdminAccess && ( 
               // <div
               //   className={`fixed z-[100] cursor-move select-none session-indicator-drag ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
               //   style={{
@@ -256,11 +257,11 @@ export default function Layout() {
               //     }
               //   }}
               // >
-              <div style={{ pointerEvents: hasDragged ? 'none' : 'auto' }}>
-                <SessionIndicator />
-              </div>
+              // <div style={{ pointerEvents: hasDragged ? 'none' : 'auto' }}>
+              //   <SessionIndicator />
               // </div>
-            )}
+              // </div>
+            )} */}
           </div>
         </div>
       </div>
