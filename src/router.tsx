@@ -70,6 +70,7 @@ import TierBusinessDashboard from './pages/client/Partner/TierBusinessDashboard'
 
 import Botx from './pages/client/botx/Botx';
 import AdminBotx from './pages/admin/botx/AdminBotx';
+import NotFound from './pages/NotFound';
 
 const routes: RouteObject[] = [
   // Root and default client login routes
@@ -118,13 +119,12 @@ const routes: RouteObject[] = [
         path: '/client',
         element: <Layout />,
         children: [
-          // FIXED: Add explicit redirect from /client to /client/dashboard
+          // Make dashboard the index route directly
           {
             index: true,
-            element: <Navigate to="/client/dashboard" replace />
+            element: <Dashboard />
           },
-
-          // FIXED: Add explicit dashboard route
+          // Keep the named route as well for direct navigation
           {
             path: 'dashboard',
             element: <Dashboard />
@@ -504,7 +504,15 @@ const routes: RouteObject[] = [
         ]
       }
     ]
+  },
+
+  // 404 Not Found Route
+
+  {
+    path: "*",
+    element: <NotFound />
   }
+
 
 
 ];

@@ -36,7 +36,7 @@ interface DailyStatsChartProps {
 
 const DailyStatsChart: React.FC<DailyStatsChartProps> = ({ data }) => {
     const [activeMetric, setActiveMetric] = useState<'all' | 'financial' | 'users'>('all');
-    const [chartType, setChartType] = useState<'line' | 'area' | 'composed'>('line');
+    const [chartType, setChartType] = useState<'line' | 'area' | 'composed'>('area');
 
     const formatCurrency = (value: number) => {
         return new Intl.NumberFormat('en-US', {

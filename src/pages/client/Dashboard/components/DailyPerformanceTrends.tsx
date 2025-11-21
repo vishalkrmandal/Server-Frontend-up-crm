@@ -76,7 +76,7 @@ const DailyPerformanceTrends: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [selectedFilter, setSelectedFilter] = useState<ChartFilter>('All');
-    const [selectedChartType, setSelectedChartType] = useState<ChartType>('Line');
+    const [selectedChartType, setSelectedChartType] = useState<ChartType>('Area');
     const [days, setDays] = useState(30);
 
     useEffect(() => {

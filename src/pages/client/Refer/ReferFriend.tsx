@@ -204,12 +204,12 @@ const ReferFriend = () => {
                     {/* Right side - Referral content */}
                     <div className="p-8 flex flex-col">
                         <div className="text-center mb-6">
-                            <h2 className="text-3xl font-bold">GIVE 10%, GET $10 USD</h2>
-                            <h3 className="text-xl font-medium mt-2">REFER A FRIEND</h3>
+                            <h2 className="text-3xl font-bold">Refer Friends, Earn Commission</h2>
+                            <h3 className="text-xl font-medium mt-2">Grow Your Network</h3>
                         </div>
 
                         <p className="text-center mb-8">
-                            Give your friends 10% off, and earn $10 USD off when they buy. One sharing more happy people
+                            Invite your friends to join our platform. Each successful referral allows you to earn commission from their trading activity.
                         </p>
 
                         {!ibConfig || !ibConfig.referralCode ? (
@@ -328,33 +328,40 @@ const ReferFriend = () => {
                 <div className="p-6">
                     <h3 className="text-xl font-bold mb-4">How It Works</h3>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+                        {/* <!-- Step 1 --> */}
                         <div className="text-center">
                             <div className="w-16 h-16 rounded-full bg-primary/20 text-primary flex items-center justify-center mx-auto mb-4">
                                 <span className="text-2xl font-bold">1</span>
                             </div>
                             <h4 className="font-medium mb-2">Share Your Link</h4>
                             <p className="text-sm text-muted-foreground">
-                                Copy your unique referral link and share it with friends via email or social media.
+                                Copy your unique referral link and share it with friends through social media, messaging apps, or email.
                             </p>
                         </div>
+
+                        {/* <!-- Step 2 --> */}
                         <div className="text-center">
                             <div className="w-16 h-16 rounded-full bg-primary/20 text-primary flex items-center justify-center mx-auto mb-4">
                                 <span className="text-2xl font-bold">2</span>
                             </div>
                             <h4 className="font-medium mb-2">Friend Signs Up</h4>
                             <p className="text-sm text-muted-foreground">
-                                When your friend clicks your link and creates an account, they get 10% off their first deposit.
+                                When someone signs up using your referral link, they become your referred client on the platform.
                             </p>
                         </div>
+
+                        {/* <!-- Step 3 --> */}
                         <div className="text-center">
                             <div className="w-16 h-16 rounded-full bg-primary/20 text-primary flex items-center justify-center mx-auto mb-4">
                                 <span className="text-2xl font-bold">3</span>
                             </div>
-                            <h4 className="font-medium mb-2">You Get Rewarded</h4>
+                            <h4 className="font-medium mb-2">Earn Commission</h4>
                             <p className="text-sm text-muted-foreground">
-                                Once your friend makes their first deposit, you'll receive $10 USD credited to your account.
+                                You receive commission based on your referrals’ trading activity — earning more as your network grows.
                             </p>
                         </div>
+
                     </div>
                 </div>
             </Card>
