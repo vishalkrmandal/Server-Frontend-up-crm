@@ -70,7 +70,13 @@ const AdminBotx = () => {
     const [rejectReason, setRejectReason] = useState('');
     const [selectedRequest, setSelectedRequest] = useState<BOTXRequest | null>(null);
 
-    const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+
+    const [showDeactivateModal, setShowDeactivateModal] = useState(false);
+    const [deactivateRequestId, setDeactivateRequestId] = useState<string | null>(null);
+    const [showApproveModal, setShowApproveModal] = useState(false);
+    const [approveRequestId, setApproveRequestId] = useState<string | null>(null);
+
+    const API_URL = import.meta.env.VITE_API_URL;
 
     useEffect(() => {
         fetchData();
@@ -135,19 +141,17 @@ const AdminBotx = () => {
         }
     };
 
-    const handleApprove = async (requestId: string) => {
-        if (!window.confirm('Are you sure you want to approve this request?')) {
-            return;
-        }
+    const handleApprove = async () => {
+        if (!approveRequestId) return;
 
         try {
-            setActionLoading(requestId);
+            setActionLoading(approveRequestId);
             const token = localStorage.getItem('adminToken');
             const sessionId = sessionStorage.getItem('sessionId');
             const sessionToken = sessionStorage.getItem('sessionToken');
 
             const response = await axios.put(
-                `${API_URL}/api/admin/botx/requests/${requestId}/approve`,
+                `${API_URL}/api/admin/botx/requests/${approveRequestId}/approve`,
                 {},
                 {
                     headers: {
@@ -160,6 +164,8 @@ const AdminBotx = () => {
 
             if (response.data.success) {
                 toast.success('Request approved successfully');
+                setShowApproveModal(false);
+                setApproveRequestId(null);
                 await fetchData();
             }
         } catch (error: any) {
@@ -168,6 +174,16 @@ const AdminBotx = () => {
         } finally {
             setActionLoading(null);
         }
+    };
+
+    const openApproveModal = (requestId: string) => {
+        setApproveRequestId(requestId);
+        setShowApproveModal(true);
+    };
+
+    const closeApproveModal = () => {
+        setShowApproveModal(false);
+        setApproveRequestId(null);
     };
 
     const handleReject = async () => {
@@ -209,6 +225,51 @@ const AdminBotx = () => {
         } finally {
             setActionLoading(null);
         }
+    };
+
+    const handleDeactivate = async () => {
+        if (!deactivateRequestId) return;
+
+        try {
+            setActionLoading(deactivateRequestId);
+            const token = localStorage.getItem('adminToken');
+            const sessionId = sessionStorage.getItem('sessionId');
+            const sessionToken = sessionStorage.getItem('sessionToken');
+
+            const response = await axios.put(
+                `${API_URL}/api/admin/botx/requests/${deactivateRequestId}/deactivate`,
+                {},
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        'X-Session-Id': sessionId,
+                        'X-Session-Token': sessionToken
+                    }
+                }
+            );
+
+            if (response.data.success) {
+                toast.success('Bot deactivated successfully');
+                setShowDeactivateModal(false);
+                setDeactivateRequestId(null);
+                await fetchData();
+            }
+        } catch (error: any) {
+            const errorMessage = error.response?.data?.message || 'Failed to deactivate bot';
+            toast.error(errorMessage);
+        } finally {
+            setActionLoading(null);
+        }
+    };
+
+    const openDeactivateModal = (requestId: string) => {
+        setDeactivateRequestId(requestId);
+        setShowDeactivateModal(true);
+    };
+
+    const closeDeactivateModal = () => {
+        setShowDeactivateModal(false);
+        setDeactivateRequestId(null);
     };
 
     const openRejectModal = (request: BOTXRequest) => {
@@ -444,10 +505,18 @@ const AdminBotx = () => {
 
                                         <div className="flex items-center gap-3">
                                             {getStatusBadge(request.status)}
-                                            {request.isActive && (
-                                                <span className="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-full text-sm font-semibold">
-                                                    Active
-                                                </span>
+                                            {request.status === 'approved' && (
+                                                <>
+                                                    {request.isActive ? (
+                                                        <span className="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-full text-sm font-semibold">
+                                                            Active
+                                                        </span>
+                                                    ) : (
+                                                        <span className="px-3 py-1 bg-gray-100 dark:bg-gray-900/30 text-gray-700 dark:text-gray-400 rounded-full text-sm font-semibold">
+                                                            Deactivated
+                                                        </span>
+                                                    )}
+                                                </>
                                             )}
                                         </div>
 
@@ -461,33 +530,52 @@ const AdminBotx = () => {
                                     </div>
 
                                     {/* Actions */}
-                                    {request.status === 'pending' && (
-                                        <div className="flex flex-col gap-2 lg:w-48">
+                                    <div className="flex flex-col gap-2 lg:w-48">
+                                        {request.status === 'pending' && (
+                                            <>
+                                                <button
+                                                    onClick={() => openApproveModal(request._id)}
+                                                    disabled={actionLoading === request._id}
+                                                    className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                                                >
+                                                    {actionLoading === request._id ? (
+                                                        <Loader2 className="h-4 w-4 animate-spin" />
+                                                    ) : (
+                                                        <>
+                                                            <CheckCircle className="h-4 w-4" />
+                                                            <span>Approve</span>
+                                                        </>
+                                                    )}
+                                                </button>
+
+                                                <button
+                                                    onClick={() => openRejectModal(request)}
+                                                    disabled={actionLoading === request._id}
+                                                    className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                                                >
+                                                    <XCircle className="h-4 w-4" />
+                                                    <span>Reject</span>
+                                                </button>
+                                            </>
+                                        )}
+
+                                        {request.status === 'approved' && request.isActive && (
                                             <button
-                                                onClick={() => handleApprove(request._id)}
+                                                onClick={() => openDeactivateModal(request._id)}
                                                 disabled={actionLoading === request._id}
-                                                className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                                                className="px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg font-semibold transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                                             >
                                                 {actionLoading === request._id ? (
                                                     <Loader2 className="h-4 w-4 animate-spin" />
                                                 ) : (
                                                     <>
-                                                        <CheckCircle className="h-4 w-4" />
-                                                        <span>Approve</span>
+                                                        <XCircle className="h-4 w-4" />
+                                                        <span>Deactivate</span>
                                                     </>
                                                 )}
                                             </button>
-
-                                            <button
-                                                onClick={() => openRejectModal(request)}
-                                                disabled={actionLoading === request._id}
-                                                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                                            >
-                                                <XCircle className="h-4 w-4" />
-                                                <span>Reject</span>
-                                            </button>
-                                        </div>
-                                    )}
+                                        )}
+                                    </div>
                                 </div>
                             </div>
                         ))}
@@ -549,6 +637,138 @@ const AdminBotx = () => {
                                         <>
                                             <XCircle className="h-4 w-4" />
                                             <span>Confirm Reject</span>
+                                        </>
+                                    )}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* Deactivate Modal */}
+                {showDeactivateModal && deactivateRequestId && (
+                    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+                        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-md w-full">
+                            {/* Modal Header */}
+                            <div className="p-6 border-b border-gray-200 dark:border-gray-700">
+                                <div className="flex justify-between items-center">
+                                    <h3 className="text-xl font-bold text-gray-900 dark:text-white">
+                                        Deactivate Bot
+                                    </h3>
+                                    <button
+                                        onClick={closeDeactivateModal}
+                                        className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+                                    >
+                                        <X className="h-5 w-5 text-gray-500" />
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* Modal Body */}
+                            <div className="p-6">
+                                <div className="flex items-start gap-4">
+                                    <div className="p-3 bg-orange-100 dark:bg-orange-900/30 rounded-full">
+                                        <AlertCircle className="h-6 w-6 text-orange-600 dark:text-orange-400" />
+                                    </div>
+                                    <div>
+                                        <p className="text-gray-900 dark:text-white font-semibold mb-2">
+                                            Are you sure you want to deactivate this bot?
+                                        </p>
+                                        <p className="text-gray-600 dark:text-gray-400 text-sm">
+                                            This action will stop the bot from trading. You can reactivate it later if needed.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Modal Footer */}
+                            <div className="p-6 border-t border-gray-200 dark:border-gray-700 flex gap-3">
+                                <button
+                                    onClick={closeDeactivateModal}
+                                    className="flex-1 px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg font-semibold hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={handleDeactivate}
+                                    disabled={actionLoading === deactivateRequestId}
+                                    className="flex-1 px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg font-semibold transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                                >
+                                    {actionLoading === deactivateRequestId ? (
+                                        <>
+                                            <Loader2 className="h-4 w-4 animate-spin" />
+                                            <span>Deactivating...</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <XCircle className="h-4 w-4" />
+                                            <span>Confirm Deactivate</span>
+                                        </>
+                                    )}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* Approve Modal */}
+                {showApproveModal && approveRequestId && (
+                    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+                        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-md w-full">
+                            {/* Modal Header */}
+                            <div className="p-6 border-b border-gray-200 dark:border-gray-700">
+                                <div className="flex justify-between items-center">
+                                    <h3 className="text-xl font-bold text-gray-900 dark:text-white">
+                                        Approve Request
+                                    </h3>
+                                    <button
+                                        onClick={closeApproveModal}
+                                        className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+                                    >
+                                        <X className="h-5 w-5 text-gray-500" />
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* Modal Body */}
+                            <div className="p-6">
+                                <div className="flex items-start gap-4">
+                                    <div className="p-3 bg-green-100 dark:bg-green-900/30 rounded-full">
+                                        <CheckCircle className="h-6 w-6 text-green-600 dark:text-green-400" />
+                                    </div>
+                                    <div>
+                                        <p className="text-gray-900 dark:text-white font-semibold mb-2">
+                                            Are you sure you want to approve this request?
+                                        </p>
+                                        <p className="text-gray-600 dark:text-gray-400 text-sm">
+                                            This will activate the bot for the selected trading account and deactivate any other active bots for this user.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Modal Footer */}
+                            <div className="p-6 border-t border-gray-200 dark:border-gray-700 flex gap-3">
+                                <button
+                                    onClick={closeApproveModal}
+                                    className="flex-1 px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg font-semibold hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={handleApprove}
+                                    disabled={actionLoading === approveRequestId}
+                                    className="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                                >
+                                    {actionLoading === approveRequestId ? (
+                                        <>
+                                            <Loader2 className="h-4 w-4 animate-spin" />
+                                            <span>Approving...</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <CheckCircle className="h-4 w-4" />
+                                            <span>Confirm Approve</span>
                                         </>
                                     )}
                                 </button>

@@ -1,3 +1,4 @@
+// Frontend\src\pages\client\botx\Botx.tsx
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import axios from 'axios';
