@@ -1,5 +1,5 @@
 // Frontend/src/services/api/dashboardApi.ts
-import { apiClient } from './apiClient';
+import { apiClient } from '../../../api/apiClient';
 
 export interface DashboardOverview {
     totalBalance: string;

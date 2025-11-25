@@ -37,6 +37,7 @@ import IBPartnersPage from './pages/admin/Ibpartner/IBPartnersPage';
 import ConfigurationPage from './pages/admin/configure/ConfigurePage';
 import ClientTickets from './pages/admin/support/admin/ticket/ClientTickets';
 import IBWithdrawalManagement from './pages/admin/Ibpartner/IBWithdrawalManagement';
+import PlatformManagement from './pages/admin/platform/PlatformManagement';
 
 // Role-based login components
 import ClientLogin from './pages/auth/sign-in/ClientLogin';
@@ -352,6 +353,10 @@ const routes: RouteObject[] = [
           {
             path: 'configure',
             element: <ConfigurationPage />
+          },
+          {
+            path: 'platform-management',
+            element: <PlatformManagement />
           },
 
           // Admin Support

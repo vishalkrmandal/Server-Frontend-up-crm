@@ -249,6 +249,7 @@ const createAuthService = () => {
 
         // Clear session storage
         sessionStorage.clear();
+        localStorage.clear();
 
         // Notify other tabs
         localStorage.setItem('logout-event', Date.now().toString());
