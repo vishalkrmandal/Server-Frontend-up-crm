@@ -235,6 +235,7 @@ const createAuthService = () => {
         }
 
         sessionStorage.clear();
+        localStorage.clear();
 
         localStorage.setItem('logout-event', Date.now().toString());
         localStorage.removeItem('logout-event');

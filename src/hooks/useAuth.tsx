@@ -265,24 +265,35 @@ function AuthProviderComponent({ children }: { children: React.ReactNode }) {
                 setClientUser(null);
             }
 
+            const keysToRemove = [
+                // 'token', 'user', 'adminToken', 'adminUser',
+                // 'superadminToken', 'superadminUser',
+                // 'agentToken', 'agentUser',
+                'clientToken', 'clientUser',
+                'isImpersonated', 'impersonationInfo', 'closedBanners'
+            ];
+
+            keysToRemove.forEach(key => localStorage.removeItem(key));
+
+
             // If current active role is being logged out, switch to another available role
-            if (activeRole === role) {
-                const activeSessions = getAllActiveSessions().filter(r => r !== role);
+            // if (activeRole === role) {
+            //     const activeSessions = getAllActiveSessions().filter(r => r !== role);
 
-                if (activeSessions.length > 0) {
-                    // Switch to the highest priority available session
-                    const priorityOrder = ['superadmin', 'admin', 'agent', 'client'];
-                    const nextRole = priorityOrder.find(r => activeSessions.includes(r));
+            //     if (activeSessions.length > 0) {
+            //         // Switch to the highest priority available session
+            //         const priorityOrder = ['superadmin', 'admin', 'agent', 'client'];
+            //         const nextRole = priorityOrder.find(r => activeSessions.includes(r));
 
-                    if (nextRole) {
-                        switchRole(nextRole, navigate);
-                        return;
-                    }
-                }
+            //         if (nextRole) {
+            //             switchRole(nextRole, navigate);
+            //             return;
+            //         }
+            //     }
 
-                // No other sessions available, do full logout
-                logoutAll(navigate);
-            }
+            //     // No other sessions available, do full logout
+            //     logoutAll(navigate);
+            // }
         } else {
             // Full logout from all roles
             logoutAll(navigate);
@@ -295,7 +306,7 @@ function AuthProviderComponent({ children }: { children: React.ReactNode }) {
         const keysToRemove = [
             'token', 'user', 'adminToken', 'adminUser',
             'clientToken', 'clientUser', 'superadminToken', 'superadminUser',
-            'agentToken', 'agentUser', 'isImpersonated'
+            'agentToken', 'agentUser', 'isImpersonated', 'impersonationInfo', 'closedBanners'
         ];
 
         keysToRemove.forEach(key => localStorage.removeItem(key));

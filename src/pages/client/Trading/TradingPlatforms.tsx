@@ -1,9 +1,46 @@
 import { Apple, Globe, Laptop, PlayCircle } from "lucide-react"
+import { useEffect, useState } from 'react'; // Update existing import
+import { platformApi, PlatformLinks } from '@/api/platformApi';
 import { Button } from "@/components/ui/button"
 import { useTheme } from "@/context/ThemeContext"
+import { toast } from "sonner";
 
 export default function TradingPlatforms() {
     const { theme } = useTheme();
+
+    const [links, setLinks] = useState<PlatformLinks>({
+        _id: '',
+        playStore: '',
+        appStore: '',
+        desktop: '',
+        mac: '',
+        webPlatform: '',
+        createdAt: '',
+        updatedAt: ''
+    });
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchLinks = async () => {
+            try {
+                const data = await platformApi.getClientLinks();
+                setLinks(data);
+            } catch (error) {
+                toast.error('Failed to load platform links');
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchLinks();
+    }, []);
+
+    if (loading) {
+        return (
+            <div className="flex justify-center items-center min-h-screen">
+                <div className="text-lg">Loading...</div>
+            </div>
+        );
+    }
 
     return (
         <div className="space-y-2">
@@ -36,7 +73,12 @@ export default function TradingPlatforms() {
 
                                     {/* Download as */}
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
-                                        <a href="#" className="group">
+                                        <a
+                                            href={links.playStore}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className={`group ${!links.playStore && 'pointer-events-none opacity-50'}`}
+                                        >
                                             <div className={`${theme === 'dark'
                                                 ? 'bg-white/10 hover:bg-white/20 border-white/20'
                                                 : 'bg-gray-100 hover:bg-gray-200 border-gray-200'} 

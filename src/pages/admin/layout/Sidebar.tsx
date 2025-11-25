@@ -16,6 +16,7 @@ import {
   CopyPlus,
   // UsersRound,
   Bot,
+  Link2
 
 } from "lucide-react"
 
@@ -67,6 +68,11 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
       title: "Configure",
       icon: Settings,
       path: "/admin/configure",
+    },
+    {
+      title: "Platform Management",
+      icon: Link2,
+      path: "/admin/platform-management",
     },
     {
       title: "IB Partners",

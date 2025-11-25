@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import DashboardStats from './components/DashboardStats';
 import RecentTransactions from './components/RecentTransactions';
 import ActiveAccounts from './components/ActiveAccounts';
+import DashboardBanner from './components/DashboardBanner';
 
 import { dashboardApi } from './dashboardApi';
 import { useTheme } from '@/context/ThemeContext';
@@ -323,6 +324,9 @@ const ClientDashboard: React.FC = () => {
       <div className="space-y-6 pb-4">
         {/* Other dashboard components */}
         <OptimizedDailyPerformance />
+
+        {/* Add Dashboard Banner */}
+        <DashboardBanner />
       </div>
 
       {/* <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6"> */}
