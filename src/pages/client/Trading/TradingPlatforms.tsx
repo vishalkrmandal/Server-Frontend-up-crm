@@ -71,8 +71,10 @@ export default function TradingPlatforms() {
                                         </p>
                                     </div>
 
-                                    {/* Download as */}
+                                    {/* Download cards */}
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
+                                        {/* Play Store */}
+
                                         <a
                                             href={links.playStore}
                                             target="_blank"
@@ -82,7 +84,7 @@ export default function TradingPlatforms() {
                                             <div className={`${theme === 'dark'
                                                 ? 'bg-white/10 hover:bg-white/20 border-white/20'
                                                 : 'bg-gray-100 hover:bg-gray-200 border-gray-200'} 
-                                                backdrop-blur-sm p-4 md:p-6 rounded-xl border transition-all`}>
+    backdrop-blur-sm p-4 md:p-6 rounded-xl border transition-all`}>
                                                 <div className="flex items-center gap-4">
                                                     <div className={`${theme === 'dark' ? 'bg-black' : 'bg-gray-900'} rounded-full p-3`}>
                                                         <PlayCircle className="text-white h-5 w-5" />
@@ -95,11 +97,18 @@ export default function TradingPlatforms() {
                                             </div>
                                         </a>
 
-                                        <a href="#" className="group">
+                                        {/* App Store */}
+
+                                        <a
+                                            href={links.appStore}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className={`group ${!links.appStore && 'pointer-events-none opacity-50'}`}
+                                        >
                                             <div className={`${theme === 'dark'
                                                 ? 'bg-white/10 hover:bg-white/20 border-white/20'
                                                 : 'bg-gray-100 hover:bg-gray-200 border-gray-200'} 
-                                                backdrop-blur-sm p-4 md:p-6 rounded-xl border transition-all`}>
+    backdrop-blur-sm p-4 md:p-6 rounded-xl border transition-all`}>
                                                 <div className="flex items-center gap-4">
                                                     <div className={`${theme === 'dark' ? 'bg-black' : 'bg-gray-900'} rounded-full p-3`}>
                                                         <Apple className="text-white h-5 w-5" />
@@ -112,28 +121,66 @@ export default function TradingPlatforms() {
                                             </div>
                                         </a>
 
-                                        <a href="#" className="group">
+                                        {/* Desktop */}
+
+                                        <a
+                                            href={links.desktop}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className={`group ${!links.desktop && 'pointer-events-none opacity-50'}`}
+                                        >
                                             <div className={`${theme === 'dark'
                                                 ? 'bg-white/10 hover:bg-white/20 border-white/20'
                                                 : 'bg-gray-100 hover:bg-gray-200 border-gray-200'} 
-                                                backdrop-blur-sm p-4 md:p-6 rounded-xl border transition-all`}>
+    backdrop-blur-sm p-4 md:p-6 rounded-xl border transition-all`}>
                                                 <div className="flex items-center gap-4">
                                                     <div className={`${theme === 'dark' ? 'bg-black' : 'bg-gray-900'} rounded-full p-3`}>
                                                         <Laptop className="text-white h-5 w-5" />
                                                     </div>
                                                     <div>
                                                         <p className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>Download For</p>
-                                                        <h3 className={`text-lg md:text-xl font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Desktop & Mac</h3>
+                                                        <h3 className={`text-lg md:text-xl font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Desktop</h3>
                                                     </div>
                                                 </div>
                                             </div>
                                         </a>
 
-                                        <a href="#" className="group">
+                                        {/* Mac */}
+
+                                        <a
+                                            href={links.mac}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className={`group ${!links.mac && 'pointer-events-none opacity-50'}`}
+                                        >
                                             <div className={`${theme === 'dark'
                                                 ? 'bg-white/10 hover:bg-white/20 border-white/20'
                                                 : 'bg-gray-100 hover:bg-gray-200 border-gray-200'} 
-                                                backdrop-blur-sm p-4 md:p-6 rounded-xl border transition-all`}>
+    backdrop-blur-sm p-4 md:p-6 rounded-xl border transition-all`}>
+                                                <div className="flex items-center gap-4">
+                                                    <div className={`${theme === 'dark' ? 'bg-black' : 'bg-gray-900'} rounded-full p-3`}>
+                                                        <Laptop className="text-white h-5 w-5" />
+                                                    </div>
+                                                    <div>
+                                                        <p className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>Download For</p>
+                                                        <h3 className={`text-lg md:text-xl font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Mac</h3>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </a>
+
+                                        {/* Web Platform */}
+
+                                        <a
+                                            href={links.webPlatform}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className={`group ${!links.webPlatform && 'pointer-events-none opacity-50'}`}
+                                        >
+                                            <div className={`${theme === 'dark'
+                                                ? 'bg-white/10 hover:bg-white/20 border-white/20'
+                                                : 'bg-gray-100 hover:bg-gray-200 border-gray-200'} 
+    backdrop-blur-sm p-4 md:p-6 rounded-xl border transition-all`}>
                                                 <div className="flex items-center gap-4">
                                                     <div className={`${theme === 'dark' ? 'bg-black' : 'bg-gray-900'} rounded-full p-3`}>
                                                         <Globe className="text-white h-5 w-5" />
@@ -166,10 +213,10 @@ export default function TradingPlatforms() {
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+                        </div >
+                    </div >
+                </div >
+            </div >
+        </div >
     )
 }
