@@ -71,7 +71,9 @@ import AdminMasterForm from './pages/admin/copy/AdminMasterForm';
 import TierBusinessDashboard from './pages/client/Partner/TierBusinessDashboard';
 
 import Botx from './pages/client/botx/Botx';
-import AdminBotx from './pages/admin/botx/AdminBotx';
+import AdminBotxManagement from './pages/admin/botx/AdminBotxManagement';
+import AdminBotxSummary from './pages/admin/botx/AdminBotxSummary';
+import BotxSummary from './pages/client/botx/BotxSummary';
 import NotFound from './pages/NotFound';
 
 const routes: RouteObject[] = [
@@ -274,6 +276,10 @@ const routes: RouteObject[] = [
             path: 'Botx',
             element: <Botx />
           },
+          {
+            path: 'botx-summary',
+            element: <BotxSummary />
+          },
 
           // Customer Support
           {
@@ -417,7 +423,11 @@ const routes: RouteObject[] = [
             children: [
               {
                 path: '',
-                element: <AdminBotx />
+                element: <AdminBotxManagement />
+              },
+              {
+                path: 'summary',
+                element: <AdminBotxSummary />
               }
             ]
           },

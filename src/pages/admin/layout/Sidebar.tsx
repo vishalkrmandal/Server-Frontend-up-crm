@@ -93,7 +93,10 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
     {
       title: "BOTX Management",
       icon: Bot,
-      path: "/admin/botx",
+      submenu: [
+        { title: "Requests", path: "/admin/botx" },
+        { title: "Portfolio", path: "/admin/botx/summary" }
+      ]
     },
     {
       title: "Support",
@@ -106,7 +109,7 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
     //   path: "/admin/agents-registration",
     // },
     {
-      title: "Mail Management",
+      title: "Custom Mail",
       icon: Mail,
       path: "/admin/mail",
     },

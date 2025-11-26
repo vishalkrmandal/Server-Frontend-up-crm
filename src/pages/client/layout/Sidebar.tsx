@@ -130,7 +130,10 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
     {
       title: "BOTX",
       icon: Bot,
-      path: "/client/botx",
+      submenu: [
+        { title: "Request Botx", path: "/client/botx", icon: Bot },
+        { title: "Botx Statics", path: "/client/botx-summary", icon: BarChart }
+      ]
     },
 
     {

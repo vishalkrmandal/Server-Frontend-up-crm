@@ -1,8 +1,7 @@
-// Frontend\src\pages\client\botx\Botx.tsx
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import axios from 'axios';
-import { Server, Zap, TrendingUp, AlertCircle, Loader2, X } from 'lucide-react';
+import { Server, Zap, TrendingUp, AlertCircle, Loader2, CheckCircle, Clock, XCircle } from 'lucide-react';
 
 interface Account {
     _id: string;
@@ -28,7 +27,7 @@ interface ActiveBot {
     isActive: boolean;
 }
 
-interface MyAsset {
+interface MyRequest {
     _id: string;
     algorithmType: string;
     algorithmName: string;
@@ -36,6 +35,9 @@ interface MyAsset {
     status: string;
     createdAt: string;
     isActive: boolean;
+    rejectionReason?: string;
+    approvedAt?: string;
+    rejectedAt?: string;
 }
 
 const Botx = () => {
@@ -43,12 +45,10 @@ const Botx = () => {
     const [algorithms, setAlgorithms] = useState<Algorithm[]>([]);
     const [selectedAccounts, setSelectedAccounts] = useState<Record<string, string>>({});
     const [loadingAlgorithm, setLoadingAlgorithm] = useState<string | null>(null);
-
     const [pageLoading, setPageLoading] = useState(true);
     const [activeBot, setActiveBot] = useState<ActiveBot | null>(null);
-    const [showMyAssets, setShowMyAssets] = useState(false);
-    const [myAssets, setMyAssets] = useState<MyAsset[]>([]);
-    const [assetsLoading, setAssetsLoading] = useState(false);
+    const [myRequests, setMyRequests] = useState<MyRequest[]>([]);
+    const [requestsLoading, setRequestsLoading] = useState(false);
 
     const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
@@ -62,7 +62,8 @@ const Botx = () => {
             await Promise.all([
                 fetchAccounts(),
                 fetchAlgorithms(),
-                fetchActiveBot()
+                fetchActiveBot(),
+                fetchMyRequests()
             ]);
         } catch (error) {
             console.error('Error fetching data:', error);
@@ -138,9 +139,9 @@ const Botx = () => {
         }
     };
 
-    const fetchMyAssets = async () => {
+    const fetchMyRequests = async () => {
         try {
-            setAssetsLoading(true);
+            setRequestsLoading(true);
             const token = localStorage.getItem('clientToken');
             const sessionId = sessionStorage.getItem('sessionId');
             const sessionToken = sessionStorage.getItem('sessionToken');
@@ -154,13 +155,13 @@ const Botx = () => {
             });
 
             if (response.data.success) {
-                setMyAssets(response.data.data);
+                setMyRequests(response.data.data);
             }
         } catch (error: any) {
-            console.error('Error fetching my assets:', error);
-            toast.error('Failed to load assets');
+            console.error('Error fetching my requests:', error);
+            toast.error('Failed to load requests');
         } finally {
-            setAssetsLoading(false);
+            setRequestsLoading(false);
         }
     };
 
@@ -208,6 +209,7 @@ const Botx = () => {
                     return newState;
                 });
                 await fetchActiveBot();
+                await fetchMyRequests();
             }
         } catch (error: any) {
             const errorMessage = error.response?.data?.message || 'Failed to submit request';
@@ -233,13 +235,26 @@ const Botx = () => {
     const getStatusColor = (status: string) => {
         switch (status) {
             case 'approved':
-                return 'text-green-600 dark:text-green-400';
+                return 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400';
             case 'pending':
-                return 'text-yellow-600 dark:text-yellow-400';
+                return 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400';
             case 'rejected':
-                return 'text-red-600 dark:text-red-400';
+                return 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400';
             default:
-                return 'text-gray-600 dark:text-gray-400';
+                return 'bg-gray-100 dark:bg-gray-900/30 text-gray-700 dark:text-gray-400';
+        }
+    };
+
+    const getStatusIcon = (status: string) => {
+        switch (status) {
+            case 'approved':
+                return <CheckCircle className="h-5 w-5" />;
+            case 'pending':
+                return <Clock className="h-5 w-5" />;
+            case 'rejected':
+                return <XCircle className="h-5 w-5" />;
+            default:
+                return null;
         }
     };
 
@@ -255,16 +270,11 @@ const Botx = () => {
         <div className="min-h-screen p-6 bg-background">
             <div className="max-w-7xl mx-auto">
                 {/* Header */}
-                <div className="mb-8 text-center">
-                    <button
-                        onClick={() => {
-                            setShowMyAssets(true);
-                            fetchMyAssets();
-                        }}
-                        className="px-6 py-3 bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white rounded-lg font-semibold shadow-lg transition-all duration-300"
-                    >
-                        My Assets
-                    </button>
+                <div className="mb-8">
+                    <h1 className="text-3xl font-bold text-gray-900 dark:text-white">BOTX Trading</h1>
+                    <p className="text-gray-600 dark:text-gray-400 mt-2">
+                        Automated trading with advanced algorithms
+                    </p>
                 </div>
 
                 {/* Active Bot Alert */}
@@ -277,13 +287,13 @@ const Botx = () => {
                             </p>
                         </div>
                         <p className="text-sm text-purple-600 dark:text-purple-400 mt-1">
-                            Select a different option below to modify your configuration.
+                            Algorithm: {activeBot.algorithmName}
                         </p>
                     </div>
                 )}
 
                 {/* Algorithms Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
                     {algorithms.map((algorithm) => (
                         <div
                             key={algorithm.id}
@@ -296,7 +306,7 @@ const Botx = () => {
                                     <h3 className="text-xl font-bold">{algorithm.name}</h3>
                                 </div>
                                 <div className="inline-block px-3 py-1 bg-teal-500 rounded-full text-sm font-semibold">
-                                    Minimum Deposit: ${algorithm.minimumDeposit.toLocaleString()}
+                                    Minimum: ${algorithm.minimumDeposit.toLocaleString()}
                                 </div>
                             </div>
 
@@ -346,100 +356,100 @@ const Botx = () => {
                     ))}
                 </div>
 
-                {/* My Assets Modal */}
-                {showMyAssets && (
-                    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-                        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-4xl w-full h-[80vh] flex flex-col">
-                            {/* Modal Header */}
-                            <div className="p-6 bg-gradient-to-r from-purple-500 to-purple-600 text-white flex justify-between items-center">
-                                <h2 className="text-2xl font-bold">My Assets</h2>
-                                <button
-                                    onClick={() => setShowMyAssets(false)}
-                                    className="p-2 hover:bg-white/20 rounded-lg transition-colors"
-                                >
-                                    <X className="h-6 w-6" />
-                                </button>
-                            </div>
-
-                            {/* Modal Body */}
-                            <div className="p-6 overflow-y-auto max-h-[calc(80vh-120px)]">
-                                {assetsLoading ? (
-                                    <div className="flex items-center justify-center py-12">
-                                        <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
-                                    </div>
-                                ) : myAssets.length === 0 ? (
-                                    <div className="text-center py-12 text-gray-500 dark:text-gray-400">
-                                        <AlertCircle className="h-12 w-12 mx-auto mb-4" />
-                                        <p>No assets found</p>
-                                    </div>
-                                ) : (
-                                    <div className="space-y-4">
-                                        {myAssets.map((asset) => (
-                                            <div
-                                                key={asset._id}
-                                                className="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg border-l-4 border-purple-500"
-                                            >
-                                                <div className="flex items-start justify-between">
-                                                    <div className="flex-1">
-                                                        <div className="flex items-center gap-2 mb-2">
-                                                            <span className="text-sm text-purple-600 dark:text-purple-400 font-semibold">
-                                                                Bot Type:
-                                                            </span>
-                                                            <span className="text-gray-700 dark:text-gray-300">
-                                                                {asset.algorithmName}
-                                                            </span>
-                                                        </div>
-                                                        <div className="flex items-center gap-2 mb-2">
-                                                            <span className="text-sm text-purple-600 dark:text-purple-400 font-semibold">
-                                                                Trade Account:
-                                                            </span>
-                                                            <span className="text-gray-700 dark:text-gray-300">
-                                                                {asset.mt5Account}
-                                                            </span>
-                                                        </div>
-                                                        <div className="flex items-center gap-2 mb-2">
-                                                            <span className="text-sm text-purple-600 dark:text-purple-400 font-semibold">
-                                                                Status:
-                                                            </span>
-                                                            <span className={`font-semibold capitalize ${getStatusColor(asset.status)}`}>
-                                                                {asset.status}
-                                                            </span>
-                                                        </div>
-                                                        <div className="flex items-center gap-2">
-                                                            <span className="text-sm text-purple-600 dark:text-purple-400 font-semibold">
-                                                                Created:
-                                                            </span>
-                                                            <span className="text-gray-700 dark:text-gray-300">
-                                                                {new Date(asset.createdAt).toLocaleString()}
-                                                            </span>
-                                                        </div>
-                                                    </div>
-                                                    <div className="flex flex-col gap-2">
-                                                        {asset.isActive && (
-                                                            <span className="px-3 py-1 bg-green-500 text-white text-xs font-semibold rounded-full">
-                                                                Active
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-
-                            {/* Modal Footer */}
-                            <div className="p-6 bg-gray-50 dark:bg-gray-700 border-t border-gray-200 dark:border-gray-600">
-                                <button
-                                    onClick={() => setShowMyAssets(false)}
-                                    className="w-full px-6 py-3 bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white rounded-lg font-semibold shadow-lg transition-all duration-300"
-                                >
-                                    Close
-                                </button>
-                            </div>
-                        </div>
+                {/* My Requests Table */}
+                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden border border-gray-200 dark:border-gray-700">
+                    <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-purple-500 to-purple-600">
+                        <h2 className="text-xl font-bold text-white">My BOTX Requests</h2>
                     </div>
-                )}
+
+                    <div className="p-6">
+                        {requestsLoading ? (
+                            <div className="flex items-center justify-center py-12">
+                                <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
+                            </div>
+                        ) : myRequests.length === 0 ? (
+                            <div className="text-center py-12 text-gray-500 dark:text-gray-400">
+                                <AlertCircle className="h-12 w-12 mx-auto mb-4" />
+                                <p className="text-lg font-medium">No requests found</p>
+                                <p className="text-sm mt-2">Submit a request above to get started with BOTX trading</p>
+                            </div>
+                        ) : (
+                            <div className="overflow-x-auto">
+                                <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                                    <thead className="bg-gray-50 dark:bg-gray-700">
+                                        <tr>
+                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                                Algorithm
+                                            </th>
+                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                                Account
+                                            </th>
+                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                                Status
+                                            </th>
+                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                                Active
+                                            </th>
+                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                                Requested Date
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                                        {myRequests.map((request) => (
+                                            <tr key={request._id} className="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                                                <td className="px-6 py-4 whitespace-nowrap">
+                                                    <div className="flex items-center gap-2">
+                                                        {getAlgorithmIcon(request.algorithmType)}
+                                                        <span className="text-sm font-medium text-gray-900 dark:text-white">
+                                                            {request.algorithmName}
+                                                        </span>
+                                                    </div>
+                                                </td>
+                                                <td className="px-6 py-4 whitespace-nowrap">
+                                                    <div className="text-sm font-mono text-gray-900 dark:text-gray-300">
+                                                        {request.mt5Account}
+                                                    </div>
+                                                </td>
+                                                <td className="px-6 py-4 whitespace-nowrap">
+                                                    <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(request.status)}`}>
+                                                        {getStatusIcon(request.status)}
+                                                        <span className="capitalize">{request.status}</span>
+                                                    </span>
+                                                </td>
+                                                <td className="px-6 py-4 whitespace-nowrap">
+                                                    {request.status === 'approved' && (
+                                                        <span className={`px-3 py-1 rounded-full text-xs font-semibold ${request.isActive
+                                                                ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
+                                                                : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-400'
+                                                            }`}>
+                                                            {request.isActive ? 'Active' : 'Inactive'}
+                                                        </span>
+                                                    )}
+                                                    {request.status === 'pending' && (
+                                                        <span className="text-sm text-gray-500 dark:text-gray-400">-</span>
+                                                    )}
+                                                    {request.status === 'rejected' && (
+                                                        <span className="text-sm text-gray-500 dark:text-gray-400">-</span>
+                                                    )}
+                                                </td>
+                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-300">
+                                                    {new Date(request.createdAt).toLocaleDateString('en-US', {
+                                                        year: 'numeric',
+                                                        month: 'short',
+                                                        day: 'numeric',
+                                                        hour: '2-digit',
+                                                        minute: '2-digit'
+                                                    })}
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+                    </div>
+                </div>
             </div>
         </div>
     );

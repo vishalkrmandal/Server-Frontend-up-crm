@@ -189,85 +189,85 @@ export default function TierBusinessDashboard() {
             {/* Summary Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-8">
                 <Card className="bg-white dark:bg-gray-800">
-                    <CardContent className="p-6">
+                    <CardContent className="p-4">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400">Total MT5 Balance</p>
-                                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                                <p className="text-xs text-gray-600 dark:text-gray-400">Total MT5 Balance</p>
+                                <p className="text-lg font-bold text-gray-900 dark:text-white">
                                     {summary ? formatCurrency(summary.totalMT5Balance) : '$0.00'}
                                 </p>
                             </div>
-                            <Wallet className="h-10 w-10 text-cyan-500" />
+                            <Wallet className="h-8 w-8 text-cyan-500" />
                         </div>
                     </CardContent>
                 </Card>
 
                 <Card className="bg-white dark:bg-gray-800">
-                    <CardContent className="p-6">
+                    <CardContent className="p-4">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400">Total Deposit</p>
-                                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                                <p className="text-xs text-gray-600 dark:text-gray-400">Total Deposit</p>
+                                <p className="text-lg font-bold text-gray-900 dark:text-white">
                                     {summary ? formatCurrency(summary.totalDeposit) : '$0.00'}
                                 </p>
                             </div>
-                            <Building2 className="h-10 w-10 text-orange-500" />
+                            <Building2 className="h-8 w-8 text-orange-500" />
                         </div>
                     </CardContent>
                 </Card>
 
                 <Card className="bg-white dark:bg-gray-800">
-                    <CardContent className="p-6">
+                    <CardContent className="p-4">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400">Total Withdraw</p>
-                                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                                <p className="text-xs text-gray-600 dark:text-gray-400">Total Withdraw</p>
+                                <p className="text-lg font-bold text-gray-900 dark:text-white">
                                     {summary ? formatCurrency(summary.totalWithdraw) : '$0.00'}
                                 </p>
                             </div>
-                            <ArrowDownToLine className="h-10 w-10 text-green-500" />
+                            <ArrowDownToLine className="h-8 w-8 text-green-500" />
                         </div>
                     </CardContent>
                 </Card>
 
                 <Card className="bg-white dark:bg-gray-800">
-                    <CardContent className="p-6">
+                    <CardContent className="p-4">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400">Total Volume Traded</p>
-                                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                                <p className="text-xs text-gray-600 dark:text-gray-400">Total Volume Traded</p>
+                                <p className="text-lg font-bold text-gray-900 dark:text-white">
                                     {summary ? summary.totalVolumeTraded.toFixed(2) : '0.00'}
                                 </p>
                             </div>
-                            <BarChart3 className="h-10 w-10 text-red-500" />
+                            <BarChart3 className="h-8 w-8 text-red-500" />
                         </div>
                     </CardContent>
                 </Card>
 
                 <Card className="bg-white dark:bg-gray-800">
-                    <CardContent className="p-6">
+                    <CardContent className="p-4">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400">Total Rebates</p>
-                                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                                <p className="text-xs text-gray-600 dark:text-gray-400">Total Rebates</p>
+                                <p className="text-lg font-bold text-gray-900 dark:text-white">
                                     {summary ? formatCurrency(summary.totalRebates) : '$0.00'}
                                 </p>
                             </div>
-                            <DollarSign className="h-10 w-10 text-blue-500" />
+                            <DollarSign className="h-8 w-8 text-blue-500" />
                         </div>
                     </CardContent>
                 </Card>
 
                 <Card className="bg-white dark:bg-gray-800">
-                    <CardContent className="p-6">
+                    <CardContent className="p-4">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400">Total Clients</p>
-                                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                                <p className="text-xs text-gray-600 dark:text-gray-400">Total Clients</p>
+                                <p className="text-lg font-bold text-gray-900 dark:text-white">
                                     {summary ? summary.totalClients : 0}
                                 </p>
                             </div>
-                            <Users className="h-10 w-10 text-orange-500" />
+                            <Users className="h-8 w-8 text-orange-500" />
                         </div>
                     </CardContent>
                 </Card>
