@@ -38,6 +38,7 @@ import ConfigurationPage from './pages/admin/configure/ConfigurePage';
 import ClientTickets from './pages/admin/support/admin/ticket/ClientTickets';
 import IBWithdrawalManagement from './pages/admin/Ibpartner/IBWithdrawalManagement';
 import PlatformManagement from './pages/admin/platform/PlatformManagement';
+import MailManagement from './pages/admin/mail/MailManagement';
 
 // Role-based login components
 import ClientLogin from './pages/auth/sign-in/ClientLogin';
@@ -424,7 +425,11 @@ const routes: RouteObject[] = [
           {
             path: 'agents-registration',
             element: <AgentRegistration />
-          }
+          },
+          {
+            path: 'mail',
+            element: <MailManagement />
+          },
         ]
       }
     ]
