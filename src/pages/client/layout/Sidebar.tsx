@@ -117,7 +117,7 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
       ],
     },
     {
-      title: "Copy Trading",
+      title: "Social Trading",
       icon: Copy,
       submenu: [
         // { title: "Copy Request", path: "/client/copy-trading/copy-request", icon: CopyPlus },

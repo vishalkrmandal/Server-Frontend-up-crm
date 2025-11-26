@@ -90,13 +90,18 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
         { title: "Copier", path: "/admin/copy/admin-copier" },
       ],
     },
+    // {
+    //   title: "BOTX Management",
+    //   icon: Bot,
+    //   submenu: [
+    //     { title: "Requests", path: "/admin/botx" },
+    //     // { title: "Portfolio", path: "/admin/botx/summary" }
+    //   ]
+    // },
     {
       title: "BOTX Management",
       icon: Bot,
-      submenu: [
-        { title: "Requests", path: "/admin/botx" },
-        { title: "Portfolio", path: "/admin/botx/summary" }
-      ]
+      path: "/admin/botx",
     },
     {
       title: "Support",
