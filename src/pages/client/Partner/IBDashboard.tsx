@@ -32,7 +32,9 @@ import {
     CheckCircle,
     Clock,
     XCircle,
-    Eye
+    Eye,
+    TrendingUp,
+    PieChart
 } from "lucide-react";
 import IBTree from './IBTree';
 import { useNavigate } from 'react-router-dom';
@@ -60,6 +62,8 @@ interface IBSummary {
     withdrawableBalance: number;
     totalWithdrawals: number;
     partnersCount: number;
+    totalBalance: number;
+    totalEquity: number;
 }
 
 interface WithdrawalRequest {
@@ -80,7 +84,9 @@ const IBDashboard = () => {
         totalCommission: 0,
         withdrawableBalance: 0,
         totalWithdrawals: 0,
-        partnersCount: 0
+        partnersCount: 0,
+        totalBalance: 0,
+        totalEquity: 0
     });
     const [partnersList, setPartnersList] = useState<IBPartner[]>([]);
     const [withdrawalHistory, setWithdrawalHistory] = useState<WithdrawalRequest[]>([]);
@@ -198,8 +204,8 @@ const IBDashboard = () => {
     if (loading) {
         return (
             <div className="w-full space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    {[1, 2, 3, 4].map((i) => (
+                <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-3">
+                    {[1, 2, 3, 4, 5, 6].map((i) => (
                         <Skeleton key={i} className="h-32 w-full rounded-lg" />
                     ))}
                 </div>
@@ -232,19 +238,19 @@ const IBDashboard = () => {
                 </Button>
             </div>
 
-            {/* Lightweight Summary Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {/* Compact Summary Cards - All in One Row with Uniform Font Sizes */}
+            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-3">
                 {/* Total Commission Card */}
                 <Card className="border border-gray-200 dark:border-gray-800">
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 pt-3 px-3">
+                        <CardTitle className="text-xs font-medium text-gray-600 dark:text-gray-400">
                             Total Commission
                         </CardTitle>
-                        <Banknote className="h-4 w-4 text-green-600" />
+                        <Banknote className="h-3.5 w-3.5 text-green-600" />
                     </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold text-green-600">${(ibSummary.totalCommission || 0).toFixed(2)}</div>
-                        <p className="text-xs text-muted-foreground mt-1">
+                    <CardContent className="px-3 pb-3">
+                        <div className="text-lg font-bold text-green-600">${(ibSummary.totalCommission || 0).toFixed(2)}</div>
+                        <p className="text-[10px] text-muted-foreground mt-0.5">
                             Lifetime Earnings
                         </p>
                     </CardContent>
@@ -252,27 +258,27 @@ const IBDashboard = () => {
 
                 {/* Withdrawable Balance Card */}
                 <Card className="border border-gray-200 dark:border-gray-800">
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 pt-3 px-3">
+                        <CardTitle className="text-xs font-medium text-gray-600 dark:text-gray-400">
                             Available Balance
                         </CardTitle>
-                        <Wallet className="h-4 w-4 text-blue-600" />
+                        <Wallet className="h-3.5 w-3.5 text-blue-600" />
                     </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold text-blue-600">${(ibSummary.withdrawableBalance || 0).toFixed(2)}</div>
-                        <div className="mt-2">
+                    <CardContent className="px-3 pb-3">
+                        <div className="text-lg font-bold text-blue-600">${(ibSummary.withdrawableBalance || 0).toFixed(2)}</div>
+                        <div className="mt-1">
                             {ibSummary.withdrawableBalance > 0 ? (
                                 <Button
                                     onClick={handleWithdrawNavigation}
                                     size="sm"
                                     variant="outline"
-                                    className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                                    className="text-[10px] h-6 px-2 text-blue-600 border-blue-200 hover:bg-blue-50"
                                 >
-                                    <ArrowUpRight className="h-3 w-3 mr-1" />
+                                    <ArrowUpRight className="h-2.5 w-2.5 mr-0.5" />
                                     Withdraw
                                 </Button>
                             ) : (
-                                <p className="text-xs text-muted-foreground">Ready for withdrawal</p>
+                                <p className="text-[10px] text-muted-foreground">Ready for withdrawal</p>
                             )}
                         </div>
                     </CardContent>
@@ -280,37 +286,69 @@ const IBDashboard = () => {
 
                 {/* Total Withdrawals Card */}
                 <Card className="border border-gray-200 dark:border-gray-800">
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 pt-3 px-3">
+                        <CardTitle className="text-xs font-medium text-gray-600 dark:text-gray-400">
                             Total Withdrawn
                         </CardTitle>
-                        <History className="h-4 w-4 text-purple-600" />
+                        <History className="h-3.5 w-3.5 text-purple-600" />
                     </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold text-purple-600">${(ibSummary.totalWithdrawals || 0).toFixed(2)}</div>
-                        <p className="text-xs text-muted-foreground mt-1">
+                    <CardContent className="px-3 pb-3">
+                        <div className="text-lg font-bold text-purple-600">${(ibSummary.totalWithdrawals || 0).toFixed(2)}</div>
+                        <p className="text-[10px] text-muted-foreground mt-0.5">
                             Successfully Withdrawn
                         </p>
                     </CardContent>
                 </Card>
 
-                {/* IB Partners Card */}
-                {/* <Card className="border border-gray-200 dark:border-gray-800 bg-gradient-to-r from-[#AFE1CE] via-[#CAF0E8] to-[#e5f5ef]"> */}
+                {/* Network Partners Card */}
                 <Card className="border border-gray-200 dark:border-gray-800">
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 pt-3 px-3">
+                        <CardTitle className="text-xs font-medium text-gray-600 dark:text-gray-400">
                             Network Partners
                         </CardTitle>
-                        <Users className="h-4 w-4 text-orange-600" />
+                        <Users className="h-3.5 w-3.5 text-orange-600" />
                     </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold text-orange-600">{ibSummary.partnersCount}</div>
-                        <p className="text-xs text-muted-foreground mt-1">
+                    <CardContent className="px-3 pb-3">
+                        <div className="text-lg font-bold text-orange-600">{ibSummary.partnersCount}</div>
+                        <p className="text-[10px] text-muted-foreground mt-0.5">
                             Active Referrals
                         </p>
                     </CardContent>
                 </Card>
+
+                {/* Total Balance Card */}
+                <Card className="border border-gray-200 dark:border-gray-800">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 pt-3 px-3">
+                        <CardTitle className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                            Total Balance
+                        </CardTitle>
+                        <TrendingUp className="h-3.5 w-3.5 text-cyan-600" />
+                    </CardHeader>
+                    <CardContent className="px-3 pb-3">
+                        <div className="text-xl font-bold text-cyan-600">${(ibSummary.totalBalance || 0).toFixed(2)}</div>
+                        <p className="text-[10px] text-muted-foreground mt-0.5">
+                            Network MT5 Balance
+                        </p>
+                    </CardContent>
+                </Card>
+
+                {/* Total Equity Card */}
+                <Card className="border border-gray-200 dark:border-gray-800">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 pt-3 px-3">
+                        <CardTitle className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                            Total Equity
+                        </CardTitle>
+                        <PieChart className="h-3.5 w-3.5 text-pink-600" />
+                    </CardHeader>
+                    <CardContent className="px-3 pb-3">
+                        <div className="text-xl font-bold text-pink-600">${(ibSummary.totalEquity || 0).toFixed(2)}</div>
+                        <p className="text-[10px] text-muted-foreground mt-0.5">
+                            Network MT5 Equity
+                        </p>
+                    </CardContent>
+                </Card>
             </div>
+
 
             {/* Lightweight Tabs */}
             <Tabs defaultValue={activeTab} onValueChange={setActiveTab} className="space-y-4">
