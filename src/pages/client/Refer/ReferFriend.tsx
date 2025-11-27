@@ -9,10 +9,6 @@ import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { toast } from "sonner"
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-const sessionId = sessionStorage.getItem('sessionId');
-const sessionToken = sessionStorage.getItem('sessionToken');
-
 interface ParentDetails {
     name: string;
     email: string;
@@ -42,6 +38,9 @@ const ReferFriend = () => {
     // Check if referral code already exists
     useEffect(() => {
         const checkReferralCode = async () => {
+            const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+            const sessionId = sessionStorage.getItem('sessionId');
+            const sessionToken = sessionStorage.getItem('sessionToken');
             try {
                 const token = localStorage.getItem('clientToken');
 
@@ -84,6 +83,10 @@ const ReferFriend = () => {
                 navigate('/login');
                 return;
             }
+
+            const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+            const sessionId = sessionStorage.getItem('sessionId');
+            const sessionToken = sessionStorage.getItem('sessionToken');
 
             const response = await axios.post(
                 `${API_BASE_URL}/api/ibclients/ib-configurations/create`,
