@@ -78,8 +78,40 @@ export default function TierBusinessDashboard() {
 
     // Fetch available tiers on component mount
     useEffect(() => {
+        triggerAccountBalanceUpdate();
         fetchAvailableTiers();
     }, []);
+
+    // Helper function to trigger account balance update
+    const triggerAccountBalanceUpdate = async () => {
+        try {
+            const token = localStorage.getItem('clientToken');
+            const sessionId = sessionStorage.getItem('sessionId');
+            const sessionToken = sessionStorage.getItem('sessionToken');
+
+            console.log('Token:', token ? 'exists' : 'missing');
+
+            if (!token) return;
+
+            const response = await axios.get(`${import.meta.env.VITE_API_URL}/api/ibclients/ib-configurations/user/partners-accounts`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                    'x-session-id': sessionId || '',
+                    'x-session-token': sessionToken || ''
+                }
+            });
+
+            console.log('Response:', response.data);
+
+        } catch (error) {
+            if (error instanceof Error) {
+                console.log('Error:', error.message);
+            } else {
+                console.log('Error:', error);
+            }
+        }
+    };
 
     // Fetch tier data when selected tier changes
     useEffect(() => {
@@ -236,7 +268,7 @@ export default function TierBusinessDashboard() {
                             <div>
                                 <p className="text-xs text-gray-600 dark:text-gray-400">Total Volume Traded</p>
                                 <p className="text-lg font-bold text-gray-900 dark:text-white">
-                                    {summary ? summary.totalVolumeTraded.toFixed(2) : '0.00'}
+                                    {summary ? (summary.totalVolumeTraded || 0).toFixed(2) : '0.00'}
                                 </p>
                             </div>
                             <BarChart3 className="h-8 w-8 text-red-500" />
@@ -335,7 +367,7 @@ export default function TierBusinessDashboard() {
                                                 <td className="px-4 py-3 text-sm text-gray-900 dark:text-white">{formatCurrency(client.totalBalance)}</td>
                                                 <td className="px-4 py-3 text-sm text-gray-900 dark:text-white">{formatCurrency(client.deposit)}</td>
                                                 <td className="px-4 py-3 text-sm text-gray-900 dark:text-white">{formatCurrency(client.withdraw)}</td>
-                                                <td className="px-4 py-3 text-sm text-gray-900 dark:text-white">{client.volumeTraded.toFixed(2)}</td>
+                                                <td className="px-4 py-3 text-sm text-gray-900 dark:text-white">{(client.volumeTraded || 0).toFixed(2)}</td>
                                                 <td className="px-4 py-3 text-sm text-gray-900 dark:text-white">{formatCurrency(client.rebate)}</td>
                                                 <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">{formatDate(client.regDate)}</td>
                                                 <td className="px-4 py-3">
