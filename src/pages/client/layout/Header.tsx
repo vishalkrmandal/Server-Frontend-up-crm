@@ -14,10 +14,10 @@ import {
   Bell,
   User,
   Search,
-  Settings,
+  // Settings,
   LogOut,
   Shield,
-  Clock,
+  // Clock,
   ChevronDown,
   X,
   Mail,
@@ -347,7 +347,7 @@ export default function Header({ toggleSidebar, isMobile }: HeaderProps) {
                     <span>My Profile</span>
                   </button>
 
-                  <button className="flex w-full items-center space-x-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground transition-all duration-200 hover:bg-muted/50 hover:text-foreground">
+                  {/* <button className="flex w-full items-center space-x-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground transition-all duration-200 hover:bg-muted/50 hover:text-foreground">
                     <Settings className="h-4 w-4" />
                     <span>Settings</span>
                   </button>
@@ -355,7 +355,7 @@ export default function Header({ toggleSidebar, isMobile }: HeaderProps) {
                   <button className="flex w-full items-center space-x-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground transition-all duration-200 hover:bg-muted/50 hover:text-foreground">
                     <Clock className="h-4 w-4" />
                     <span>Activity Log</span>
-                  </button>
+                  </button> */}
 
                   <div className="my-2 border-t border-border/50" />
 

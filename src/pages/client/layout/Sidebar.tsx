@@ -254,11 +254,11 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
       <div className="flex h-16 items-center justify-center border-gray-200 dark:border-gray-700 transition-all duration-500 ease-in-out flex-shrink-0">
         <div className={`transition-all duration-500 ease-in-out ${shouldShowExpanded ? 'opacity-100 scale-100' : 'opacity-100 scale-100'}`}>
           {shouldShowExpanded ? (
-            <div className="flex items-center space-x-2 gap-0.5 text-gray-800 dark:text-white font-bold text-2xl ">
+            <div className="flex items-center space-x-2 gap-0.5 text-gray-800 dark:text-white font-bold text-2xl">
               <img
                 src="/logo-removebg.png"
                 alt={import.meta.env.VITE_SITE_NAME + " Logo"}
-                className="h-8 text-gray-800 dark:text-white whitespace-nowrap transition-all duration-500 ease-in-out"
+                className="h-40 w-auto text-gray-800 dark:text-white whitespace-nowrap transition-all duration-500 ease-in-out"
               />
             </div>
           ) : (
