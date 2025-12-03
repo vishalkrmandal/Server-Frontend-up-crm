@@ -39,6 +39,7 @@ import ClientTickets from './pages/admin/support/admin/ticket/ClientTickets';
 import IBWithdrawalManagement from './pages/admin/Ibpartner/IBWithdrawalManagement';
 import PlatformManagement from './pages/admin/platform/PlatformManagement';
 import MailManagement from './pages/admin/mail/MailManagement';
+import IBForm from './pages/admin/Ibpartner/IBForm';
 
 // Role-based login components
 import ClientLogin from './pages/auth/sign-in/ClientLogin';
@@ -353,6 +354,10 @@ const routes: RouteObject[] = [
               {
                 path: 'ib-withdrawals',
                 element: <IBWithdrawalManagement />
+              },
+              {
+                path: 'ib-form',
+                element: <IBForm />
               }
             ]
           },
