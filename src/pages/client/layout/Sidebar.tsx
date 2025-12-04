@@ -269,7 +269,7 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
               <img
                 src="/logo-removebg.png"
                 alt={import.meta.env.VITE_SITE_NAME + " Logo"}
-                className="h-8 text-gray-800 dark:text-white whitespace-nowrap transition-all duration-500 ease-in-out"
+                className="h-32 text-gray-800 dark:text-white whitespace-nowrap transition-all duration-500 ease-in-out"
               />
             </div>
           ) : (

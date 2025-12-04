@@ -52,6 +52,7 @@ interface ProfileDetails {
         trxWalletAddress?: string;
     };
     availableBalance: number;
+    hasPendingWithdrawal: boolean;
 }
 
 interface WithdrawalRequest {
@@ -332,6 +333,20 @@ const IBWithdrawal = () => {
                 </CardContent>
             </Card>
 
+            {/* Pending Withdrawal Warning */}
+            {profile?.hasPendingWithdrawal && (
+                <Card className="border-l-4 border-l-yellow-500">
+                    <CardContent className="pt-6">
+                        <div className="flex items-center gap-2 text-yellow-700">
+                            <AlertCircle className="h-5 w-5" />
+                            <p className="font-medium">
+                                You have a pending withdrawal request. Please wait for it to be processed or cancel it before submitting a new request.
+                            </p>
+                        </div>
+                    </CardContent>
+                </Card>
+            )}
+
             {/* Withdrawal Form */}
             <Card>
                 <CardHeader>
@@ -463,10 +478,12 @@ const IBWithdrawal = () => {
 
                         <Button
                             type="submit"
-                            disabled={submitting || !withdrawalMethod || !amount}
+                            disabled={submitting || !withdrawalMethod || !amount || profile?.hasPendingWithdrawal}
                             className="w-full"
                         >
-                            {submitting ? 'Submitting...' : 'Submit Withdrawal Request'}
+                            {submitting ? 'Submitting...' :
+                                profile?.hasPendingWithdrawal ? 'You have a pending withdrawal' :
+                                    'Submit Withdrawal Request'}
                         </Button>
                     </form>
                 </CardContent>
