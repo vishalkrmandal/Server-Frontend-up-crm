@@ -10,8 +10,6 @@ import { Button } from "@/components/ui/button"
 import { toast } from "sonner"
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-const sessionId = sessionStorage.getItem('sessionId');
-const sessionToken = sessionStorage.getItem('sessionToken');
 
 interface ParentDetails {
     name: string;
@@ -44,6 +42,8 @@ const ReferFriend = () => {
         const checkReferralCode = async () => {
             try {
                 const token = localStorage.getItem('clientToken');
+                const sessionId = sessionStorage.getItem('sessionId');
+                const sessionToken = sessionStorage.getItem('sessionToken');
 
                 if (!token) {
                     navigate('/login');
@@ -79,6 +79,8 @@ const ReferFriend = () => {
         try {
             setLoading(true);
             const token = localStorage.getItem('clientToken');
+            const sessionId = sessionStorage.getItem('sessionId');
+            const sessionToken = sessionStorage.getItem('sessionToken');
 
             if (!token) {
                 navigate('/login');
