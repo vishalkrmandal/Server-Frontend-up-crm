@@ -1,7 +1,8 @@
-// FRONTEND\src\hooks\useSession.ts
+// Frontend\src\hooks\useSession.ts
 
 import { useState, useEffect } from 'react';
 import AuthService from '@/services/authService';
+import sessionConfig from '@/config/sessionConfig';
 
 interface SessionInfo {
     sessionId: string | null;
@@ -34,21 +35,20 @@ export const useSession = () => {
             const sessionStart = sessionStorage.getItem('sessionStartTime');
 
             if (sessionStart) {
-                const elapsed = Date.now() - parseInt(sessionStart);
-                const remaining = (15 * 60 * 1000) - elapsed;
+                const remaining = sessionConfig.getTimeRemaining(parseInt(sessionStart));
                 const remainingMinutes = Math.ceil(remaining / 1000 / 60);
 
                 setSessionInfo({
                     sessionId: sessionId,
                     timeRemaining: remainingMinutes > 0 ? remainingMinutes : 0,
-                    isExpiring: remaining <= 2 * 60 * 1000 && remaining > 0,
-                    isExpired: remaining <= 0,
+                    isExpiring: sessionConfig.shouldShowWarning(remaining),
+                    isExpired: sessionConfig.isSessionExpired(remaining),
                     lastActivity: Date.now()
                 });
             }
         };
 
-        const interval = setInterval(updateSessionInfo, 10000);
+        const interval = setInterval(updateSessionInfo, sessionConfig.SESSION_CHECK_INTERVAL);
         updateSessionInfo();
 
         return () => clearInterval(interval);
