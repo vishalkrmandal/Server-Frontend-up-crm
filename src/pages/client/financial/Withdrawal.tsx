@@ -75,6 +75,7 @@ export default function Withdrawal() {
   const [canResendOtp, setCanResendOtp] = useState(false);
   const [resendTimer, setResendTimer] = useState(60);
   const [verifiedWithdrawalData, setVerifiedWithdrawalData] = useState(null);
+  const [isWithdrawalDisabled, setIsWithdrawalDisabled] = useState(false);
 
 
   // Bank details state
@@ -148,6 +149,13 @@ export default function Withdrawal() {
       try {
         const response = await axios.get(`${API_BASE_URL}/api/accounts`, getAuthHeaders());
         setAccounts(response.data.data || []);
+
+        // Check if withdrawal is disabled
+        const userData = JSON.parse(localStorage.getItem('clientUser') || '{}');
+        if (userData.withdrawalDisabled) {
+          setIsWithdrawalDisabled(true);
+        }
+
         console.log("Accounts fetched:", response.data.data);
         if (response.data.data.length > 0) {
           setSelectedAccount(response.data.data[0]._id);
@@ -459,6 +467,12 @@ export default function Withdrawal() {
       toast.success("Withdrawal request submitted successfully!");
     } catch (error: any) {
       const errorMessage = error.response?.data?.message || "Failed to submit withdrawal request";
+
+      // Check if withdrawal is disabled
+      if (error.response?.data?.withdrawalDisabled) {
+        setIsWithdrawalDisabled(true);
+      }
+
       toast.error(errorMessage);
 
       // If there are open trades, also update the warning message
@@ -501,7 +515,103 @@ export default function Withdrawal() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 relative">
+      {/* Withdrawal Disabled Overlay */}
+      {isWithdrawalDisabled && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+        >
+          <motion.div
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ delay: 0.1 }}
+            className="max-w-md w-full mx-4 bg-gradient-to-br from-white to-gray-50 dark:from-gray-900 dark:to-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 p-8"
+          >
+            <div className="text-center space-y-6">
+              {/* Icon */}
+              <div className="mx-auto w-16 h-16 bg-amber-100 dark:bg-amber-900/30 rounded-full flex items-center justify-center">
+                <AlertCircle className="h-8 w-8 text-amber-600 dark:text-amber-400" />
+              </div>
+
+              {/* Title */}
+              <div className="space-y-2">
+                <h3 className="text-2xl font-bold text-gray-900 dark:text-white">
+                  Withdrawal Temporarily Disabled
+                </h3>
+                <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
+                  We've temporarily disabled withdrawal functionality for your account. This is a routine security measure to ensure the safety of your funds.
+                </p>
+              </div>
+
+              {/* Information Cards */}
+              <div className="space-y-3 text-left">
+                <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+                  <div className="flex items-start gap-3">
+                    <div className="mt-0.5">
+                      <svg className="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                    </div>
+                    <div className="flex-1">
+                      <h4 className="font-semibold text-blue-900 dark:text-blue-300 mb-1">
+                        What you can do:
+                      </h4>
+                      <ul className="text-sm text-blue-800 dark:text-blue-400 space-y-1">
+                        <li>• Continue trading normally</li>
+                        <li>• Make deposits</li>
+                        <li>• Access all other features</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-lg p-4">
+                  <div className="flex items-start gap-3">
+                    <div className="mt-0.5">
+                      <svg className="w-5 h-5 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" />
+                      </svg>
+                    </div>
+                    <div className="flex-1">
+                      <h4 className="font-semibold text-purple-900 dark:text-purple-300 mb-1">
+                        Need help?
+                      </h4>
+                      <p className="text-sm text-purple-800 dark:text-purple-400">
+                        Contact our support team for immediate assistance regarding withdrawal access.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Actions */}
+              <div className="flex flex-col gap-3 pt-2">
+                <Button
+                  onClick={() => window.location.href = '/client/support/clientportal'}
+                  className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white shadow-lg shadow-blue-500/30"
+                >
+                  Contact Support
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => window.location.href = '/client/dashboard'}
+                  className="w-full"
+                >
+                  Return to Dashboard
+                </Button>
+              </div>
+
+              {/* Footer Note */}
+              <p className="text-xs text-gray-500 dark:text-gray-400 pt-2 border-t border-gray-200 dark:border-gray-700">
+                Your account security is our top priority. Thank you for your understanding.
+              </p>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Withdraw Funds</h1>
         <p className="text-muted-foreground">

@@ -161,7 +161,36 @@ const clientService = {
             headers: clientService.getAuthHeaders()
         });
         return response.data;
-    }
+    },
+
+    // Toggle withdrawal for specific user
+    toggleWithdrawal: async (id: string, disabled: boolean) => {
+        try {
+            const response = await axios.put(
+                `${API_BASE_URL}/api/clients/${id}/toggle-withdrawal`,
+                { withdrawalDisabled: disabled },
+                { headers: clientService.getAuthHeaders() }
+            );
+            return response.data;
+        } catch (error) {
+            throw error;
+        }
+    },
+
+    // Toggle withdrawal for all users
+    toggleWithdrawalForAll: async (disabled: boolean) => {
+        try {
+            const response = await axios.put(
+                `${API_BASE_URL}/api/clients/toggle-withdrawal-all`,
+                { withdrawalDisabled: disabled },
+                { headers: clientService.getAuthHeaders() }
+            );
+            return response.data;
+        } catch (error) {
+            throw error;
+        }
+    },
+
 };
 
 export default clientService;

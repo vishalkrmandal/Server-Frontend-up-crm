@@ -34,6 +34,7 @@ import clientService from "./clientService"
 import { toast } from "sonner"
 import { impersonateClient } from "@/utils/impersonation"
 import { useTheme } from '@/context/ThemeContext'
+import { Switch } from "@/components/ui/switch"
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
@@ -74,6 +75,7 @@ interface Client {
         accountNumber: string;
         trxWalletAddress: string;
     };
+    withdrawalDisabled: boolean;
 }
 
 interface Account {
@@ -114,6 +116,68 @@ const ClientsPage = () => {
     const [ibPartners, setIbPartners] = useState<string[]>([])
     const [currentPage, setCurrentPage] = useState(1)
     const [itemsPerPage, setItemsPerPage] = useState(10)
+    const [isWithdrawalDisabledForAll, setIsWithdrawalDisabledForAll] = useState(false);
+
+    // Add handler for individual toggle - CORRECTED VERSION
+    const handleToggleWithdrawal = async (clientId: string, currentStatus: boolean) => {
+        try {
+            const newStatus = !currentStatus; // Calculate new status
+
+            // Optimistically update the UI immediately
+            setClients(prevClients =>
+                prevClients.map(client =>
+                    client.id === clientId
+                        ? { ...client, withdrawalDisabled: newStatus }
+                        : client
+                )
+            );
+
+            // Make API call with the NEW status (what we want to set it to)
+            await clientService.toggleWithdrawal(clientId, newStatus);
+            toast.success(`Withdrawal ${newStatus ? 'disabled' : 'enabled'} successfully`);
+        } catch (error) {
+            // Revert the optimistic update on error
+            setClients(prevClients =>
+                prevClients.map(client =>
+                    client.id === clientId
+                        ? { ...client, withdrawalDisabled: currentStatus }
+                        : client
+                )
+            );
+            console.error("Error toggling withdrawal:", error);
+            toast.error("Failed to toggle withdrawal status");
+        }
+    };
+
+    // Add handler for global toggle - OPTIMIZED VERSION
+    const handleToggleWithdrawalForAll = async () => {
+        const newStatus = !isWithdrawalDisabledForAll;
+        try {
+            // Optimistically update the UI immediately
+            setIsWithdrawalDisabledForAll(newStatus);
+            setClients(prevClients =>
+                prevClients.map(client => ({
+                    ...client,
+                    withdrawalDisabled: newStatus
+                }))
+            );
+
+            // Make API call in background
+            await clientService.toggleWithdrawalForAll(newStatus);
+            toast.success(`Withdrawal ${newStatus ? 'disabled' : 'enabled'} for all users`);
+        } catch (error) {
+            // Revert the optimistic update on error
+            setIsWithdrawalDisabledForAll(!newStatus);
+            setClients(prevClients =>
+                prevClients.map(client => ({
+                    ...client,
+                    withdrawalDisabled: !newStatus
+                }))
+            );
+            console.error("Error toggling withdrawal for all:", error);
+            toast.error("Failed to toggle withdrawal for all users");
+        }
+    };
 
     // Add this function after your state declarations
     const getFullDocumentUrl = (documentPath: string) => {
@@ -821,10 +885,35 @@ const ClientsPage = () => {
 
     return (
         <div className="space-y-6">
+            <style>{`
+            [data-state] {
+                transition: all 0.2s ease-in-out;
+            }
+            button[role="switch"] {
+                transition: background-color 0.2s ease-in-out;
+            }
+            button[role="switch"] span {
+                transition: transform 0.2s ease-in-out;
+            }
+        `}</style>
             <Card>
                 <CardHeader>
-                    <CardTitle>Client List</CardTitle>
-                    <CardDescription>Manage and view all registered clients</CardDescription>
+                    <div className="flex items-center justify-between">
+                        <div>
+                            <CardTitle>Client List</CardTitle>
+                            <CardDescription>Manage and view all registered clients</CardDescription>
+                        </div>
+                        <div className="flex items-center gap-3">
+                            <Label htmlFor="withdrawal-all" className="text-sm">
+                                Disable Withdrawal for All
+                            </Label>
+                            <Switch
+                                id="withdrawal-all"
+                                checked={isWithdrawalDisabledForAll}
+                                onCheckedChange={handleToggleWithdrawalForAll}
+                            />
+                        </div>
+                    </div>
                 </CardHeader>
                 <CardContent>
                     <div className="flex flex-col space-y-4">
@@ -1066,6 +1155,21 @@ const ClientsPage = () => {
                                                 </DropdownMenu>
                                             </div>
 
+                                            {/* Withdrawal Status */}
+                                            <div className="flex items-center justify-between">
+                                                <span className="text-sm text-muted-foreground">Withdrawal</span>
+                                                <div className="flex items-center gap-2">
+                                                    <Switch
+                                                        checked={!client.withdrawalDisabled}  // Keep this - true means enabled
+                                                        onCheckedChange={() => handleToggleWithdrawal(client.id, client.withdrawalDisabled)}
+                                                        disabled={isWithdrawalDisabledForAll}
+                                                    />
+                                                    <span className="text-xs">
+                                                        {client.withdrawalDisabled ? 'Disabled' : 'Enabled'}
+                                                    </span>
+                                                </div>
+                                            </div>
+
                                             {/* Status Row */}
                                             <div className="flex items-center justify-between">
                                                 <div className="flex items-center gap-2">
@@ -1124,6 +1228,7 @@ const ClientsPage = () => {
                                         <TableHead>Country</TableHead>
                                         <TableHead>IB Partner</TableHead>
                                         <TableHead>Status</TableHead>
+                                        <TableHead>Withdrawal</TableHead>
                                         <TableHead>Actions</TableHead>
                                     </TableRow>
                                 </TableHeader>
@@ -1205,6 +1310,18 @@ const ClientsPage = () => {
                                                             Suspended
                                                         </Badge>
                                                     )}
+                                                </TableCell>
+                                                <TableCell>
+                                                    <div className="flex items-center gap-2">
+                                                        <Switch
+                                                            checked={!client.withdrawalDisabled}  // Keep this - true means enabled
+                                                            onCheckedChange={() => handleToggleWithdrawal(client.id, client.withdrawalDisabled)}
+                                                            disabled={isWithdrawalDisabledForAll}
+                                                        />
+                                                        <span className="text-xs text-muted-foreground">
+                                                            {client.withdrawalDisabled ? 'Disabled' : 'Enabled'}
+                                                        </span>
+                                                    </div>
                                                 </TableCell>
                                                 <TableCell>
                                                     <DropdownMenu>
