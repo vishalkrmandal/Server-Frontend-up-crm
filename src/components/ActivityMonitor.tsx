@@ -3,7 +3,7 @@ import { AlertTriangle, Clock } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import AuthService from '@/services/authService';
-
+import sessionConfig from '@/config/sessionConfig';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
@@ -22,9 +22,7 @@ const ActivityMonitor: React.FC<ActivityMonitorProps> = ({
 
     useEffect(() => {
         const checkSession = () => {
-
             if (!AuthService.isAuthenticated()) {
-                // Store the role before session data gets cleared
                 setIsExpired(true);
                 onSessionExpired?.();
                 return;
@@ -32,15 +30,14 @@ const ActivityMonitor: React.FC<ActivityMonitorProps> = ({
 
             const sessionStart = sessionStorage.getItem('sessionStartTime');
             if (sessionStart) {
-                const elapsed = Date.now() - parseInt(sessionStart);
-                const remaining = (15 * 60 * 1000) - elapsed; // 3 minutes
+                const remaining = sessionConfig.getTimeRemaining(parseInt(sessionStart));
                 const remainingMinutes = Math.ceil(remaining / 1000 / 60);
 
-                if (remaining <= 0) {
+                if (sessionConfig.isSessionExpired(remaining)) {
                     setIsExpired(true);
                     setShowWarning(false);
                     onSessionExpired?.();
-                } else if (remaining <= 2 * 60 * 1000) { // 2 minutes warning
+                } else if (sessionConfig.shouldShowWarning(remaining)) {
                     setTimeRemaining(remainingMinutes);
                     setShowWarning(true);
                     setIsExpired(false);
@@ -53,7 +50,7 @@ const ActivityMonitor: React.FC<ActivityMonitorProps> = ({
             }
         };
 
-        const interval = setInterval(checkSession, 10000); // Check every 10 seconds
+        const interval = setInterval(checkSession, sessionConfig.SESSION_CHECK_INTERVAL);
         checkSession();
 
         return () => clearInterval(interval);
@@ -64,9 +61,8 @@ const ActivityMonitor: React.FC<ActivityMonitorProps> = ({
             const response = await AuthService.apiCall(`${API_BASE_URL}/api/sessions/extend`, {
                 method: 'POST'
             });
-            console.log('Extend session response:', response);
+
             if (response.ok) {
-                // Update session start time
                 sessionStorage.setItem('sessionStartTime', Date.now().toString());
                 setShowWarning(false);
                 setTimeRemaining(null);
@@ -87,7 +83,7 @@ const ActivityMonitor: React.FC<ActivityMonitorProps> = ({
                         <Button
                             onClick={() => {
                                 const currentPath = sessionStorage.getItem('currentPath');
-                                let role = 'client'; // default
+                                let role = 'client';
 
                                 if (currentPath) {
                                     if (currentPath.startsWith('/admin/')) {
@@ -97,7 +93,6 @@ const ActivityMonitor: React.FC<ActivityMonitorProps> = ({
                                     } else if (currentPath.startsWith('/agent/')) {
                                         role = 'agent';
                                     }
-                                    // client is already the default
                                 }
 
                                 if (role === 'admin') {
