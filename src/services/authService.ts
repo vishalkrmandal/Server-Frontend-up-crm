@@ -1,8 +1,8 @@
-// FRONTEND\src\services\AuthService.ts
+// src/services/AuthService.ts
+
+import sessionConfig from '@/config/sessionConfig';
 
 interface AuthConfig {
-    JWT_EXPIRY: string;
-    SESSION_TIMEOUT: number;
     ACTIVITY_EVENTS: string[];
     API_BASE_URL: string;
     STORAGE_KEYS: {
@@ -16,8 +16,6 @@ interface AuthConfig {
 }
 
 const authConfig: AuthConfig = {
-    JWT_EXPIRY: '1h',
-    SESSION_TIMEOUT: 15 * 60 * 1000, // 15 minutes
     ACTIVITY_EVENTS: ['keypress', 'click'],
     API_BASE_URL: import.meta.env.VITE_API_URL || 'http://localhost:5000',
     STORAGE_KEYS: {
@@ -30,22 +28,22 @@ const authConfig: AuthConfig = {
     }
 };
 
-// Global state variables to replace class instance variables
+// Global state variables
 let activityTimer: NodeJS.Timeout | null = null;
 let lastActivity: number = Date.now();
 let isActivityListenerActive: boolean = false;
 
-console.log('AuthService initialized with config:', lastActivity);
-console.log('config:', authConfig);
+console.log("lastActivity:", lastActivity);
+console.log('AuthService initialized with session timeout:', sessionConfig.SESSION_TIMEOUT, 'ms');
 
 const createAuthService = () => {
-    // Initialize activity tracking and storage listener
+    // ... (keep init, login, isAuthenticated, hasValidJWT, hasValidSession methods as is)
+
     const init = () => {
         initializeActivityTracking();
         setupStorageListener();
     };
 
-    // Enhanced login method
     const login = async (credentials: any, navigate: any): Promise<void> => {
         try {
             const response = await fetch(`${authConfig.API_BASE_URL}/api/auth/login`, {
@@ -93,7 +91,6 @@ const createAuthService = () => {
         }
     };
 
-    // Check if user is authenticated
     const isAuthenticated = (): boolean => {
         const hasJWT = hasValidJWT();
         const hasSession = hasValidSession();
@@ -116,7 +113,6 @@ const createAuthService = () => {
         return !!(sessionId && sessionToken && authStatus === 'authenticated');
     };
 
-    // Get authentication headers for API calls
     const getAuthHeaders = (): Record<string, string> => {
         const activeRole = getActiveRole();
         const token = activeRole ? localStorage.getItem(`${activeRole}Token`) : null;
@@ -139,7 +135,6 @@ const createAuthService = () => {
         return headers;
     };
 
-    // Enhanced API call method
     const apiCall = async (url: string, options: RequestInit = {}): Promise<Response> => {
         const headers = getAuthHeaders();
 
@@ -149,7 +144,6 @@ const createAuthService = () => {
         });
 
         if (response.status === 401) {
-            // Try to refresh token
             const refreshed = await refreshToken();
             if (!refreshed) {
                 logout();
@@ -157,7 +151,6 @@ const createAuthService = () => {
                 throw new Error('Authentication failed');
             }
 
-            // Retry with new token
             const newHeaders = getAuthHeaders();
             return fetch(url, {
                 ...options,
@@ -165,9 +158,7 @@ const createAuthService = () => {
             });
         }
 
-        // Update activity on successful API call
         updateActivity();
-
         return response;
     };
 
@@ -194,7 +185,7 @@ const createAuthService = () => {
         }
     };
 
-    // Session management
+    // Session management - UPDATED with sessionConfig
     const startSessionManagement = (): void => {
         resetActivityTimer();
     };
@@ -206,7 +197,7 @@ const createAuthService = () => {
 
         activityTimer = setTimeout(() => {
             handleSessionTimeout();
-        }, authConfig.SESSION_TIMEOUT);
+        }, sessionConfig.SESSION_TIMEOUT); // UPDATED: using centralized config
     };
 
     const extendSession = async (): Promise<void> => {
@@ -218,7 +209,6 @@ const createAuthService = () => {
 
             if (response.ok) {
                 resetActivityTimer();
-                // Update session start time to synchronize with ActivityMonitor
                 sessionStorage.setItem('sessionStartTime', Date.now().toString());
             }
         } catch (error) {
@@ -231,14 +221,11 @@ const createAuthService = () => {
         logout(undefined, undefined, 'Session expired due to inactivity');
     };
 
-    // Enhanced logout
     const logout = (role?: string, navigate?: any, reason?: string): void => {
         if (role) {
-            // Logout specific role
             localStorage.removeItem(`${role}Token`);
             localStorage.removeItem(`${role}User`);
         } else {
-            // Logout all roles
             ['client', 'admin', 'agent', 'superadmin'].forEach(r => {
                 localStorage.removeItem(`${r}Token`);
                 localStorage.removeItem(`${r}User`);
@@ -247,10 +234,8 @@ const createAuthService = () => {
             localStorage.removeItem(authConfig.STORAGE_KEYS.LOGIN_TIMESTAMP);
         }
 
-        // Clear session storage
         sessionStorage.clear();
 
-        // Notify other tabs
         localStorage.setItem('logout-event', Date.now().toString());
         localStorage.removeItem('logout-event');
 
@@ -263,16 +248,13 @@ const createAuthService = () => {
         }
 
         if (reason) {
-            // Show logout reason to user
             console.log('Logout reason:', reason);
         }
     };
 
-    // Cross-tab communication
     const setupStorageListener = (): void => {
         window.addEventListener('storage', (e) => {
             if (e.key === 'logout-event') {
-                // Another tab logged out, force logout this tab
                 forceLogout();
             }
         });
@@ -286,7 +268,6 @@ const createAuthService = () => {
         window.location.href = '/login';
     };
 
-    // Token refresh
     const refreshToken = async (): Promise<boolean> => {
         try {
             const refreshTokenValue = localStorage.getItem(authConfig.STORAGE_KEYS.REFRESH_TOKEN);
@@ -313,19 +294,16 @@ const createAuthService = () => {
         }
     };
 
-    // Helper methods for role detection
     const getActiveRole = (): string | null => {
         const roles = ['superadmin', 'admin', 'agent', 'client'];
         const currentPath = window.location.pathname;
 
-        // Determine role from path
         for (const role of roles) {
             if (currentPath.startsWith(`/${role}`) && hasValidTokenForRole(role)) {
                 return role;
             }
         }
 
-        // Fallback to any valid token
         for (const role of roles) {
             if (hasValidTokenForRole(role)) {
                 return role;
@@ -341,7 +319,6 @@ const createAuthService = () => {
         return !!(token && user);
     };
 
-    // Smart redirect handling
     const storeIntendedDestination = (url: string): void => {
         if (validateRedirectUrl(url)) {
             sessionStorage.setItem('intendedDestination', url);
@@ -369,10 +346,8 @@ const createAuthService = () => {
         }
     };
 
-    // Initialize on creation
     init();
 
-    // Return the service object
     return {
         login,
         isAuthenticated,
