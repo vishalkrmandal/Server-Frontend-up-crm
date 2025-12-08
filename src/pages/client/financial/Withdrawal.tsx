@@ -465,6 +465,12 @@ export default function Withdrawal() {
       if (error.response?.data?.hasOpenTrades) {
         setHasOpenTrades(true);
       }
+
+      // Handle pending withdrawal error
+      if (error.response?.data?.hasPendingWithdrawal) {
+        // Optionally add visual feedback for pending withdrawal
+        toast.error("Please wait for your pending withdrawal to be processed before submitting a new request.");
+      }
     } finally {
       setIsSubmitting(false);
     }
