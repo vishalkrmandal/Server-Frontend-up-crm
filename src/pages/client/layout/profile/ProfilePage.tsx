@@ -112,9 +112,9 @@ const ProfilePage = () => {
                 </div>
             ) : (
                 <Tabs defaultValue="personal">
-                    <TabsList className="grid w-full grid-cols-3 mb-8">
+                    <TabsList className="grid w-full grid-cols-2 mb-8">
                         <TabsTrigger value="personal" className="data-[state=active]:bg-card">Personal Info</TabsTrigger>
-                        <TabsTrigger value="account" className="data-[state=active]:bg-card">Account Details</TabsTrigger>
+                        {/* <TabsTrigger value="account" className="data-[state=active]:bg-card">Account Details</TabsTrigger> */}
                         <TabsTrigger value="wallet" className="data-[state=active]:bg-card">Wallet Details</TabsTrigger>
                     </TabsList>
 
