@@ -32,6 +32,8 @@ import {
   UsersRound,
   ChevronDown,
   ChevronRight,
+  Bot,
+  // BarChart,
 
 } from "lucide-react"
 
@@ -123,6 +125,14 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
         { title: "Copier", path: "/client/copy-trading/copier", icon: UsersRound },
         { title: "Terms & Conditions", path: "/client/copy-trading/terms-conditions", icon: UsersRound },
       ],
+    },
+    {
+      title: "BOTX",
+      icon: Bot,
+      submenu: [
+        { title: "Request Botx", path: "/client/botx", icon: Bot },
+        // { title: "Botx Statics", path: "/client/botx-summary", icon: BarChart }
+      ]
     },
 
     {
