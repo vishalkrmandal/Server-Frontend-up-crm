@@ -248,15 +248,82 @@ export default function Withdrawal() {
 
   // Add these functions before the existing handleSubmit function
   const sendOTP = async () => {
-    if (!selectedAccount || !amount || Number(amount) < 1) {
-      toast.error("Please fill all required fields");
+    // 0. Check if withdrawal is disabled for this user
+    if (isWithdrawalDisabled) {
+      toast.error("Withdrawal is temporarily disabled for your account");
+      return;
+    }
+
+    // 1. Check if account is selected
+    if (!selectedAccount) {
+      toast.error("Please select an account");
+      return;
+    }
+
+    // 2. Check if payment method is selected
+    if (!method) {
+      toast.error("Please select a payment method");
+      return;
+    }
+
+    // 3. Validate bank details if bank method selected
+    if (method === "bank") {
+      if (!bankDetails.bankName || !bankDetails.accountHolderName ||
+        !bankDetails.accountNumber || !bankDetails.ifscCode) {
+        toast.error("Please fill all bank details");
+        return;
+      }
+    }
+
+    // 4. Validate e-wallet details if e-wallet method selected
+    if (method === "ewallet") {
+      if (!eWalletType) {
+        toast.error("Please select an e-wallet type");
+        return;
+      }
+      if (!eWalletDetails.walletId) {
+        toast.error("Please enter wallet ID");
+        return;
+      }
+    }
+
+    // 5. Check if amount is entered
+    if (!amount || amount.trim() === "") {
+      toast.error("Please enter withdrawal amount");
+      return;
+    }
+
+    // 6. Check minimum amount
+    if (Number(amount) < 1) {
+      toast.error("Minimum withdrawal amount is $1");
+      return;
+    }
+
+    // 7. Check if amount is a valid number
+    if (isNaN(Number(amount))) {
+      toast.error("Please enter a valid amount");
+      return;
+    }
+
+    // 8. Check withdrawable balance
+    if (withdrawalInfo && Number(amount) > withdrawalInfo.withdrawableBalance) {
+      toast.error(
+        withdrawalInfo.isPrincipalLocked
+          ? "Withdrawal amount exceeds withdrawable balance. Principal is locked."
+          : "Withdrawal amount exceeds available balance"
+      );
+      return;
+    }
+
+    // 9. Check account balance (fallback if withdrawalInfo not loaded)
+    const selectedAccObj = accounts.find(acc => acc._id === selectedAccount);
+    if (selectedAccObj && Number(amount) > selectedAccObj.balance) {
+      toast.error("Withdrawal amount exceeds available balance");
       return;
     }
 
     setIsOtpSending(true);
     try {
-      // const selectedAccObj = accounts.find(acc => acc._id === selectedAccount);
-
       const otpData = {
         accountId: selectedAccount,
         amount: amount,
@@ -265,14 +332,24 @@ export default function Withdrawal() {
         eWalletDetails: method === "ewallet" ? eWalletDetails : undefined
       };
 
-      const response = await axios.post(`${API_BASE_URL}/api/otp/withdrawal/send`, otpData, getAuthHeaders());
+      const response = await axios.post(
+        `${API_BASE_URL}/api/otp/withdrawal/send`,
+        otpData,
+        getAuthHeaders()
+      );
 
       setOtpKey(response.data.otpKey);
       setOtpStep(true);
       startResendTimer();
       toast.success("OTP sent to your email address");
     } catch (error: any) {
-      toast.error(error.response?.data?.message || "Failed to send OTP");
+      // Check if withdrawal was disabled in the error response
+      if (error.response?.data?.withdrawalDisabled) {
+        setIsWithdrawalDisabled(true);
+        toast.error("Withdrawal is temporarily disabled for your account");
+      } else {
+        toast.error(error.response?.data?.message || "Failed to send OTP");
+      }
     } finally {
       setIsOtpSending(false);
     }
@@ -558,12 +635,14 @@ export default function Withdrawal() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+          onClick={() => setIsWithdrawalDisabled(false)}
         >
           <motion.div
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ delay: 0.1 }}
             className="max-w-md w-full mx-4 bg-gradient-to-br from-white to-gray-50 dark:from-gray-900 dark:to-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 p-8"
+            onClick={(e) => e.stopPropagation()}
           >
             <div className="text-center space-y-6">
               {/* Icon */}
@@ -1054,7 +1133,18 @@ export default function Withdrawal() {
                     <Button
                       type="button"
                       onClick={sendOTP}
-                      disabled={isOtpSending || !selectedAccount || !amount || Number(amount) < 1}
+                      disabled={
+                        isWithdrawalDisabled ||  // ← ADD THIS
+                        isOtpSending ||
+                        !selectedAccount ||
+                        !method ||
+                        !amount ||
+                        Number(amount) < 1 ||
+                        (method === "bank" && (!bankDetails.bankName || !bankDetails.accountHolderName ||
+                          !bankDetails.accountNumber || !bankDetails.ifscCode)) ||
+                        (method === "ewallet" && (!eWalletType || !eWalletDetails.walletId)) ||
+                        (withdrawalInfo ? Number(amount) > withdrawalInfo.withdrawableBalance : false)
+                      }
                       className="w-full"
                     >
                       {isOtpSending ? (
