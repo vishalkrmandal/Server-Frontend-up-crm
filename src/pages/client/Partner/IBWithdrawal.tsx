@@ -53,6 +53,7 @@ interface ProfileDetails {
     };
     availableBalance: number;
     hasPendingWithdrawal: boolean;
+    profileIncomplete?: boolean;
 }
 
 interface WithdrawalRequest {
@@ -86,6 +87,7 @@ const IBWithdrawal = () => {
         walletType: '',
         walletAddress: ''
     });
+    const [profileWarning, setProfileWarning] = useState<string | null>(null);
 
     useEffect(() => {
         fetchData();
@@ -126,6 +128,9 @@ const IBWithdrawal = () => {
 
             if (profileResponse.data.success) {
                 setProfile(profileResponse.data.profile);
+                if (profileResponse.data.warning) {
+                    setProfileWarning(profileResponse.data.warning);
+                }
             }
 
             // Fetch withdrawal history
@@ -333,6 +338,20 @@ const IBWithdrawal = () => {
                 </CardContent>
             </Card>
 
+            {/* Profile Incomplete Warning */}
+            {profileWarning && (
+                <Card className="border-l-4 border-l-orange-500">
+                    <CardContent className="pt-6">
+                        <div className="flex items-center gap-2 text-orange-700">
+                            <AlertCircle className="h-5 w-5" />
+                            <p className="font-medium">
+                                {profileWarning}
+                            </p>
+                        </div>
+                    </CardContent>
+                </Card>
+            )}
+
             {/* Pending Withdrawal Warning */}
             {profile?.hasPendingWithdrawal && (
                 <Card className="border-l-4 border-l-yellow-500">
@@ -478,12 +497,19 @@ const IBWithdrawal = () => {
 
                         <Button
                             type="submit"
-                            disabled={submitting || !withdrawalMethod || !amount || profile?.hasPendingWithdrawal}
+                            disabled={
+                                submitting ||
+                                !withdrawalMethod ||
+                                !amount ||
+                                profile?.hasPendingWithdrawal ||
+                                profile?.profileIncomplete // Add this line
+                            }
                             className="w-full"
                         >
                             {submitting ? 'Submitting...' :
                                 profile?.hasPendingWithdrawal ? 'You have a pending withdrawal' :
-                                    'Submit Withdrawal Request'}
+                                    profile?.profileIncomplete ? 'Please complete your profile first' : // Add this line
+                                        'Submit Withdrawal Request'}
                         </Button>
                     </form>
                 </CardContent>
