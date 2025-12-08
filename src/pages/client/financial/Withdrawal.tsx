@@ -91,6 +91,11 @@ export default function Withdrawal() {
     walletId: "",
     type: ""
   });
+  const [withdrawalInfo, setWithdrawalInfo] = useState<{
+    totalDeposits: number;
+    withdrawableBalance: number;
+    isPrincipalLocked: boolean;
+  } | null>(null);
 
   // Get token from localStorage
   const getToken = () => localStorage.getItem("clientToken");
@@ -213,6 +218,32 @@ export default function Withdrawal() {
 
     fetchLastPaymentMethod();
   }, []);
+
+  // Fetch withdrawal info when account is selected
+  useEffect(() => {
+    const fetchWithdrawalInfo = async () => {
+      if (!selectedAccount) return;
+
+      try {
+        const response = await axios.get(
+          `${API_BASE_URL}/api/accounts/${selectedAccount}/withdrawal-info`,
+          getAuthHeaders()
+        );
+
+        if (response.data.success) {
+          setWithdrawalInfo({
+            totalDeposits: response.data.data.totalDeposits,
+            withdrawableBalance: response.data.data.withdrawableBalance,
+            isPrincipalLocked: response.data.data.isPrincipalLocked
+          });
+        }
+      } catch (error) {
+        console.error("Error fetching withdrawal info:", error);
+      }
+    };
+
+    fetchWithdrawalInfo();
+  }, [selectedAccount]);
 
 
   // Add these functions before the existing handleSubmit function
@@ -428,8 +459,13 @@ export default function Withdrawal() {
         return;
       }
 
-      if (Number(amount) > selectedAccObj.balance) {
-        toast.error("Withdrawal amount exceeds available balance");
+      // Replace the balance check with:
+      if (withdrawalInfo && Number(amount) > withdrawalInfo.withdrawableBalance) {
+        toast.error(
+          withdrawalInfo.isPrincipalLocked
+            ? "Withdrawal amount exceeds withdrawable balance. Principal is locked."
+            : "Withdrawal amount exceeds available balance"
+        );
         setIsSubmitting(false);
         return;
       }
@@ -655,13 +691,22 @@ export default function Withdrawal() {
                   </Select>
                 </div>
 
-                {selectedAccountDetails && (
+                {selectedAccountDetails && withdrawalInfo && (
                   <div className="p-4 rounded-lg border mt-4">
                     <h3 className="font-medium mb-2">Selected Account Details</h3>
                     <div className="space-y-1">
                       <p><strong>Account ID:</strong> {selectedAccountDetails.mt5Account}</p>
                       <p><strong>Account Type:</strong> {selectedAccountDetails.accountType}</p>
                       <p><strong>Available Balance:</strong> ${selectedAccountDetails.balance.toFixed(2)}</p>
+                      <p><strong>Total Deposits:</strong> ${withdrawalInfo.totalDeposits.toFixed(2)}</p>
+                      <p className="text-green-600 dark:text-green-400 font-semibold">
+                        <strong>Withdrawable Balance:</strong> ${withdrawalInfo.withdrawableBalance.toFixed(2)}
+                      </p>
+                      {withdrawalInfo.isPrincipalLocked && (
+                        <div className="mt-2 p-2 bg-yellow-50 dark:bg-yellow-900/20 rounded text-xs text-yellow-800 dark:text-yellow-400">
+                          ⚠️ Principal amount is locked. You can only withdraw profits.
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}
@@ -994,8 +1039,10 @@ export default function Withdrawal() {
                   </div>
                   <div className="mt-1 flex justify-between">
                     <p className="text-xs text-muted-foreground">Minimum withdrawal: $1</p>
-                    {selectedAccountDetails && (
-                      <p className="text-xs text-muted-foreground">Available: ${selectedAccountDetails.balance.toFixed(2)}</p>
+                    {withdrawalInfo && (
+                      <p className="text-xs text-green-600 dark:text-green-400 font-medium">
+                        Withdrawable: ${withdrawalInfo.withdrawableBalance.toFixed(2)}
+                      </p>
                     )}
                   </div>
                 </div>

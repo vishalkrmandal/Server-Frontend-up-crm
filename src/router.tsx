@@ -66,6 +66,7 @@ import MasterForm from './pages/client/copy/MasterForm';
 import AdminMaster from './pages/admin/copy/AdminMaster';
 import AdminCopier from './pages/admin/copy/AdminCopier';
 import AdminMasterForm from './pages/admin/copy/AdminMasterForm';
+import PrincipalLockPage from './pages/admin/features/PrincipalLockPage';
 
 const routes: RouteObject[] = [
   // Root and default client login routes
@@ -319,6 +320,10 @@ const routes: RouteObject[] = [
               {
                 path: 'transactions',
                 element: <TransactionsPage />
+              },
+              {
+                path: 'principal-lock',
+                element: <PrincipalLockPage />
               }
             ]
           },
