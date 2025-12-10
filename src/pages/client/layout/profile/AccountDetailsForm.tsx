@@ -24,7 +24,7 @@ const AccountDetailsForm: React.FC<AccountDetailsFormProps> = ({ initialData, se
     const [loading, setLoading] = useState(false);
     const [otpDialogOpen, setOtpDialogOpen] = useState(false);
     const [pendingFormData, setPendingFormData] = useState<any>(null);
-    const [otpVerified, setOtpVerified] = useState(false);
+    const [, setOtpVerified] = useState(false);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
