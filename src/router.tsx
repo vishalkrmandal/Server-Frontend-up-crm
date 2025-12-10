@@ -76,6 +76,7 @@ import AdminBotxManagement from './pages/admin/botx/AdminBotxManagement';
 import AdminBotxSummary from './pages/admin/botx/AdminBotxSummary';
 import BotxSummary from './pages/client/botx/BotxSummary';
 import NotFound from './pages/NotFound';
+import KYCVerificationPage from './pages/admin/features/KYCVerificationPage';
 
 const routes: RouteObject[] = [
   // Root and default client login routes
@@ -341,6 +342,10 @@ const routes: RouteObject[] = [
               {
                 path: 'transactions',
                 element: <TransactionsPage />
+              },
+              {
+                path: 'kyc-verification',
+                element: <KYCVerificationPage />
               }
             ]
           },
@@ -537,9 +542,6 @@ const routes: RouteObject[] = [
     path: "*",
     element: <NotFound />
   }
-
-
-
 ];
 
 export default createBrowserRouter(routes);

@@ -61,6 +61,7 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
         { title: "Deposits", path: "/admin/features/deposits" },
         { title: "Withdrawals", path: "/admin/features/withdrawals" },
         { title: "Transactions", path: "/admin/features/transactions" },
+        { title: "KYC Verification", path: "/admin/features/kyc-verification" },
       ],
     },
     {

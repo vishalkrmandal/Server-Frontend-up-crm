@@ -4,6 +4,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { toast } from 'sonner';
 import axios from 'axios';
+import OTPVerification from './OTPVerification';
 
 interface WalletDetailsFormProps {
     initialData: {
@@ -20,6 +21,9 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 const WalletDetailsForm: React.FC<WalletDetailsFormProps> = ({ initialData, setProfileData }) => {
     const [formData, setFormData] = useState(initialData);
     const [loading, setLoading] = useState(false);
+    const [otpDialogOpen, setOtpDialogOpen] = useState(false);
+    const [pendingFormData, setPendingFormData] = useState<any>(null);
+    const [otpVerified, setOtpVerified] = useState(false);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
@@ -31,6 +35,17 @@ const WalletDetailsForm: React.FC<WalletDetailsFormProps> = ({ initialData, setP
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+
+        // Store form data for OTP verification
+        setPendingFormData(formData);
+
+        // Open OTP dialog
+        setOtpDialogOpen(true);
+    };
+
+    const handleOTPVerified = async () => {
+        if (!pendingFormData) return;
+
         setLoading(true);
 
         try {
@@ -45,7 +60,7 @@ const WalletDetailsForm: React.FC<WalletDetailsFormProps> = ({ initialData, setP
 
             const response = await axios.post(
                 `${API_BASE_URL}/api/profile/wallet-details`,
-                formData,
+                pendingFormData,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`,
@@ -61,8 +76,12 @@ const WalletDetailsForm: React.FC<WalletDetailsFormProps> = ({ initialData, setP
                 // Update the global profile data
                 setProfileData((prev: { walletDetails?: typeof formData }) => ({
                     ...prev,
-                    walletDetails: formData
+                    walletDetails: pendingFormData
                 }));
+
+                // Clear pending data
+                // setPendingFormData(null);
+                setOtpVerified(false);
             }
         } catch (error) {
             toast.error("Failed to update wallet details");
@@ -137,6 +156,15 @@ const WalletDetailsForm: React.FC<WalletDetailsFormProps> = ({ initialData, setP
                     </>
                 ) : 'Update Wallet Details'}
             </Button>
+
+            {/* OTP Verification Dialog */}
+            <OTPVerification
+                open={otpDialogOpen}
+                onOpenChange={setOtpDialogOpen}
+                updateType="walletDetails"
+                formData={pendingFormData}
+                onVerified={handleOTPVerified}
+            />
         </form>
     );
 };

@@ -8,6 +8,7 @@ import { Upload } from "lucide-react";
 import axios from 'axios';
 import { toast } from 'sonner';
 import WebcamCapture from './WebcamCapture';
+import OTPVerification from './OTPVerification';
 
 interface PersonalInfoFormProps {
     initialData: {
@@ -32,6 +33,10 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ initialData, setProfileData }) => {
     const [formData, setFormData] = useState(initialData);
     const [loading, setLoading] = useState(false);
+    const [otpDialogOpen, setOtpDialogOpen] = useState(false);
+    const [pendingFormData, setPendingFormData] = useState<any>(null);
+    const [otpVerified, setOtpVerified] = useState(false);
+
     const [files, setFiles] = useState({
         idDocument: null,
         address1Document: null,
@@ -154,6 +159,63 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ initialData, setPro
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+
+        // Validation
+        const errors: string[] = [];
+
+        // Check if education level is selected
+        if (!formData.educationLevel || formData.educationLevel.trim() === '') {
+            errors.push('Please select your education level');
+        }
+
+        // If education level is 'other', check if otherEducation is provided
+        if (formData.educationLevel === 'other' && (!formData.otherEducation || formData.otherEducation.trim() === '')) {
+            errors.push('Please specify your education level');
+        }
+
+        // Check if employment status is selected
+        if (!formData.isEmployed || formData.isEmployed === '') {
+            errors.push('Please select your employment status');
+        }
+
+        // Check if at least one document is uploaded (either existing or new)
+        const hasIdDocument = formData.idDocument || files.idDocument;
+        const hasAddress1 = formData.address1Document || files.address1Document;
+        const hasAddress2 = formData.address2Document || files.address2Document;
+
+        if (!hasIdDocument) {
+            errors.push('Please upload your ID document');
+        }
+
+        if (!hasAddress1) {
+            errors.push('Please upload Address Document 1');
+        }
+
+        if (!hasAddress2) {
+            errors.push('Please upload Address Document 2');
+        }
+
+        // Show validation errors
+        if (errors.length > 0) {
+            errors.forEach(error => toast.error(error));
+            return;
+        }
+
+        // Store form data for OTP verification
+        setPendingFormData({
+            educationLevel: formData.educationLevel,
+            otherEducation: formData.otherEducation || '',
+            isEmployed: formData.isEmployed,
+            files: files
+        });
+
+        // Open OTP dialog
+        setOtpDialogOpen(true);
+    };
+
+    const handleOTPVerified = async () => {
+        if (!pendingFormData) return;
+
         setLoading(true);
 
         try {
@@ -170,24 +232,21 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ initialData, setPro
             const formDataToSubmit = new FormData();
 
             // Add form fields
-            Object.keys(formData).forEach(key => {
-                // Skip the fixed fields that come from the user table
-                if (!['firstname', 'lastname', 'dateofbirth', 'phone', 'email'].includes(key)) {
-                    formDataToSubmit.append(key, formData[key as keyof typeof formData] as string);
-                }
-            });
+            formDataToSubmit.append('educationLevel', pendingFormData.educationLevel);
+            formDataToSubmit.append('otherEducation', pendingFormData.otherEducation || '');
+            formDataToSubmit.append('isEmployed', pendingFormData.isEmployed);
 
             // Add files if they exist
-            if (files.idDocument) {
-                formDataToSubmit.append('idDocument', files.idDocument);
+            if (pendingFormData.files.idDocument) {
+                formDataToSubmit.append('idDocument', pendingFormData.files.idDocument);
             }
 
-            if (files.address1Document) {
-                formDataToSubmit.append('address1Document', files.address1Document);
+            if (pendingFormData.files.address1Document) {
+                formDataToSubmit.append('address1Document', pendingFormData.files.address1Document);
             }
 
-            if (files.address2Document) {
-                formDataToSubmit.append('address2Document', files.address2Document);
+            if (pendingFormData.files.address2Document) {
+                formDataToSubmit.append('address2Document', pendingFormData.files.address2Document);
             }
 
             const response = await axios.post(
@@ -204,7 +263,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ initialData, setPro
             );
 
             if (response.data.success) {
-                toast.success("Personal information updated successfully");
+                toast.success("Personal information updated successfully. Pending KYC verification.");
 
                 // Get the updated document paths from the response
                 const updatedData = response.data.data || {};
@@ -214,29 +273,24 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ initialData, setPro
                     ...prev,
                     personalInfo: {
                         ...formData,
-                        // Update with server paths if available
                         idDocument: updatedData.idDocument || formData.idDocument,
                         address1Document: updatedData.address1Document || formData.address1Document,
                         address2Document: updatedData.address2Document || formData.address2Document
                     }
                 }));
 
-                // For each document field, update the preview state appropriately
+                // Update previews
                 ['idDocument', 'address1Document', 'address2Document'].forEach(field => {
                     if (updatedData[field]) {
                         const path = updatedData[field];
-                        // const isServerPath = path.includes('/') || path.includes('\\');
                         const isPdf = path.toLowerCase().endsWith('.pdf');
 
-                        // For PDF files, store the path in both formData and previews
                         if (isPdf) {
-                            // Update form data with server path
                             setFormData(prev => ({
                                 ...prev,
                                 [field]: path
                             }));
 
-                            // Update preview to ensure PDF view/download buttons appear
                             setPreviews(prev => ({
                                 ...prev,
                                 [field]: path.startsWith('http') ?
@@ -251,36 +305,13 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ initialData, setPro
                                     path :
                                     `${API_BASE_URL.replace('/api', '')}/${formatFilePath(path)}`
                             }));
-                            // Update preview URLs with server paths
-                            if (updatedData.idDocument) {
-                                setPreviews(prev => ({
-                                    ...prev,
-                                    idDocument: updatedData.idDocument.startsWith('http') ?
-                                        updatedData.idDocument :
-                                        `${API_BASE_URL.replace('/api', '')}/${updatedData.idDocument}`
-                                }));
-                            }
-
-                            if (updatedData.address1Document) {
-                                setPreviews(prev => ({
-                                    ...prev,
-                                    address1Document: updatedData.address1Document.startsWith('http') ?
-                                        updatedData.address1Document :
-                                        `${API_BASE_URL.replace('/api', '')}/${updatedData.address1Document}`
-                                }));
-                            }
-
-                            if (updatedData.address2Document) {
-                                setPreviews(prev => ({
-                                    ...prev,
-                                    address2Document: updatedData.address2Document.startsWith('http') ?
-                                        updatedData.address2Document :
-                                        `${API_BASE_URL.replace('/api', '')}/${updatedData.address2Document}`
-                                }));
-                            }
                         }
                     }
                 });
+
+                // Clear pending data
+                setPendingFormData(null);
+                setOtpVerified(false);
             }
         } catch (error) {
             toast.error("Failed to update personal information");
@@ -463,7 +494,9 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ initialData, setPro
 
                 {/* Education Level - Editable */}
                 <div className="space-y-2">
-                    <Label htmlFor="educationLevel">Education Level</Label>
+                    <Label htmlFor="educationLevel">
+                        Education Level <span className="text-red-500">*</span>
+                    </Label>
                     <Select
                         value={formData.educationLevel}
                         onValueChange={(value) => handleSelectChange(value, 'educationLevel')}
@@ -485,7 +518,9 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ initialData, setPro
                 {/* Other Education - Only shown if "Other" is selected */}
                 {formData.educationLevel === 'other' && (
                     <div className="space-y-2">
-                        <Label htmlFor="otherEducation">Please Specify</Label>
+                        <Label htmlFor="otherEducation">
+                            Please Specify <span className="text-red-500">*</span>
+                        </Label>
                         <Input
                             id="otherEducation"
                             name="otherEducation"
@@ -499,7 +534,9 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ initialData, setPro
 
                 {/* Employment Status - Editable */}
                 <div className="space-y-2">
-                    <Label>Employment Status</Label>
+                    <Label>
+                        Employment Status <span className="text-red-500">*</span>
+                    </Label>
                     <RadioGroup
                         value={formData.isEmployed}
                         onValueChange={(value) => handleSelectChange(value, 'isEmployed')}
@@ -523,7 +560,9 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ initialData, setPro
 
                     {/* ID Document Upload - Enhanced with camera and preview */}
                     <div className="space-y-2 p-4 border rounded-lg bg-card shadow-md">
-                        <Label htmlFor="idDocument">ID Document (Image/PDF)</Label>
+                        <Label htmlFor="idDocument">
+                            ID Document (Image/PDF) <span className="text-red-500">*</span>
+                        </Label>
 
                         <div className="flex flex-col sm:flex-row gap-2">
                             {/* Hidden file input */}
@@ -599,7 +638,9 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ initialData, setPro
 
                     {/* Address1 Document Upload - Enhanced with camera and preview */}
                     <div className="space-y-2 p-4 border rounded-lg bg-card shadow-md">
-                        <Label htmlFor="address1Document">Address 1 Document (Image/PDF)</Label>
+                        <Label htmlFor="address1Document">
+                            Address 1 Document (Image/PDF) <span className="text-red-500">*</span>
+                        </Label>
                         <div className="flex flex-col sm:flex-row gap-2">
                             {/* Hidden file input */}
                             <Input
@@ -675,7 +716,10 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ initialData, setPro
 
                     {/* Address2 Document Upload - Enhanced with camera and preview */}
                     <div className="space-y-2 p-4 border rounded-lg bg-card shadow-md">
-                        <Label htmlFor="address2Document">Address 2 Document (Image/PDF)</Label>
+                        <Label htmlFor="address2Document">
+                            Address 2 Document (Image/PDF) <span className="text-red-500">*</span>
+                        </Label>
+
 
                         <div className="flex flex-col sm:flex-row gap-2">
                             {/* Hidden file input */}
@@ -765,6 +809,15 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ initialData, setPro
                     </>
                 ) : 'Update Personal Information'}
             </Button>
+
+            {/* OTP Verification Dialog */}
+            <OTPVerification
+                open={otpDialogOpen}
+                onOpenChange={setOtpDialogOpen}
+                updateType="personalInfo"
+                formData={pendingFormData}
+                onVerified={handleOTPVerified}
+            />
         </form>
     );
 };
