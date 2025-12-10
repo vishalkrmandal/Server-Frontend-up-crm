@@ -35,7 +35,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ initialData, setPro
     const [loading, setLoading] = useState(false);
     const [otpDialogOpen, setOtpDialogOpen] = useState(false);
     const [pendingFormData, setPendingFormData] = useState<any>(null);
-    const [otpVerified, setOtpVerified] = useState(false);
+    const [, setOtpVerified] = useState(false);
 
     const [files, setFiles] = useState({
         idDocument: null,
