@@ -4,6 +4,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import axios from 'axios';
 import { toast } from 'sonner';
+import OTPVerification from './OTPVerification';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
@@ -21,6 +22,9 @@ interface AccountDetailsFormProps {
 const AccountDetailsForm: React.FC<AccountDetailsFormProps> = ({ initialData, setProfileData }) => {
     const [formData, setFormData] = useState(initialData);
     const [loading, setLoading] = useState(false);
+    const [otpDialogOpen, setOtpDialogOpen] = useState(false);
+    const [pendingFormData, setPendingFormData] = useState<any>(null);
+    const [otpVerified, setOtpVerified] = useState(false);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
@@ -32,6 +36,50 @@ const AccountDetailsForm: React.FC<AccountDetailsFormProps> = ({ initialData, se
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+
+        // Validation
+        const errors: string[] = [];
+
+        // Validate bank name
+        if (!formData.bankName || formData.bankName.trim() === '') {
+            errors.push('Please enter the bank name');
+        }
+
+        // Validate account holder name
+        if (!formData.accountHolderName || formData.accountHolderName.trim() === '') {
+            errors.push('Please enter the account holder name');
+        }
+
+        // Validate account number
+        if (!formData.accountNumber || formData.accountNumber.trim() === '') {
+            errors.push('Please enter the account number');
+        } else if (formData.accountNumber.length < 8) {
+            errors.push('Account number must be at least 8 characters');
+        }
+
+        // Validate IFSC/SWIFT code
+        if (!formData.ifscSwiftCode || formData.ifscSwiftCode.trim() === '') {
+            errors.push('Please enter the IFSC/SWIFT code');
+        } else if (formData.ifscSwiftCode.length < 8) {
+            errors.push('IFSC/SWIFT code must be at least 8 characters');
+        }
+
+        // Show validation errors
+        if (errors.length > 0) {
+            errors.forEach(error => toast.error(error));
+            return;
+        }
+
+        // Store form data for OTP verification
+        setPendingFormData(formData);
+
+        // Open OTP dialog
+        setOtpDialogOpen(true);
+    };
+
+    const handleOTPVerified = async () => {
+        if (!pendingFormData) return;
+
         setLoading(true);
 
         try {
@@ -46,7 +94,7 @@ const AccountDetailsForm: React.FC<AccountDetailsFormProps> = ({ initialData, se
 
             const response = await axios.post(
                 `${API_BASE_URL}/api/profile/account-details`,
-                formData,
+                pendingFormData,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`,
@@ -62,8 +110,12 @@ const AccountDetailsForm: React.FC<AccountDetailsFormProps> = ({ initialData, se
                 // Update the global profile data
                 setProfileData((prev: { bankDetails?: typeof formData }) => ({
                     ...prev,
-                    bankDetails: formData
+                    bankDetails: pendingFormData
                 }));
+
+                // Clear pending data
+                // setPendingFormData(null);
+                setOtpVerified(false);
             }
         } catch (error) {
             toast.error("Failed to update account details");
@@ -142,6 +194,15 @@ const AccountDetailsForm: React.FC<AccountDetailsFormProps> = ({ initialData, se
                     </>
                 ) : 'Update Account Details'}
             </Button>
+
+            {/* OTP Verification Dialog */}
+            <OTPVerification
+                open={otpDialogOpen}
+                onOpenChange={setOtpDialogOpen}
+                updateType="accountDetails"
+                formData={pendingFormData}
+                onVerified={handleOTPVerified}
+            />
         </form>
     );
 };

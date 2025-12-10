@@ -60,6 +60,7 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
         { title: "Withdrawals", path: "/admin/features/withdrawals" },
         { title: "Transactions", path: "/admin/features/transactions" },
         { title: "Principal Lock", path: "/admin/features/principal-lock" },
+        { title: "KYC Verification", path: "/admin/features/kyc-verification" },
       ],
     },
     {
