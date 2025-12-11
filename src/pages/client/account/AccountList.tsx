@@ -621,7 +621,7 @@ export default function AccountList() {
                     <div className="relative">
                       <input
                         type={passwordDialog.showNewInvestorPwd ? "text" : "password"}
-                        className={`w-full rounded-md border px-3 py-2 pr-10 text-sm ${passwordDialog.newInvestorPwd && passwordDialog.investorPwdErrors.length > 0
+                        className={`bg-background w-full rounded-md border px-3 py-2 pr-10 text-sm ${passwordDialog.newInvestorPwd && passwordDialog.investorPwdErrors.length > 0
                           ? 'border-red-500 focus:border-red-500'
                           : 'border-input'
                           }`}
@@ -683,7 +683,7 @@ export default function AccountList() {
                     <div className="relative">
                       <input
                         type={passwordDialog.showConfirmInvestorPwd ? "text" : "password"}
-                        className={`w-full rounded-md border px-3 py-2 pr-10 text-sm ${passwordDialog.confirmInvestorPwd && passwordDialog.newInvestorPwd !== passwordDialog.confirmInvestorPwd
+                        className={`bg-background w-full rounded-md border px-3 py-2 pr-10 text-sm ${passwordDialog.confirmInvestorPwd && passwordDialog.newInvestorPwd !== passwordDialog.confirmInvestorPwd
                           ? 'border-red-500 focus:border-red-500'
                           : 'border-input'
                           }`}
@@ -756,7 +756,7 @@ export default function AccountList() {
                     <div className="relative">
                       <input
                         type={passwordDialog.showNewMasterPwd ? "text" : "password"}
-                        className={`w-full rounded-md border px-3 py-2 pr-10 text-sm ${passwordDialog.newMasterPwd && passwordDialog.masterPwdErrors.length > 0
+                        className={`bg-background w-full rounded-md border px-3 py-2 pr-10 text-sm ${passwordDialog.newMasterPwd && passwordDialog.masterPwdErrors.length > 0
                           ? 'border-red-500 focus:border-red-500'
                           : 'border-input'
                           }`}
@@ -818,7 +818,7 @@ export default function AccountList() {
                     <div className="relative">
                       <input
                         type={passwordDialog.showConfirmMasterPwd ? "text" : "password"}
-                        className={`w-full rounded-md border px-3 py-2 pr-10 text-sm ${passwordDialog.confirmMasterPwd && passwordDialog.newMasterPwd !== passwordDialog.confirmMasterPwd
+                        className={`bg-background w-full rounded-md border px-3 py-2 pr-10 text-sm ${passwordDialog.confirmMasterPwd && passwordDialog.newMasterPwd !== passwordDialog.confirmMasterPwd
                           ? 'border-red-500 focus:border-red-500'
                           : 'border-input'
                           }`}
