@@ -79,6 +79,13 @@ export default function PaymentMethod() {
     const [baseSearchTerm, setBaseSearchTerm] = useState("");
     const [targetSearchTerm, setTargetSearchTerm] = useState("");
 
+    const [isOtpDialogOpen, setIsOtpDialogOpen] = useState(false)
+    const [otpKey, setOtpKey] = useState<string | null>(null)
+    const [otp, setOtp] = useState('')
+    const [otpExpiresIn, setOtpExpiresIn] = useState(300)
+    const [pendingPaymentData, setPendingPaymentData] = useState<any>(null)
+    const [isOtpLoading, setIsOtpLoading] = useState(false)
+
 
     useEffect(() => {
         fetchPaymentMethods()
@@ -124,52 +131,140 @@ export default function PaymentMethod() {
     }
     const handleSave = async () => {
         try {
+            setIsOtpLoading(true)
+
+            // First, request OTP
             const token = localStorage.getItem('adminToken')
 
-            // Create FormData to handle both text data and file upload
+            // Prepare the data that will be saved
             const formData = new FormData();
-
-            // Add all current method properties to FormData
             Object.keys(currentMethod).forEach(key => {
                 if (currentMethod[key] !== null && currentMethod[key] !== undefined) {
                     formData.append(key, currentMethod[key]);
                 }
             });
-
-            // Add QR code file if exists
             if (qrFile) {
                 formData.append('qrCode', qrFile);
             }
 
-            if (dialogMode === "update") {
-                await axios.put(`${API_BASE_URL}/api/payment-methods/${currentMethod._id}`, formData, {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                        'Content-Type': 'multipart/form-data',
-                        'X-Session-ID': sessionId || '',
-                        'X-Session-Token': sessionToken || ''
-                    }
-                })
-            } else {
-                await axios.post(`${API_BASE_URL}/api/payment-methods`, formData, {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                        'Content-Type': 'multipart/form-data',
-                        'X-Session-ID': sessionId || '',
-                        'X-Session-Token': sessionToken || ''
-                    }
-                })
-            }
+            // Store pending data
+            setPendingPaymentData({
+                formData,
+                mode: dialogMode,
+                methodId: currentMethod._id
+            })
 
-            fetchPaymentMethods()
+            // Send OTP
+            const otpResponse = await axios.post(`${API_BASE_URL}/api/otp/payment-method/send`, {
+                updateType: dialogMode === "update" ? "update" : "add",
+                paymentMethod: currentMethod.type,
+                accountDetails: currentMethod.accountNumber || currentMethod.walletAddress
+            }, {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'X-Session-ID': sessionId || '',
+                    'X-Session-Token': sessionToken || ''
+                }
+            })
+
+            setOtpKey(otpResponse.data.otpKey)
+            setOtpExpiresIn(otpResponse.data.expiresIn)
             setIsDialogOpen(false)
-            setQrFile(null) // Reset QR file state
-            toast.success(dialogMode === "update"
-                ? "Payment method updated"
-                : "Payment method added"
-            )
+            setIsOtpDialogOpen(true)
+            toast.success("OTP sent to your email")
+
         } catch (error) {
-            toast.error("Failed to save payment method")
+            toast.error("Failed to send OTP")
+        } finally {
+            setIsOtpLoading(false)
+        }
+    }
+
+    const handleOtpVerification = async () => {
+        try {
+            setIsOtpLoading(true)
+            const token = localStorage.getItem('adminToken')
+
+            // Verify OTP
+            const verifyResponse = await axios.post(`${API_BASE_URL}/api/otp/payment-method/verify`, {
+                otpKey,
+                otp
+            }, {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'X-Session-ID': sessionId || '',
+                    'X-Session-Token': sessionToken || ''
+                }
+            })
+
+            if (verifyResponse.data.success) {
+                // OTP verified, now save the payment method
+                if (pendingPaymentData.mode === "update") {
+                    await axios.put(
+                        `${API_BASE_URL}/api/payment-methods/${pendingPaymentData.methodId}`,
+                        pendingPaymentData.formData,
+                        {
+                            headers: {
+                                Authorization: `Bearer ${token}`,
+                                'Content-Type': 'multipart/form-data',
+                                'X-Session-ID': sessionId || '',
+                                'X-Session-Token': sessionToken || ''
+                            }
+                        }
+                    )
+                } else {
+                    await axios.post(
+                        `${API_BASE_URL}/api/payment-methods`,
+                        pendingPaymentData.formData,
+                        {
+                            headers: {
+                                Authorization: `Bearer ${token}`,
+                                'Content-Type': 'multipart/form-data',
+                                'X-Session-ID': sessionId || '',
+                                'X-Session-Token': sessionToken || ''
+                            }
+                        }
+                    )
+                }
+
+                fetchPaymentMethods()
+                setIsOtpDialogOpen(false)
+                setOtp('')
+                setQrFile(null)
+                setPendingPaymentData(null)
+                toast.success(pendingPaymentData.mode === "update"
+                    ? "Payment method updated successfully"
+                    : "Payment method added successfully"
+                )
+            }
+        } catch (error: any) {
+            toast.error(error.response?.data?.message || "Invalid OTP")
+        } finally {
+            setIsOtpLoading(false)
+        }
+    }
+
+    const handleResendOtp = async () => {
+        try {
+            setIsOtpLoading(true)
+            const token = localStorage.getItem('adminToken')
+
+            const response = await axios.post(`${API_BASE_URL}/api/otp/payment-method/resend`, {
+                otpKey
+            }, {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'X-Session-ID': sessionId || '',
+                    'X-Session-Token': sessionToken || ''
+                }
+            })
+
+            setOtpExpiresIn(response.data.expiresIn)
+            toast.success("New OTP sent to your email")
+        } catch (error) {
+            toast.error("Failed to resend OTP")
+        } finally {
+            setIsOtpLoading(false)
         }
     }
 
@@ -820,11 +915,29 @@ export default function PaymentMethod() {
                             </Tabs>
 
                             <DialogFooter>
-                                <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
+                                <Button
+                                    variant="outline"
+                                    onClick={() => {
+                                        setIsDialogOpen(false)
+                                        setQrFile(null)
+                                        setQrPreview(null)
+                                    }}
+                                    disabled={isOtpLoading}
+                                >
                                     Cancel
                                 </Button>
-                                <Button onClick={handleSave}>
-                                    Save
+                                <Button
+                                    onClick={handleSave}
+                                    disabled={isOtpLoading}
+                                >
+                                    {isOtpLoading ? (
+                                        <>
+                                            <span className="mr-2">Sending OTP...</span>
+                                            <span className="animate-spin">⏳</span>
+                                        </>
+                                    ) : (
+                                        'Save'
+                                    )}
                                 </Button>
                             </DialogFooter>
                         </DialogContent>
@@ -847,6 +960,60 @@ export default function PaymentMethod() {
                                     Delete
                                 </Button>
                             </DialogFooter>
+                        </DialogContent>
+                    </Dialog>
+
+                    {/* OTP Verification Dialog */}
+                    <Dialog open={isOtpDialogOpen} onOpenChange={setIsOtpDialogOpen}>
+                        <DialogContent className="max-w-md">
+                            <DialogHeader>
+                                <DialogTitle>🔐 OTP Verification</DialogTitle>
+                                <DialogDescription>
+                                    Enter the OTP sent to your email to verify this payment method {pendingPaymentData?.mode === "update" ? "update" : "addition"}.
+                                </DialogDescription>
+                            </DialogHeader>
+
+                            <div className="space-y-4">
+                                <div className="space-y-2">
+                                    <Label>Enter OTP</Label>
+                                    <Input
+                                        value={otp}
+                                        onChange={(e) => setOtp(e.target.value)}
+                                        placeholder="Enter 6-digit OTP"
+                                        maxLength={6}
+                                        className="text-center text-2xl tracking-widest"
+                                        disabled={isOtpLoading}
+                                    />
+                                    <p className="text-sm text-muted-foreground text-center">
+                                        OTP expires in {Math.floor(otpExpiresIn / 60)}:{String(otpExpiresIn % 60).padStart(2, '0')}
+                                    </p>
+                                </div>
+
+                                <div className="flex gap-2">
+                                    <Button
+                                        variant="outline"
+                                        onClick={handleResendOtp}
+                                        className="flex-1"
+                                        disabled={isOtpLoading}
+                                    >
+                                        {isOtpLoading ? 'Sending...' : 'Resend OTP'}
+                                    </Button>
+                                    <Button
+                                        onClick={handleOtpVerification}
+                                        disabled={otp.length !== 6 || isOtpLoading}
+                                        className="flex-1"
+                                    >
+                                        {isOtpLoading ? (
+                                            <>
+                                                <span className="mr-2">Verifying...</span>
+                                                <span className="animate-spin">⏳</span>
+                                            </>
+                                        ) : (
+                                            'Verify & Save'
+                                        )}
+                                    </Button>
+                                </div>
+                            </div>
                         </DialogContent>
                     </Dialog>
 

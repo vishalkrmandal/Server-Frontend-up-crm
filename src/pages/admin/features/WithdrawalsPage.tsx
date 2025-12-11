@@ -34,18 +34,18 @@ import {
     DialogTitle,
     // DialogTrigger,
 } from "@/components/ui/dialog"
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    // AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
-import { Textarea } from "@/components/ui/textarea"
+// import {
+//     AlertDialog,
+//     AlertDialogAction,
+//     AlertDialogCancel,
+//     AlertDialogContent,
+//     AlertDialogDescription,
+//     AlertDialogFooter,
+//     AlertDialogHeader,
+//     AlertDialogTitle,
+//     // AlertDialogTrigger,
+// } from "@/components/ui/alert-dialog"
+// import { Textarea } from "@/components/ui/textarea"
 import withdrawalService from "@/pages/admin/features/WithdrawalService"
 import { ArrowUp, ArrowDown } from "lucide-react"
 import { toast } from "sonner"
@@ -86,7 +86,19 @@ interface Withdrawal {
     remarks?: string;
     approvedDate?: string;
     rejectedDate?: string;
+    paymentProof?: {
+        utrNumber?: string;
+        paymentDate?: string;
+        proofDocument?: {
+            filename: string;
+            fileType: string;
+            fileUrl: string;
+            uploadedAt: string;
+        };
+    };
 }
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 
 const WithdrawalsPage = () => {
     const [withdrawals, setWithdrawals] = useState<Withdrawal[]>([])
@@ -117,6 +129,14 @@ const WithdrawalsPage = () => {
 
     const [currentPage, setCurrentPage] = useState(1)
     const [itemsPerPage, setItemsPerPage] = useState(10)
+    // Add this after your existing useState declarations (around line 71)
+    const [processingWithdrawals, setProcessingWithdrawals] = useState<Set<string>>(new Set())
+
+    const [approvalDialogOpen, setApprovalDialogOpen] = useState(false)
+    const [utrNumber, setUtrNumber] = useState("")
+    const [paymentDate, setPaymentDate] = useState("")
+    const [proofDocument, setProofDocument] = useState<File | null>(null)
+    const [filePreview, setFilePreview] = useState<string | null>(null)
 
 
     useEffect(() => {
@@ -274,15 +294,77 @@ const WithdrawalsPage = () => {
         }
     }
 
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0]
+        if (file) {
+            // Validate file type
+            const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'application/pdf']
+            if (!validTypes.includes(file.type)) {
+                toast.error('Only images (JPEG, PNG, GIF) and PDF files are allowed')
+                return
+            }
+
+            // Validate file size (5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                toast.error('File size must be less than 5MB')
+                return
+            }
+
+            setProofDocument(file)
+
+            // Create preview for images
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader()
+                reader.onloadend = () => {
+                    setFilePreview(reader.result as string)
+                }
+                reader.readAsDataURL(file)
+            } else {
+                setFilePreview(null)
+            }
+        }
+    }
+
+    const handleRemoveFile = () => {
+        setProofDocument(null)
+        setFilePreview(null)
+    }
+
+    const resetApprovalForm = () => {
+        setUtrNumber("")
+        setPaymentDate("")
+        setProofDocument(null)
+        setFilePreview(null)
+        setSelectedWithdrawal(null)
+    }
+
     // Update the handleApprove function
     const handleApprove = async (withdrawalId: string) => {
+        if (!utrNumber.trim()) {
+            toast.error('UTR number is required')
+            return
+        }
+        if (!paymentDate) {
+            toast.error('Payment date is required')
+            return
+        }
+        // if (!proofDocument) {
+        //     toast.error('Payment proof document is required')
+        //     return
+        // }
+
         try {
+            setProcessingWithdrawals(prev => new Set(prev).add(withdrawalId))
             setIsApproving(true)
+
             await withdrawalService.approveWithdrawal(withdrawalId, {
-                remarks: approvalRemarks
+                remarks: approvalRemarks,
+                utrNumber,
+                paymentDate,
+                // proofDocument
             })
 
-            // Update only the specific withdrawal in the state instead of refetching all
             setWithdrawals(prev =>
                 prev.map(w =>
                     w._id === withdrawalId
@@ -291,13 +373,20 @@ const WithdrawalsPage = () => {
                 )
             )
 
-            // Show success message
+            setApprovalDialogOpen(false)
+            resetApprovalForm()
             toast.success('Withdrawal approved successfully')
         } catch (error) {
+            const err = error as any;
             console.error('Error approving withdrawal:', error)
-            toast.error('Failed to approve withdrawal')
+            toast.error('Failed to approve withdrawal: ' + (err.response?.data?.message || ''))
         } finally {
             setIsApproving(false)
+            setProcessingWithdrawals(prev => {
+                const newSet = new Set(prev)
+                newSet.delete(withdrawalId)
+                return newSet
+            })
         }
     }
 
@@ -308,6 +397,7 @@ const WithdrawalsPage = () => {
         }
 
         try {
+            setProcessingWithdrawals(prev => new Set(prev).add(withdrawalId))
             setIsRejecting(true)
             await withdrawalService.rejectWithdrawal(withdrawalId, {
                 remarks: rejectRemarks
@@ -332,6 +422,11 @@ const WithdrawalsPage = () => {
             toast.error('Failed to reject withdrawal')
         } finally {
             setIsRejecting(false)
+            setProcessingWithdrawals(prev => {
+                const newSet = new Set(prev)
+                newSet.delete(withdrawalId)
+                return newSet
+            })
         }
     }
 
@@ -415,7 +510,7 @@ const WithdrawalsPage = () => {
                                     </div>
                                     <div>
                                         <p className="text-sm font-medium">Wallet ID</p>
-                                        <p className="text-sm text-gray-600">{eWalletDetails.walletId}</p>
+                                        <p className="text-sm text-gray-600 break-all">{eWalletDetails.walletId}</p>
                                     </div>
 
                                 </div>
@@ -434,106 +529,148 @@ const WithdrawalsPage = () => {
 
         return (
             <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
-                <DialogContent className="max-w-2xl">
+                <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
-                        <DialogTitle>Withdrawal Details</DialogTitle>
-                        <DialogDescription>
+                        <DialogTitle className="text-lg">Withdrawal Details</DialogTitle>
+                        <DialogDescription className="text-sm">
                             Complete information for withdrawal #{withdrawal._id}
                         </DialogDescription>
                     </DialogHeader>
-                    <div className="space-y-4">
-                        <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-3">
+                        {/* User & Account Details */}
+                        <div className="grid grid-cols-2 gap-3 text-xs">
                             <div>
-                                <p className="text-sm font-medium">User Name</p>
-                                <p className="text-sm text-gray-600">{`${withdrawal.user.firstname} ${withdrawal.user.lastname}`}</p>
+                                <p className="font-medium text-gray-700">User Name</p>
+                                <p className="text-gray-600">{`${withdrawal.user.firstname} ${withdrawal.user.lastname}`}</p>
                             </div>
                             <div>
-                                <p className="text-sm font-medium">Email</p>
-                                <p className="text-sm text-gray-600">{withdrawal.user.email}</p>
+                                <p className="font-medium text-gray-700">Email</p>
+                                <p className="text-gray-600 truncate">{withdrawal.user.email}</p>
                             </div>
                             <div>
-                                <p className="text-sm font-medium">Mt5Account</p>
-                                <p className="text-sm text-gray-600">{withdrawal.account.mt5Account}</p>
-                            </div>
-                            {/* <div>
-                                <p className="text-sm font-medium">Balance</p>
-                                <p className="text-sm text-gray-600">${withdrawal.account.balance.toLocaleString()}</p>
-                            </div> */}
-                            <div>
-                                <p className="text-sm font-medium">Withdrawal Amount</p>
-                                <p className="text-sm text-gray-600">${withdrawal.amount.toLocaleString()}</p>
+                                <p className="font-medium text-gray-700">Mt5Account</p>
+                                <p className="text-gray-600">{withdrawal.account.mt5Account}</p>
                             </div>
                             <div>
-                                <p className="text-sm font-medium">Plan Type</p>
-                                <p className="text-sm text-gray-600">{withdrawal.account.accountType}</p>
+                                <p className="font-medium text-gray-700">Withdrawal Amount</p>
+                                <p className="text-gray-600 font-semibold">${withdrawal.amount.toLocaleString()}</p>
                             </div>
                             <div>
-                                <p className="text-sm font-medium">Payment Method</p>
-                                <p className="text-sm text-gray-600">{withdrawal.paymentMethod.toUpperCase()}</p>
+                                <p className="font-medium text-gray-700">Plan Type</p>
+                                <p className="text-gray-600">{withdrawal.account.accountType}</p>
                             </div>
                             <div>
-                                <p className="text-sm font-medium">Status</p>
+                                <p className="font-medium text-gray-700">Payment Method</p>
+                                <p className="text-gray-600">{withdrawal.paymentMethod.toUpperCase()}</p>
+                            </div>
+                            <div>
+                                <p className="font-medium text-gray-700">Status</p>
                                 {getStatusBadge(withdrawal.status)}
                             </div>
                             <div>
-                                <p className="text-sm font-medium">Requested Date</p>
-                                <p className="text-sm text-gray-600">{formatDate(withdrawal.requestedDate)}</p>
+                                <p className="font-medium text-gray-700">Requested Date</p>
+                                <p className="text-gray-600">{formatDate(withdrawal.requestedDate)}</p>
                             </div>
                             {withdrawal.approvedDate && (
                                 <div>
-                                    <p className="text-sm font-medium">Approved Date</p>
-                                    <p className="text-sm text-gray-600">{formatDate(withdrawal.approvedDate)}</p>
+                                    <p className="font-medium text-gray-700">Approved Date</p>
+                                    <p className="text-gray-600">{formatDate(withdrawal.approvedDate)}</p>
                                 </div>
                             )}
                             {withdrawal.rejectedDate && (
                                 <div>
-                                    <p className="text-sm font-medium">Rejected Date</p>
-                                    <p className="text-sm text-gray-600">{formatDate(withdrawal.rejectedDate)}</p>
+                                    <p className="font-medium text-gray-700">Rejected Date</p>
+                                    <p className="text-gray-600">{formatDate(withdrawal.rejectedDate)}</p>
                                 </div>
                             )}
                             {withdrawal.remarks && (
                                 <div className="col-span-2">
-                                    <p className="text-sm font-medium">Remarks</p>
-                                    <p className="text-sm text-gray-600">{withdrawal.remarks}</p>
+                                    <p className="font-medium text-gray-700">Remarks</p>
+                                    <p className="text-gray-600">{withdrawal.remarks}</p>
                                 </div>
                             )}
                         </div>
 
-                        <div className="border-t pt-4">
-                            <h4 className="font-medium mb-2">Payment Details</h4>
+                        {/* Payment Proof Section - NEW */}
+                        {withdrawal.paymentProof && withdrawal.status === 'Approved' && (
+                            <div className="border-t pt-3">
+                                <h4 className="font-semibold text-sm mb-2">Payment Proof</h4>
+                                <div className="grid grid-cols-2 gap-3 text-xs">
+                                    {withdrawal.paymentProof.utrNumber && (
+                                        <div>
+                                            <p className="font-medium text-gray-700">UTR Number</p>
+                                            <p className="text-gray-600">{withdrawal.paymentProof.utrNumber}</p>
+                                        </div>
+                                    )}
+                                    {withdrawal.paymentProof.paymentDate && (
+                                        <div>
+                                            <p className="font-medium text-gray-700">Payment Date</p>
+                                            <p className="text-gray-600">{formatDate(withdrawal.paymentProof.paymentDate)}</p>
+                                        </div>
+                                    )}
+                                    {withdrawal.paymentProof.proofDocument && (
+                                        <div className="col-span-2">
+                                            <p className="font-medium text-gray-700 mb-1">Proof Document</p>
+                                            <div className="flex items-center gap-2 p-2 bg-gray-50 rounded border">
+                                                <FileText className="h-4 w-4 text-gray-500" />
+                                                <div className="flex-1 min-w-0">
+                                                    <p className="text-gray-600 truncate text-xs">
+                                                        {withdrawal.paymentProof.proofDocument.filename}
+                                                    </p>
+                                                    <p className="text-gray-500 text-[10px]">
+                                                        {withdrawal.paymentProof.proofDocument.fileType}
+                                                    </p>
+                                                </div>
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    className="h-7 text-xs"
+                                                    onClick={() => window.open(`${API_URL}${withdrawal.paymentProof?.proofDocument?.fileUrl}`, '_blank')}
+                                                >
+                                                    View
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Payment Details Section */}
+                        <div className="border-t pt-3">
+                            <h4 className="font-semibold text-sm mb-2">Payment Details</h4>
                             {withdrawal.paymentMethod === 'bank' && withdrawal.bankDetails ? (
-                                <div className="grid grid-cols-2 gap-4">
+                                <div className="grid grid-cols-2 gap-3 text-xs">
                                     <div>
-                                        <p className="text-sm font-medium">Bank Name</p>
-                                        <p className="text-sm text-gray-600">{withdrawal.bankDetails.bankName}</p>
+                                        <p className="font-medium text-gray-700">Bank Name</p>
+                                        <p className="text-gray-600">{withdrawal.bankDetails.bankName}</p>
                                     </div>
                                     <div>
-                                        <p className="text-sm font-medium">Account Holder Name</p>
-                                        <p className="text-sm text-gray-600">{withdrawal.bankDetails.accountHolderName}</p>
+                                        <p className="font-medium text-gray-700">Account Holder Name</p>
+                                        <p className="text-gray-600">{withdrawal.bankDetails.accountHolderName}</p>
                                     </div>
                                     <div>
-                                        <p className="text-sm font-medium">Account Number</p>
-                                        <p className="text-sm text-gray-600">{withdrawal.bankDetails.accountNumber}</p>
+                                        <p className="font-medium text-gray-700">Account Number</p>
+                                        <p className="text-gray-600">{withdrawal.bankDetails.accountNumber}</p>
                                     </div>
                                     <div>
-                                        <p className="text-sm font-medium">IFSC Code</p>
-                                        <p className="text-sm text-gray-600">{withdrawal.bankDetails.ifscCode}</p>
+                                        <p className="font-medium text-gray-700">IFSC Code</p>
+                                        <p className="text-gray-600">{withdrawal.bankDetails.ifscCode}</p>
                                     </div>
                                 </div>
                             ) : withdrawal.eWalletDetails ? (
-                                <div className="grid grid-cols-2 gap-4">
+                                <div className="grid grid-cols-2 gap-3 text-xs">
                                     <div>
-                                        <p className="text-sm font-medium">Wallet Type</p>
-                                        <p className="text-sm text-gray-600">{withdrawal.eWalletDetails.type.toUpperCase()}</p>
+                                        <p className="font-medium text-gray-700">Wallet Type</p>
+                                        <p className="text-gray-600">{withdrawal.eWalletDetails.type.toUpperCase()}</p>
                                     </div>
                                     <div>
-                                        <p className="text-sm font-medium">Wallet ID</p>
-                                        <p className="text-sm text-gray-600">{withdrawal.eWalletDetails.walletId}</p>
+                                        <p className="font-medium text-gray-700">Wallet ID</p>
+                                        <p className="text-gray-600">{withdrawal.eWalletDetails.walletId}</p>
                                     </div>
-
                                 </div>
                             ) : (
-                                <p className="text-sm text-gray-600">No payment details available</p>
+                                <p className="text-gray-600 text-xs">No payment details available</p>
                             )}
                         </div>
                     </div>
@@ -919,9 +1056,10 @@ const WithdrawalsPage = () => {
                                                                             className="text-green-600"
                                                                             onClick={() => {
                                                                                 setSelectedWithdrawal(withdrawal)
-                                                                                handleApprove(withdrawal._id)
+                                                                                setApprovalDialogOpen(true)  // ✅ CORRECT
                                                                             }}
-                                                                            disabled={isApproving}
+                                                                            disabled={processingWithdrawals.has(withdrawal._id)}
+
                                                                         >
                                                                             {isApproving ? (
                                                                                 <>Loading...</>
@@ -999,12 +1137,12 @@ const WithdrawalsPage = () => {
                                                                             className="text-green-600"
                                                                             onClick={() => {
                                                                                 setSelectedWithdrawal(withdrawal)
-                                                                                handleApprove(withdrawal._id)
+                                                                                setApprovalDialogOpen(true)  // ✅ CORRECT - This opens the dialog
                                                                             }}
-                                                                            disabled={isApproving}
+                                                                            disabled={processingWithdrawals.has(withdrawal._id)}
                                                                         >
-                                                                            {isApproving ? (
-                                                                                <>Loading...</>
+                                                                            {processingWithdrawals.has(withdrawal._id) ? (
+                                                                                <>Processing...</>
                                                                             ) : (
                                                                                 <>
                                                                                     <ThumbsUp className="mr-2 h-4 w-4" />
@@ -1018,7 +1156,7 @@ const WithdrawalsPage = () => {
                                                                                 setSelectedWithdrawal(withdrawal)
                                                                                 setRejectDialogOpen(true)
                                                                             }}
-                                                                            disabled={isRejecting}
+                                                                            disabled={processingWithdrawals.has(withdrawal._id)}
                                                                         >
                                                                             <ThumbsDown className="mr-2 h-4 w-4" />
                                                                             Reject
@@ -1224,34 +1362,196 @@ const WithdrawalsPage = () => {
             {/* Full Details Dialog */}
             <DetailsDialog withdrawal={selectedWithdrawal} />
 
-            {/* Reject Dialog */}
-            <AlertDialog open={rejectDialogOpen} onOpenChange={setRejectDialogOpen}>
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>Reject Withdrawal</AlertDialogTitle>
-                        <AlertDialogDescription>
-                            Please provide a reason for rejecting this withdrawal. This will be recorded in the system.
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <div className="my-4">
-                        <Textarea
-                            placeholder="Enter rejection reason (required)"
-                            value={rejectRemarks}
-                            onChange={(e) => setRejectRemarks(e.target.value)}
-                            className="min-h-[100px]"
-                        />
+
+            {/* Approve Dialog */}
+            {approvalDialogOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center">
+                    {/* Backdrop */}
+                    <div
+                        className="fixed inset-0 bg-black/50 backdrop-blur-sm"
+                        onClick={() => {
+                            setApprovalDialogOpen(false)
+                            resetApprovalForm()
+                        }}
+                    />
+                    {/* Dialog */}
+                    <div className="fixed left-[50%] top-[50%] z-50 translate-x-[-50%] translate-y-[-50%] w-full max-w-md animate-in fade-in zoom-in-95 px-4">
+                        <div className="bg-card rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
+                            {/* Header */}
+                            <div className="p-6 pb-4 border-b border-gray-200 dark:border-gray-700">
+                                <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                                    Approve Withdrawal
+                                </h2>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                                    Enter payment proof details to approve this withdrawal
+                                </p>
+                            </div>
+                            {/* Content */}
+                            <div className="p-6 space-y-4">
+                                {/* UTR Number */}
+                                <div>
+                                    <label className="text-sm font-medium text-gray-900 dark:text-gray-100 block mb-1">
+                                        UTR/Transaction Number *
+                                    </label>
+                                    <input
+                                        type="text"
+                                        placeholder="Enter UTR or transaction number"
+                                        value={utrNumber}
+                                        onChange={(e) => setUtrNumber(e.target.value)}
+                                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-background text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 focus:border-transparent"
+                                    />
+                                </div>
+                                {/* Payment Date */}
+                                <div>
+                                    <label className="text-sm font-medium text-gray-900 dark:text-gray-100 block mb-1">
+                                        Payment Date & Time *
+                                    </label>
+                                    <input
+                                        type="datetime-local"
+                                        value={paymentDate}
+                                        onChange={(e) => setPaymentDate(e.target.value)}
+                                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-background text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 focus:border-transparent"
+                                    />
+                                </div>
+                                {/* File Upload */}
+                                <div>
+                                    <label className="text-sm font-medium text-gray-900 dark:text-gray-100 block mb-1">
+                                        Payment Proof (Image/PDF) (optional)
+                                    </label>
+                                    {!proofDocument ? (
+                                        <div>
+                                            <input
+                                                type="file"
+                                                accept="image/*,.pdf"
+                                                onChange={handleFileChange}
+                                                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-background text-gray-900 dark:text-gray-100 file:mr-4 file:py-1 file:px-3 file:rounded file:border-0 file:text-sm file:font-medium file:bg-blue-50 dark:file:bg-blue-900/30 file:text-blue-700 dark:file:text-blue-400 hover:file:bg-blue-100 dark:hover:file:bg-blue-900/50 file:cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400"
+                                            />
+                                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                                Max size: 5MB. Formats: JPEG, PNG, GIF, PDF
+                                            </p>
+                                        </div>
+                                    ) : (
+                                        <div className="p-3 border border-gray-300 dark:border-gray-600 rounded-md bg-gray-50 dark:bg-gray-700/50">
+                                            <div className="flex items-center justify-between">
+                                                <div className="flex items-center gap-2 flex-1 min-w-0">
+                                                    {filePreview ? (
+                                                        <img
+                                                            src={filePreview}
+                                                            alt="Preview"
+                                                            className="h-10 w-10 object-cover rounded border border-gray-200 dark:border-gray-600"
+                                                        />
+                                                    ) : (
+                                                        <FileText className="h-10 w-10 text-gray-400 dark:text-gray-500" />
+                                                    )}
+                                                    <div className="flex-1 min-w-0">
+                                                        <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+                                                            {proofDocument.name}
+                                                        </p>
+                                                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                                                            {(proofDocument.size / 1024).toFixed(2)} KB
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                <button
+                                                    onClick={handleRemoveFile}
+                                                    className="h-8 w-8 flex items-center justify-center rounded hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-400 flex-shrink-0 transition-colors"
+                                                >
+                                                    <X className="h-4 w-4" />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                            {/* Footer */}
+                            <div className="p-6 pt-4 border-t border-gray-200 dark:border-gray-700 flex justify-end gap-2">
+                                <button
+                                    onClick={() => {
+                                        setApprovalDialogOpen(false)
+                                        resetApprovalForm()
+                                    }}
+                                    disabled={isApproving}
+                                    className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-background border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={() => selectedWithdrawal && handleApprove(selectedWithdrawal._id)}
+                                    disabled={!utrNumber.trim() || !paymentDate || isApproving}
+                                    className="px-4 py-2 text-sm font-medium text-white bg-blue-600 dark:bg-blue-500 rounded-md hover:bg-blue-700 dark:hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                >
+                                    {isApproving ? 'Processing...' : 'Submit & Approve'}
+                                </button>
+                            </div>
+                        </div>
                     </div>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel onClick={() => setRejectRemarks("")}>Cancel</AlertDialogCancel>
-                        <AlertDialogAction
-                            onClick={() => selectedWithdrawal && handleReject(selectedWithdrawal._id)}
-                            disabled={!rejectRemarks.trim() || isRejecting}
+                </div>
+            )}
+
+            {/* Reject Dialog */}
+            {rejectDialogOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center">
+                    {/* Backdrop */}
+                    <div
+                        className="fixed inset-0 bg-black/50 dark:bg-black/70 backdrop-blur-sm"
+                        onClick={() => {
+                            setRejectDialogOpen(false)
+                            setRejectRemarks("")
+                        }}
+                    />
+                    {/* Dialog Content */}
+                    <div className="relative bg-card rounded-lg shadow-lg w-full max-w-md mx-4 p-6 z-50">
+                        {/* Close Button */}
+                        <button
+                            onClick={() => {
+                                setRejectDialogOpen(false)
+                                setRejectRemarks("")
+                            }}
+                            className="absolute right-4 top-4 rounded-sm opacity-70 hover:opacity-100 transition-opacity text-gray-500 dark:text-gray-400"
                         >
-                            {isRejecting ? 'Processing...' : 'Reject Withdrawal'}
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+                            <X className="h-4 w-4" />
+                        </button>
+                        {/* Header */}
+                        <div className="mb-4">
+                            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+                                Reject Withdrawal
+                            </h2>
+                            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                                Please provide a reason for rejecting this withdrawal. This will be recorded in the system.
+                            </p>
+                        </div>
+                        {/* Textarea */}
+                        <div className="my-4">
+                            <textarea
+                                placeholder="Enter rejection reason (required)"
+                                value={rejectRemarks}
+                                onChange={(e) => setRejectRemarks(e.target.value)}
+                                className="w-full min-h-[100px] px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none bg-background text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500"
+                            />
+                        </div>
+                        {/* Footer Buttons */}
+                        <div className="flex justify-end gap-3 mt-6">
+                            <button
+                                onClick={() => {
+                                    setRejectDialogOpen(false)
+                                    setRejectRemarks("")
+                                }}
+                                className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors text-gray-700 dark:text-gray-300"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={() => selectedWithdrawal && handleReject(selectedWithdrawal._id)}
+                                disabled={!rejectRemarks.trim() || isRejecting}
+                                className="px-4 py-2 bg-red-600 dark:bg-red-700 text-white rounded-md hover:bg-red-700 dark:hover:bg-red-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                            >
+                                {isRejecting ? 'Processing...' : 'Reject Withdrawal'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
         </div>
     )
 }
