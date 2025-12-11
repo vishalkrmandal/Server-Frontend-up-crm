@@ -313,16 +313,26 @@ export default function TierBusinessDashboard() {
                 <CardContent>
                     <div className="flex flex-wrap justify-center gap-2 mb-6">
                         {availableTiers.map((tierInfo) => (
+                            //                             <button
+                            //     key={tierInfo.tier}
+                            //     onClick={() => setSelectedTier(tierInfo.tier)}
+                            //     className={`px-6 py-2 rounded-md font-medium transition-colors ${selectedTier === tierInfo.tier
+                            //         ? 'bg-orange-500 text-white'
+                            //         : tierInfo.hasData
+                            //             ? 'bg-orange-100 dark:bg-orange-900 text-orange-700 dark:text-orange-300 hover:bg-orange-200 dark:hover:bg-orange-800'
+                            //             : 'bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'
+                            //         }`}
+                            //     disabled={!tierInfo.hasData && tierInfo.tier !== 1}
+                            // >
+                            //     Tier {tierInfo.tier}
+                            // </button>
                             <button
                                 key={tierInfo.tier}
                                 onClick={() => setSelectedTier(tierInfo.tier)}
                                 className={`px-6 py-2 rounded-md font-medium transition-colors ${selectedTier === tierInfo.tier
                                     ? 'bg-orange-500 text-white'
-                                    : tierInfo.hasData
-                                        ? 'bg-orange-100 dark:bg-orange-900 text-orange-700 dark:text-orange-300 hover:bg-orange-200 dark:hover:bg-orange-800'
-                                        : 'bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'
+                                    : 'bg-orange-100 dark:bg-orange-900 text-orange-700 dark:text-orange-300 hover:bg-orange-200 dark:hover:bg-orange-800'
                                     }`}
-                                disabled={!tierInfo.hasData && tierInfo.tier !== 1}
                             >
                                 Tier {tierInfo.tier}
                             </button>

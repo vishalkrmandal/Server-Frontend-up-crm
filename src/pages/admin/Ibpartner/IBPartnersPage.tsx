@@ -390,8 +390,8 @@ const IBPartnersPage = () => {
                         <DialogTitle>{isEditMode ? "Edit IB Configuration" : "Add New IB Configuration"}</DialogTitle>
                         <DialogDescription>
                             {isEditMode
-                                ? "Update the bonus amount for this level."
-                                : "Add a new level and bonus amount for the selected group."}
+                                ? "Update configuration. Note: Threshold balance applies to all groups for this level."
+                                : "Add a new level and bonus amount. Note: Threshold balance applies to all groups for this level."}
                         </DialogDescription>
                     </DialogHeader>
                     <div className="grid gap-4 py-4">
