@@ -41,6 +41,7 @@ interface Deposit {
   createdAt: string;
   amount: number;
   status: string;
+  transactionId?: string;
   paymentMethod?: PaymentMethod;
   paymentType?: string;
   account?: Account;
@@ -369,13 +370,16 @@ export default function Deposit() {
     }
   };
 
-  // Format date for display
+  // Format date for display with time
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
+    return date.toLocaleString('en-US', {
       year: 'numeric',
       month: 'short',
-      day: 'numeric'
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
     });
   };
 
@@ -868,20 +872,61 @@ export default function Deposit() {
                 )}
               </div>
 
-              <Button
-                type="submit"
-                className="w-full bg-green-500 hover:bg-green-400 disabled:bg-green-300 disabled:opacity-100 disabled:pointer-events-auto disabled:cursor-not-allowed text-white"
-                disabled={
-                  isSubmitting ||
-                  !selectedAccount ||
-                  !amount ||
-                  !transactionId ||
-                  !selectedMethod ||
-                  !proofFile
-                }
-              >
-                {isSubmitting ? "Processing..." : "Submit Deposit Request"}
-              </Button>
+              <div className="space-y-3">
+                {/* Validation Messages */}
+                {(!selectedMethod || !selectedPaymentType) && (
+                  <div className="text-sm text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 p-3 rounded-md border border-amber-200 dark:border-amber-800">
+                    ⚠️ Please select a payment method in Step 1
+                  </div>
+                )}
+
+                {selectedMethod && !selectedAccount && (
+                  <div className="text-sm text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 p-3 rounded-md border border-amber-200 dark:border-amber-800">
+                    ⚠️ Please select an account
+                  </div>
+                )}
+
+                {selectedMethod && selectedAccount && (!amount || parseFloat(amount) <= 0) && (
+                  <div className="text-sm text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 p-3 rounded-md border border-amber-200 dark:border-amber-800">
+                    ⚠️ Please enter a valid amount
+                  </div>
+                )}
+
+                {selectedMethod && selectedAccount && amount && parseFloat(amount) > 0 && !transactionId && (
+                  <div className="text-sm text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 p-3 rounded-md border border-amber-200 dark:border-amber-800">
+                    ⚠️ Please enter transaction ID
+                  </div>
+                )}
+
+                {selectedMethod && selectedAccount && amount && parseFloat(amount) > 0 && transactionId && !proofFile && (
+                  <div className="text-sm text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 p-3 rounded-md border border-amber-200 dark:border-amber-800">
+                    ⚠️ Please upload proof of payment
+                  </div>
+                )}
+
+                <Button
+                  type="submit"
+                  className="w-full bg-green-500 hover:bg-green-400 disabled:bg-green-300 disabled:opacity-100 disabled:pointer-events-auto disabled:cursor-not-allowed text-white"
+                  disabled={
+                    isSubmitting ||
+                    !selectedAccount ||
+                    !amount ||
+                    parseFloat(amount) <= 0 ||
+                    !transactionId ||
+                    !selectedMethod ||
+                    !proofFile
+                  }
+                >
+                  {isSubmitting ? (
+                    <span className="flex items-center justify-center">
+                      <Loader className="h-4 w-4 animate-spin mr-2" />
+                      Processing...
+                    </span>
+                  ) : (
+                    "Submit Deposit Request"
+                  )}
+                </Button>
+              </div>
             </form>
           </motion.div>
         </AnimatePresence>
@@ -895,28 +940,48 @@ export default function Deposit() {
               <Loader className="h-8 w-8 animate-spin text-muted-foreground" />
             </div>
           ) : (
-            <table className="w-full">
-              <thead>
+            <table className="w-full border-collapse">
+              <thead className="bg-muted/50">
                 <tr className="border-b">
-                  <th className="pb-2 text-left font-medium">Account</th>
-                  <th className="pb-2 text-left font-medium">Method</th>
-                  <th className="pb-2 text-left font-medium">Amount</th>
-                  <th className="pb-2 text-left font-medium">Date</th>
-                  <th className="pb-2 text-left font-medium">Status</th>
+                  <th className="pb-3 pt-3 px-4 text-left font-semibold text-sm">Account</th>
+                  <th className="pb-3 pt-3 px-4 text-left font-semibold text-sm">Payment Method</th>
+                  <th className="pb-3 pt-3 px-4 text-left font-semibold text-sm">Transaction ID</th>
+                  <th className="pb-3 pt-3 px-4 text-right font-semibold text-sm">Amount</th>
+                  <th className="pb-3 pt-3 px-4 text-left font-semibold text-sm">Date</th>
+                  <th className="pb-3 pt-3 px-4 text-center font-semibold text-sm">Status</th>
                 </tr>
               </thead>
               <tbody>
                 {deposits.length > 0 ? (
                   deposits.map((deposit) => (
-                    <tr key={deposit._id} className="border-b last:border-0">
-                      <td className="py-3 text-sm">{deposit.account?.mt5Account}</td>
-                      <td className="py-3 text-sm">
-                        {deposit.paymentMethod?.type || deposit.paymentType}
+                    <tr key={deposit._id} className="border-b last:border-0 hover:bg-muted/30 transition-colors">
+                      <td className="py-4 px-4">
+                        <div className="flex flex-col">
+                          <span className="text-sm font-medium">{deposit.account?.mt5Account}</span>
+                          <span className="text-xs text-muted-foreground">{deposit.account?.accountType}</span>
+                        </div>
                       </td>
-                      <td className="py-3 text-sm">${deposit.amount.toFixed(2)}</td>
-                      <td className="py-3 text-sm">{formatDate(deposit.createdAt)}</td>
-                      <td className="py-3 text-sm">
-                        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${getStatusBadgeClass(deposit.status)}`}>
+                      <td className="py-4 px-4">
+                        <div className="flex flex-col">
+                          <span className="text-sm font-medium">
+                            {deposit.paymentMethod?.walletName || deposit.paymentMethod?.bankName || deposit.paymentType}
+                          </span>
+                          <span className="text-xs text-muted-foreground">{deposit.paymentMethod?.type}</span>
+                        </div>
+                      </td>
+                      <td className="py-4 px-4">
+                        <code className="text-sm bg-muted px-2 py-1 rounded font-mono">
+                          {deposit.transactionId}
+                        </code>
+                      </td>
+                      <td className="py-4 px-4 text-right">
+                        <span className="text-sm font-semibold">${deposit.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                      </td>
+                      <td className="py-4 px-4 text-sm text-muted-foreground">
+                        {formatDate(deposit.createdAt)}
+                      </td>
+                      <td className="py-4 px-4 text-center">
+                        <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-medium ${getStatusBadgeClass(deposit.status)}`}>
                           {deposit.status}
                         </span>
                       </td>
@@ -924,7 +989,7 @@ export default function Deposit() {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={5} className="py-4 text-center text-muted-foreground">
+                    <td colSpan={6} className="py-8 text-center text-muted-foreground">
                       No deposit history found
                     </td>
                   </tr>
