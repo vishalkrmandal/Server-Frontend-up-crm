@@ -55,8 +55,6 @@ interface TierInfo {
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
-
-
 export default function TierBusinessDashboard() {
     const [selectedTier, setSelectedTier] = useState(1);
     const [summary, setSummary] = useState<TierSummary | null>(null);
@@ -146,7 +144,6 @@ export default function TierBusinessDashboard() {
         }
     };
 
-
     const fetchTierData = async (tier: number) => {
         setLoading(true);
         try {
@@ -173,7 +170,6 @@ export default function TierBusinessDashboard() {
         }
     };
 
-
     const formatCurrency = (value: number) => {
         return new Intl.NumberFormat('en-US', {
             style: 'currency',
@@ -193,13 +189,13 @@ export default function TierBusinessDashboard() {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-6">
+        <div className="min-h-screen bg-background p-6">
             {/* Header Section */}
             <div className="mb-8">
-                <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+                <h1 className="text-3xl font-bold text-foreground mb-2">
                     Total Business Generated for Tier {selectedTier}
                 </h1>
-                <p className="text-gray-600 dark:text-gray-400">
+                <p className="text-muted-foreground">
                     Tier-{selectedTier} Sum: {summary ? formatCurrency(summary.tierSum) : '$0.00'}
                     {summary && summary.thresholds && summary.thresholds.length > 0 ? (
                         summary.thresholds.map((threshold, idx) => (
@@ -220,12 +216,12 @@ export default function TierBusinessDashboard() {
 
             {/* Summary Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-8">
-                <Card className="bg-white dark:bg-gray-800">
+                <Card className="bg-card border">
                     <CardContent className="p-4">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-xs text-gray-600 dark:text-gray-400">Total MT5 Balance</p>
-                                <p className="text-lg font-bold text-gray-900 dark:text-white">
+                                <p className="text-xs text-muted-foreground">Total MT5 Balance</p>
+                                <p className="text-lg font-bold text-foreground">
                                     {summary ? formatCurrency(summary.totalMT5Balance) : '$0.00'}
                                 </p>
                             </div>
@@ -234,12 +230,12 @@ export default function TierBusinessDashboard() {
                     </CardContent>
                 </Card>
 
-                <Card className="bg-white dark:bg-gray-800">
+                <Card className="bg-card border">
                     <CardContent className="p-4">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-xs text-gray-600 dark:text-gray-400">Total Deposit</p>
-                                <p className="text-lg font-bold text-gray-900 dark:text-white">
+                                <p className="text-xs text-muted-foreground">Total Deposit</p>
+                                <p className="text-lg font-bold text-foreground">
                                     {summary ? formatCurrency(summary.totalDeposit) : '$0.00'}
                                 </p>
                             </div>
@@ -248,12 +244,12 @@ export default function TierBusinessDashboard() {
                     </CardContent>
                 </Card>
 
-                <Card className="bg-white dark:bg-gray-800">
+                <Card className="bg-card border">
                     <CardContent className="p-4">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-xs text-gray-600 dark:text-gray-400">Total Withdraw</p>
-                                <p className="text-lg font-bold text-gray-900 dark:text-white">
+                                <p className="text-xs text-muted-foreground">Total Withdraw</p>
+                                <p className="text-lg font-bold text-foreground">
                                     {summary ? formatCurrency(summary.totalWithdraw) : '$0.00'}
                                 </p>
                             </div>
@@ -262,12 +258,12 @@ export default function TierBusinessDashboard() {
                     </CardContent>
                 </Card>
 
-                <Card className="bg-white dark:bg-gray-800">
+                <Card className="bg-card border">
                     <CardContent className="p-4">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-xs text-gray-600 dark:text-gray-400">Total Volume Traded</p>
-                                <p className="text-lg font-bold text-gray-900 dark:text-white">
+                                <p className="text-xs text-muted-foreground">Total Volume Traded</p>
+                                <p className="text-lg font-bold text-foreground">
                                     {summary ? (summary.totalVolumeTraded || 0).toFixed(2) : '0.00'}
                                 </p>
                             </div>
@@ -276,12 +272,12 @@ export default function TierBusinessDashboard() {
                     </CardContent>
                 </Card>
 
-                <Card className="bg-white dark:bg-gray-800">
+                <Card className="bg-card border">
                     <CardContent className="p-4">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-xs text-gray-600 dark:text-gray-400">Total Rebates</p>
-                                <p className="text-lg font-bold text-gray-900 dark:text-white">
+                                <p className="text-xs text-muted-foreground">Total Rebates</p>
+                                <p className="text-lg font-bold text-foreground">
                                     {summary ? formatCurrency(summary.totalRebates) : '$0.00'}
                                 </p>
                             </div>
@@ -290,12 +286,12 @@ export default function TierBusinessDashboard() {
                     </CardContent>
                 </Card>
 
-                <Card className="bg-white dark:bg-gray-800">
+                <Card className="bg-card border">
                     <CardContent className="p-4">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-xs text-gray-600 dark:text-gray-400">Total Clients</p>
-                                <p className="text-lg font-bold text-gray-900 dark:text-white">
+                                <p className="text-xs text-muted-foreground">Total Clients</p>
+                                <p className="text-lg font-bold text-foreground">
                                     {summary ? summary.totalClients : 0}
                                 </p>
                             </div>
@@ -306,9 +302,9 @@ export default function TierBusinessDashboard() {
             </div>
 
             {/* Tier Tabs */}
-            <Card className="mb-6 bg-white dark:bg-gray-800">
+            <Card className="mb-6 bg-card border shadow-sm">
                 <CardHeader>
-                    <CardTitle className="text-center text-gray-900 dark:text-white">Client List</CardTitle>
+                    <CardTitle className="text-center text-foreground">Client List</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <div className="flex flex-wrap justify-center gap-2 mb-6">
@@ -342,44 +338,44 @@ export default function TierBusinessDashboard() {
                     {/* Client Table */}
                     {loading ? (
                         <div className="text-center py-12">
-                            <p className="text-gray-600 dark:text-gray-400">Loading tier data...</p>
+                            <p className="text-muted-foreground">Loading tier data...</p>
                         </div>
                     ) : clients.length > 0 ? (
                         <div className="overflow-x-auto">
                             <table className="w-full">
-                                <thead className="bg-gray-100 dark:bg-gray-700">
+                                <thead className="bg-muted">
                                     <tr>
-                                        <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700 dark:text-gray-300">Name / Email</th>
-                                        <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700 dark:text-gray-300">MT5 Accounts</th>
-                                        <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700 dark:text-gray-300">Total Balance</th>
-                                        <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700 dark:text-gray-300">Deposit</th>
-                                        <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700 dark:text-gray-300">Withdraw</th>
-                                        <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700 dark:text-gray-300">Vol Trade</th>
-                                        <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700 dark:text-gray-300">Rebate</th>
-                                        <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700 dark:text-gray-300">Reg Date</th>
-                                        <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700 dark:text-gray-300">Actions</th>
+                                        <th className="px-4 py-3 text-left text-sm font-semibold text-foreground">Name / Email</th>
+                                        <th className="px-4 py-3 text-left text-sm font-semibold text-foreground">MT5 Accounts</th>
+                                        <th className="px-4 py-3 text-left text-sm font-semibold text-foreground">Total Balance</th>
+                                        <th className="px-4 py-3 text-left text-sm font-semibold text-foreground">Deposit</th>
+                                        <th className="px-4 py-3 text-left text-sm font-semibold text-foreground">Withdraw</th>
+                                        <th className="px-4 py-3 text-left text-sm font-semibold text-foreground">Vol Trade</th>
+                                        <th className="px-4 py-3 text-left text-sm font-semibold text-foreground">Rebate</th>
+                                        <th className="px-4 py-3 text-left text-sm font-semibold text-foreground">Reg Date</th>
+                                        <th className="px-4 py-3 text-left text-sm font-semibold text-foreground">Actions</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+                                <tbody className="divide-y divide-border">
                                     {clients.map((client, index) => (
                                         <>
                                             {/* Main Row */}
-                                            <tr key={index} className="hover:bg-gray-50 dark:hover:bg-gray-750">
+                                            <tr key={index} className="hover:bg-accent">
                                                 <td className="px-4 py-3 text-sm">
                                                     <div className="flex flex-col">
-                                                        <span className="font-semibold text-gray-900 dark:text-white">{client.name}</span>
-                                                        <span className="text-xs text-gray-600 dark:text-gray-400">{client.email}</span>
+                                                        <span className="font-semibold text-foreground">{client.name}</span>
+                                                        <span className="text-xs text-muted-foreground">{client.email}</span>
                                                     </div>
                                                 </td>
-                                                <td className="px-4 py-3 text-sm text-gray-900 dark:text-white">
+                                                <td className="px-4 py-3 text-sm text-foreground">
                                                     {client.accountCount} Account{client.accountCount !== 1 ? 's' : ''}
                                                 </td>
-                                                <td className="px-4 py-3 text-sm text-gray-900 dark:text-white">{formatCurrency(client.totalBalance)}</td>
-                                                <td className="px-4 py-3 text-sm text-gray-900 dark:text-white">{formatCurrency(client.deposit)}</td>
-                                                <td className="px-4 py-3 text-sm text-gray-900 dark:text-white">{formatCurrency(client.withdraw)}</td>
-                                                <td className="px-4 py-3 text-sm text-gray-900 dark:text-white">{(client.volumeTraded || 0).toFixed(2)}</td>
-                                                <td className="px-4 py-3 text-sm text-gray-900 dark:text-white">{formatCurrency(client.rebate)}</td>
-                                                <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">{formatDate(client.regDate)}</td>
+                                                <td className="px-4 py-3 text-sm text-foreground">{formatCurrency(client.totalBalance)}</td>
+                                                <td className="px-4 py-3 text-sm text-foreground">{formatCurrency(client.deposit)}</td>
+                                                <td className="px-4 py-3 text-sm text-foreground">{formatCurrency(client.withdraw)}</td>
+                                                <td className="px-4 py-3 text-sm text-foreground">{(client.volumeTraded || 0).toFixed(2)}</td>
+                                                <td className="px-4 py-3 text-sm text-foreground">{formatCurrency(client.rebate)}</td>
+                                                <td className="px-4 py-3 text-sm text-muted-foreground">{formatDate(client.regDate)}</td>
                                                 <td className="px-4 py-3">
                                                     <button
                                                         onClick={() => toggleRow(index)}
@@ -392,32 +388,32 @@ export default function TierBusinessDashboard() {
 
                                             {/* Expanded Row - MT5 Accounts Details */}
                                             {expandedRows.has(index) && (
-                                                <tr key={`${index}-expanded`} className="bg-gray-50 dark:bg-gray-800">
+                                                <tr key={`${index}-expanded`} className="bg-muted/50">
                                                     <td colSpan={9} className="px-4 py-4">
                                                         <div className="ml-8">
-                                                            <h4 className="font-semibold text-gray-900 dark:text-white mb-3">MT5 Accounts Details</h4>
+                                                            <h4 className="font-semibold text-foreground mb-3">MT5 Accounts Details</h4>
                                                             <div className="overflow-x-auto">
-                                                                <table className="w-full border border-gray-200 dark:border-gray-700 rounded-lg">
-                                                                    <thead className="bg-gray-100 dark:bg-gray-700">
+                                                                <table className="w-full border border-border rounded-lg">
+                                                                    <thead className="bg-muted">
                                                                         <tr>
-                                                                            <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 dark:text-gray-300">Trading Account</th>
-                                                                            <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 dark:text-gray-300">Account Type</th>
-                                                                            <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 dark:text-gray-300">Balance</th>
-                                                                            <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 dark:text-gray-300">Equity</th>
-                                                                            <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 dark:text-gray-300">Status</th>
+                                                                            <th className="px-3 py-2 text-left text-xs font-semibold text-foreground">Trading Account</th>
+                                                                            <th className="px-3 py-2 text-left text-xs font-semibold text-foreground">Account Type</th>
+                                                                            <th className="px-3 py-2 text-left text-xs font-semibold text-foreground">Balance</th>
+                                                                            <th className="px-3 py-2 text-left text-xs font-semibold text-foreground">Equity</th>
+                                                                            <th className="px-3 py-2 text-left text-xs font-semibold text-foreground">Status</th>
                                                                         </tr>
                                                                     </thead>
-                                                                    <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+                                                                    <tbody className="divide-y divide-border">
                                                                         {client.accounts.map((account, accIndex) => (
-                                                                            <tr key={accIndex} className="hover:bg-gray-100 dark:hover:bg-gray-750">
-                                                                                <td className="px-3 py-2 text-xs text-gray-900 dark:text-white font-mono">{account.mt5Account}</td>
-                                                                                <td className="px-3 py-2 text-xs text-gray-900 dark:text-white">{account.accountType}</td>
-                                                                                <td className="px-3 py-2 text-xs text-gray-900 dark:text-white">{formatCurrency(account.balance)}</td>
-                                                                                <td className="px-3 py-2 text-xs text-gray-900 dark:text-white">{formatCurrency(account.equity)}</td>
+                                                                            <tr key={accIndex} className="hover:bg-accent">
+                                                                                <td className="px-3 py-2 text-xs text-foreground font-mono">{account.mt5Account}</td>
+                                                                                <td className="px-3 py-2 text-xs text-foreground">{account.accountType}</td>
+                                                                                <td className="px-3 py-2 text-xs text-foreground">{formatCurrency(account.balance)}</td>
+                                                                                <td className="px-3 py-2 text-xs text-foreground">{formatCurrency(account.equity)}</td>
                                                                                 <td className="px-3 py-2 text-xs">
                                                                                     <span className={`inline-flex px-2 py-0.5 text-xs font-semibold rounded-full ${account.status === 'Active'
                                                                                         ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300'
-                                                                                        : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300'
+                                                                                        : 'bg-muted text-muted-foreground'
                                                                                         }`}>
                                                                                         {account.status}
                                                                                     </span>
@@ -438,10 +434,9 @@ export default function TierBusinessDashboard() {
                         </div>
                     ) : (
                         <div className="text-center py-12">
-                            <p className="text-gray-600 dark:text-gray-400">No clients found for Tier {selectedTier}</p>
+                            <p className="text-muted-foreground">No clients found for Tier {selectedTier}</p>
                         </div>
                     )}
-
                 </CardContent>
             </Card>
         </div>
