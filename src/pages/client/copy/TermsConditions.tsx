@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 
 const TermsConditions = () => {
     const navigate = useNavigate();
+    const siteName = import.meta.env.VITE_SITE_NAME;
 
     return (
         <div className="p-6 max-w-4xl mx-auto min-h-screen">
@@ -21,7 +22,7 @@ const TermsConditions = () => {
                     </div>
                     <div>
                         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Terms and Conditions</h1>
-                        <p className="text-gray-600 dark:text-gray-400 mt-2">TEST Copy Trading Service Agreement</p>
+                        <p className="text-gray-600 dark:text-gray-400 mt-2">{siteName} Copy Trading Service Agreement</p>
                     </div>
                 </div>
             </div>
@@ -33,7 +34,7 @@ const TermsConditions = () => {
                     <div>
                         <h3 className="text-sm font-medium text-yellow-800 dark:text-yellow-200">Important Notice</h3>
                         <p className="text-sm text-yellow-700 dark:text-yellow-300 mt-1">
-                            Please read these terms carefully before using the TEST Copy service. By clicking "Start Copying", you agree to these terms and conditions.
+                            Please read these terms carefully before using the {siteName} Copy service. By clicking "Start Copying", you agree to these terms and conditions.
                         </p>
                     </div>
                 </div>
@@ -50,7 +51,7 @@ const TermsConditions = () => {
                             <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Service Overview</h2>
                         </div>
                         <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
-                            TEST Copy (hereinafter referred to as the "Service") is a service that allows traders (hereinafter referred to as "Copiers") to copy trades from other traders (hereinafter referred to as "Masters"). This service is activated by clicking the "Start Copying" button.
+                            {siteName} Copy (hereinafter referred to as the "Service") is a service that allows traders (hereinafter referred to as "Copiers") to copy trades from other traders (hereinafter referred to as "Masters"). This service is activated by clicking the "Start Copying" button.
                         </p>
                     </section>
 
@@ -61,7 +62,7 @@ const TermsConditions = () => {
                         <ul className="space-y-2 ml-6">
                             <li className="text-gray-700 dark:text-gray-300 flex items-start gap-2">
                                 <span className="text-blue-600 dark:text-blue-400 font-semibold">1.1.</span>
-                                Registration and login as a customer on the TEST website
+                                Registration and login as a customer on the {siteName} website
                             </li>
                             <li className="text-gray-700 dark:text-gray-300 flex items-start gap-2">
                                 <span className="text-blue-600 dark:text-blue-400 font-semibold">1.2.</span>
@@ -124,7 +125,7 @@ const TermsConditions = () => {
                             </li>
                             <li className="text-gray-700 dark:text-gray-300 flex items-start gap-2">
                                 <span className="text-blue-600 dark:text-blue-400 font-semibold">3.5.</span>
-                                The copier's leverage ratio is 1:500. Copiers wishing to adjust the leverage ratio must contact TEST Customer Support.
+                                The copier's leverage ratio is 1:500. Copiers wishing to adjust the leverage ratio must contact {siteName} Customer Support.
                             </li>
                             <li className="text-gray-700 dark:text-gray-300 flex items-start gap-2">
                                 <span className="text-blue-600 dark:text-blue-400 font-semibold">3.6.</span>
@@ -256,7 +257,7 @@ const TermsConditions = () => {
                     <section className="border-t border-gray-200 dark:border-gray-700 pt-6">
                         <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">Contact & Support</h2>
                         <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
-                            For questions regarding these terms and conditions or the TEST Copy service, please contact our customer support team. The Service reserves the right to modify these Terms and Conditions at any time without prior notice. Such modifications will become effective upon publication on the Service website.
+                            For questions regarding these terms and conditions or the {siteName} Copy service, please contact our customer support team. The Service reserves the right to modify these Terms and Conditions at any time without prior notice. Such modifications will become effective upon publication on the Service website.
                         </p>
                     </section>
                 </div>
