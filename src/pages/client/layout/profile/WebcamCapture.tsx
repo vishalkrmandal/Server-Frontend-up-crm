@@ -61,7 +61,9 @@ const WebcamCapture: React.FC<WebcamCaptureProps> = ({ onCapture, fieldName }) =
             // Draw the current video frame to the canvas
             const context = canvas.getContext('2d');
             if (context) {
-                context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                // Mirror the image horizontally
+                context.scale(-1, 1);
+                context.drawImage(video, -canvas.width, 0, canvas.width, canvas.height);
             } else {
                 console.error("Failed to get 2D context from canvas");
                 toast.error("Could not capture image. Please try again.");
@@ -96,12 +98,16 @@ const WebcamCapture: React.FC<WebcamCaptureProps> = ({ onCapture, fieldName }) =
                 const currentTrack = stream.getVideoTracks()[0];
                 const currentFacingMode = currentTrack.getSettings().facingMode;
 
-                // Toggle facing mode
+                // Toggle facing mode - use exact constraint
                 const newFacingMode = currentFacingMode === 'user' ? 'environment' : 'user';
 
-                // Start new stream with toggled facing mode
+                // Start new stream with exact facing mode constraint
                 const newStream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: newFacingMode }
+                    video: {
+                        facingMode: { exact: newFacingMode },
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    }
                 });
 
                 setStream(newStream);
@@ -111,7 +117,7 @@ const WebcamCapture: React.FC<WebcamCaptureProps> = ({ onCapture, fieldName }) =
 
             } catch (error) {
                 console.error("Error switching camera:", error);
-                toast.error("Failed to switch camera");
+                toast.error("Failed to switch camera. Device may not have multiple cameras.");
             }
         }
     };
@@ -148,7 +154,9 @@ const WebcamCapture: React.FC<WebcamCaptureProps> = ({ onCapture, fieldName }) =
                             playsInline
                             muted
                             className="w-full h-auto rounded-md"
+                            style={{ transform: 'scaleX(-1)' }}
                         />
+
 
                         {/* Hidden canvas for capturing frames */}
                         <canvas ref={canvasRef} style={{ display: 'none' }} />
