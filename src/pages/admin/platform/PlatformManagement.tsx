@@ -29,7 +29,7 @@ const PlatformManagement: React.FC = () => {
                         >
                             Platform Links
                         </button>
-                        <button
+                        {/* <button
                             onClick={() => setActiveTab('banners')}
                             className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors ${activeTab === 'banners'
                                 ? 'border-blue-500 text-blue-600 dark:text-blue-400'
@@ -37,7 +37,7 @@ const PlatformManagement: React.FC = () => {
                                 }`}
                         >
                             Banners
-                        </button>
+                        </button> */}
                     </nav>
                 </div>
 
