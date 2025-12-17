@@ -92,11 +92,6 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
       ],
     },
     {
-      title: "Support",
-      icon: HeadphonesIcon,
-      path: "/admin/support/portal",
-    },
-    {
       title: "BOTX Management",
       icon: Bot,
       path: "/admin/botx",
