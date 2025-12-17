@@ -85,6 +85,10 @@ const AdminBotxManagement = () => {
     const [actionLoading, setActionLoading] = useState<string | null>(null);
     const [selectedStatus, setSelectedStatus] = useState<string>('all');
     const [searchTerm, setSearchTerm] = useState('');
+    const [currentPage, setCurrentPage] = useState(1);
+    const [rowsPerPage, setRowsPerPage] = useState(10);
+    const [totalRequests, setTotalRequests] = useState(0);
+
 
     // Modals
     const [showRejectModal, setShowRejectModal] = useState(false);
@@ -104,18 +108,31 @@ const AdminBotxManagement = () => {
     const API_URL = import.meta.env.VITE_API_URL;
 
     useEffect(() => {
-        fetchData();
-    }, [selectedStatus]);
-
-    const fetchData = async () => {
-        try {
+        // Only show loading on initial mount
+        if (requests.length === 0) {
             setLoading(true);
+        }
+
+        fetchData().finally(() => {
+            if (loading) {
+                setLoading(false);
+            }
+        });
+    }, [selectedStatus, currentPage, rowsPerPage]);
+
+    const fetchData = async (showLoading = true) => {
+        try {
+            if (showLoading) {
+                setLoading(true);
+            }
             await Promise.all([fetchRequests(), fetchStatistics(), fetchMasters()]);
         } catch (error) {
             console.error('Error fetching data:', error);
             toast.error('Failed to load data');
         } finally {
-            setLoading(false);
+            if (showLoading) {
+                setLoading(false);
+            }
         }
     };
 
@@ -125,7 +142,14 @@ const AdminBotxManagement = () => {
             const sessionId = sessionStorage.getItem('sessionId');
             const sessionToken = sessionStorage.getItem('sessionToken');
 
-            const params = selectedStatus !== 'all' ? { status: selectedStatus } : {};
+            const params: any = {
+                page: currentPage,
+                limit: rowsPerPage
+            };
+
+            if (selectedStatus !== 'all') {
+                params.status = selectedStatus;
+            }
 
             const response = await axios.get(`${API_URL}/api/admin/botx/requests`, {
                 headers: {
@@ -138,6 +162,7 @@ const AdminBotxManagement = () => {
 
             if (response.data.success) {
                 setRequests(response.data.data);
+                setTotalRequests(response.data.total);
             }
         } catch (error: any) {
             console.error('Error fetching requests:', error);
@@ -412,16 +437,23 @@ const AdminBotxManagement = () => {
 
     // Removed unused getStatusBadge helper to avoid "declared but never read" warning.
 
-    const filteredRequests = requests.filter(request => {
-        const searchLower = searchTerm.toLowerCase();
-        return (
-            request.user.firstname.toLowerCase().includes(searchLower) ||
-            request.user.lastname.toLowerCase().includes(searchLower) ||
-            request.user.email.toLowerCase().includes(searchLower) ||
-            request.mt5Account.toLowerCase().includes(searchLower) ||
-            request.algorithmName.toLowerCase().includes(searchLower)
-        );
-    });
+    // Apply search filter to already paginated results
+    const displayedRequests = searchTerm
+        ? requests.filter(request => {
+            const searchLower = searchTerm.toLowerCase();
+            return (
+                request.user.firstname.toLowerCase().includes(searchLower) ||
+                request.user.lastname.toLowerCase().includes(searchLower) ||
+                request.user.email.toLowerCase().includes(searchLower) ||
+                request.mt5Account.toLowerCase().includes(searchLower) ||
+                request.algorithmName.toLowerCase().includes(searchLower)
+            );
+        })
+        : requests;
+
+    const totalPages = Math.ceil(totalRequests / rowsPerPage);
+    const startIndex = (currentPage - 1) * rowsPerPage + 1;
+    const endIndex = Math.min(currentPage * rowsPerPage, totalRequests);
 
     const getAvailableMasters = (algorithmType: string) => {
         return masters.filter(m => m.algorithmType === algorithmType && m.isActive);
@@ -613,7 +645,7 @@ const AdminBotxManagement = () => {
 
                     {/* Requests Table */}
                     <div className="p-6">
-                        {filteredRequests.length === 0 ? (
+                        {displayedRequests.length === 0 ? (
                             <div className="text-center py-12">
                                 <AlertCircle className="h-12 w-12 text-gray-400 mx-auto mb-4" />
                                 <p className="text-gray-600 dark:text-gray-400 text-lg font-medium">No requests found</p>
@@ -655,7 +687,7 @@ const AdminBotxManagement = () => {
                                         </tr>
                                     </thead>
                                     <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                                        {filteredRequests.map((request) => (
+                                        {displayedRequests.map((request) => (
                                             <tr key={request._id} className="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
                                                 <td className="px-3 py-2">
                                                     <div className="flex items-center gap-1.5">
@@ -782,6 +814,80 @@ const AdminBotxManagement = () => {
                                         ))}
                                     </tbody>
                                 </table>
+                            </div>
+                        )}
+
+                        {/* Pagination */}
+                        {displayedRequests.length > 0 && (
+                            <div className="mt-6 flex items-center justify-between px-4">
+                                <div className="text-sm text-gray-700 dark:text-gray-300">
+                                    Showing <span className="font-medium">{displayedRequests.length > 0 ? startIndex : 0}</span> to{' '}
+                                    <span className="font-medium">{endIndex}</span> of{' '}
+                                    <span className="font-medium">{totalRequests}</span> requests
+                                </div>
+
+                                <div className="flex items-center gap-6">
+                                    <div className="flex items-center gap-3">
+                                        <span className="text-sm text-gray-700 dark:text-gray-300">Rows per page:</span>
+                                        <select
+                                            value={rowsPerPage}
+                                            onChange={(e) => {
+                                                setRowsPerPage(Number(e.target.value));
+                                                setCurrentPage(1);
+                                            }}
+                                            className="px-2 py-1 bg-white dark:bg-gray-700 border-0 text-gray-900 dark:text-white text-sm focus:ring-0 cursor-pointer"
+                                        >
+                                            <option value={10}>10</option>
+                                            <option value={20}>20</option>
+                                            <option value={50}>50</option>
+                                            <option value={100}>100</option>
+                                        </select>
+                                    </div>
+
+                                    <div className="flex items-center gap-2">
+                                        <button
+                                            onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                                            disabled={currentPage === 1}
+                                            className="px-3 py-1.5 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
+                                        >
+                                            Previous
+                                        </button>
+
+                                        {[...Array(Math.min(5, totalPages))].map((_, idx) => {
+                                            let pageNum;
+                                            if (totalPages <= 5) {
+                                                pageNum = idx + 1;
+                                            } else if (currentPage <= 3) {
+                                                pageNum = idx + 1;
+                                            } else if (currentPage >= totalPages - 2) {
+                                                pageNum = totalPages - 4 + idx;
+                                            } else {
+                                                pageNum = currentPage - 2 + idx;
+                                            }
+
+                                            return (
+                                                <button
+                                                    key={pageNum}
+                                                    onClick={() => setCurrentPage(pageNum)}
+                                                    className={`min-w-[32px] h-8 px-2 text-sm font-medium rounded transition-colors ${currentPage === pageNum
+                                                        ? 'bg-blue-600 text-white'
+                                                        : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+                                                        }`}
+                                                >
+                                                    {pageNum}
+                                                </button>
+                                            );
+                                        })}
+
+                                        <button
+                                            onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                                            disabled={currentPage === totalPages}
+                                            className="px-3 py-1.5 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent transition-colors"
+                                        >
+                                            Next
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                         )}
                     </div>
@@ -1069,7 +1175,7 @@ const AdminBotxManagement = () => {
                     </div>
                 )}
             </div>
-        </div>
+        </div >
     );
 };
 
