@@ -28,7 +28,8 @@ import {
     Clock,
     X,
     Banknote,
-    Building2
+    Building2,
+    Loader
 } from "lucide-react";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
@@ -88,6 +89,17 @@ const IBWithdrawal = () => {
         walletAddress: ''
     });
     const [profileWarning, setProfileWarning] = useState<string | null>(null);
+
+    // OTP state
+    const [otpStep, setOtpStep] = useState(false);
+    const [otpValue, setOtpValue] = useState("");
+    const [otpKey, setOtpKey] = useState("");
+    const [isOtpSending, setIsOtpSending] = useState(false);
+    const [isOtpVerifying, setIsOtpVerifying] = useState(false);
+    const [otpVerified, setOtpVerified] = useState(false);
+    const [canResendOtp, setCanResendOtp] = useState(false);
+    const [resendTimer, setResendTimer] = useState(60);
+    const [verifiedWithdrawalData, setVerifiedWithdrawalData] = useState(null);
 
     useEffect(() => {
         fetchData();
@@ -181,8 +193,129 @@ const IBWithdrawal = () => {
         }
     };
 
+    const sendOTP = async () => {
+        if (!amount || parseFloat(amount) <= 0) {
+            toast.error('Please enter a valid amount');
+            return;
+        }
+
+        if (!withdrawalMethod) {
+            toast.error('Please select a withdrawal method');
+            return;
+        }
+
+        if (parseFloat(amount) > (profile?.availableBalance || 0)) {
+            toast.error('Insufficient balance');
+            return;
+        }
+
+        setIsOtpSending(true);
+        try {
+            const token = localStorage.getItem('clientToken');
+            const sessionId = sessionStorage.getItem('sessionId');
+            const sessionToken = sessionStorage.getItem('sessionToken');
+
+            const otpData = {
+                amount: parseFloat(amount),
+                withdrawalMethod,
+                bankDetails: withdrawalMethod === 'bank' ? selectedBankDetails : undefined,
+                walletDetails: withdrawalMethod === 'wallet' ? selectedWalletDetails : undefined
+            };
+
+            const response = await axios.post(`${API_BASE_URL}/api/otp/ib-withdrawal/send`, otpData, {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'x-session-id': sessionId || '',
+                    'x-session-token': sessionToken || ''
+                }
+            });
+
+            setOtpKey(response.data.otpKey);
+            setOtpStep(true);
+            startResendTimer();
+            toast.success("OTP sent to your email address");
+        } catch (error: any) {
+            toast.error(error.response?.data?.message || "Failed to send OTP");
+        } finally {
+            setIsOtpSending(false);
+        }
+    };
+
+    const verifyOTP = async () => {
+        if (!otpValue || otpValue.length !== 6) {
+            toast.error("Please enter a valid 6-digit OTP");
+            return;
+        }
+
+        setIsOtpVerifying(true);
+        try {
+            const token = localStorage.getItem('clientToken');
+            const sessionId = sessionStorage.getItem('sessionId');
+            const sessionToken = sessionStorage.getItem('sessionToken');
+
+            const response = await axios.post(`${API_BASE_URL}/api/otp/ib-withdrawal/verify`, {
+                otpKey,
+                otp: otpValue
+            }, {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'x-session-id': sessionId || '',
+                    'x-session-token': sessionToken || ''
+                }
+            });
+
+            setOtpVerified(true);
+            setVerifiedWithdrawalData(response.data.withdrawalData);
+            toast.success("OTP verified successfully");
+        } catch (error: any) {
+            toast.error(error.response?.data?.message || "Invalid OTP");
+        } finally {
+            setIsOtpVerifying(false);
+        }
+    };
+
+    const resendOTP = async () => {
+        try {
+            const token = localStorage.getItem('clientToken');
+            const sessionId = sessionStorage.getItem('sessionId');
+            const sessionToken = sessionStorage.getItem('sessionToken');
+
+            await axios.post(`${API_BASE_URL}/api/otp/ib-withdrawal/resend`, { otpKey }, {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'x-session-id': sessionId || '',
+                    'x-session-token': sessionToken || ''
+                }
+            });
+            setCanResendOtp(false);
+            startResendTimer();
+            toast.success("New OTP sent to your email");
+        } catch (error: any) {
+            toast.error(error.response?.data?.message || "Failed to resend OTP");
+        }
+    };
+
+    const startResendTimer = () => {
+        setResendTimer(60);
+        const timer = setInterval(() => {
+            setResendTimer((prev) => {
+                if (prev <= 1) {
+                    setCanResendOtp(true);
+                    clearInterval(timer);
+                    return 0;
+                }
+                return prev - 1;
+            });
+        }, 1000);
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+
+        if (!otpVerified) {
+            toast.error('Please verify OTP first');
+            return;
+        }
 
         if (!amount || parseFloat(amount) <= 0) {
             toast.error('Please enter a valid amount');
@@ -209,7 +342,9 @@ const IBWithdrawal = () => {
             const requestData = {
                 amount: parseFloat(amount),
                 withdrawalMethod,
-                ...(withdrawalMethod === 'bank' ? { bankDetails: selectedBankDetails } : { walletDetails: selectedWalletDetails })
+                ...(withdrawalMethod === 'bank' ? { bankDetails: selectedBankDetails } : { walletDetails: selectedWalletDetails }),
+                otpVerified: true,
+                withdrawalData: verifiedWithdrawalData
             };
 
             const response = await axios.post(
@@ -228,6 +363,10 @@ const IBWithdrawal = () => {
                 toast.success('Withdrawal request submitted successfully');
                 setAmount('');
                 setWithdrawalMethod('');
+                setOtpStep(false);
+                setOtpValue("");
+                setOtpVerified(false);
+                setVerifiedWithdrawalData(null);
                 fetchData(); // Refresh data
             }
 
@@ -495,6 +634,90 @@ const IBWithdrawal = () => {
                             </div>
                         )}
 
+                        {/* OTP Section */}
+                        {!otpStep && (
+                            <Button
+                                type="button"
+                                onClick={sendOTP}
+                                disabled={isOtpSending || !amount || parseFloat(amount) <= 0 || !withdrawalMethod}
+                                className="w-full"
+                            >
+                                {isOtpSending ? (
+                                    <>
+                                        <Loader className="mr-2 h-4 w-4 animate-spin" />
+                                        Sending OTP...
+                                    </>
+                                ) : (
+                                    "Send OTP to Email"
+                                )}
+                            </Button>
+                        )}
+
+                        {otpStep && (
+                            <div className="space-y-4">
+                                <div>
+                                    <Label htmlFor="otp">Enter OTP</Label>
+                                    <Input
+                                        id="otp"
+                                        type="text"
+                                        placeholder="Enter 6-digit OTP"
+                                        maxLength={6}
+                                        value={otpValue}
+                                        onChange={(e) => setOtpValue(e.target.value.replace(/\D/g, ''))}
+                                        className="text-center text-lg tracking-widest"
+                                        disabled={otpVerified}
+                                        required
+                                    />
+                                    <p className="text-xs text-muted-foreground mt-1">
+                                        OTP sent to your registered email address
+                                    </p>
+                                </div>
+
+                                <div className="flex gap-2">
+                                    {!otpVerified && (
+                                        <>
+                                            <Button
+                                                type="button"
+                                                onClick={verifyOTP}
+                                                disabled={isOtpVerifying || !otpValue || otpValue.length !== 6}
+                                                className="flex-1"
+                                            >
+                                                {isOtpVerifying ? (
+                                                    <>
+                                                        <Loader className="mr-2 h-4 w-4 animate-spin" />
+                                                        Verifying...
+                                                    </>
+                                                ) : (
+                                                    "Verify OTP"
+                                                )}
+                                            </Button>
+
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                onClick={resendOTP}
+                                                disabled={!canResendOtp}
+                                                className="flex-1"
+                                            >
+                                                {canResendOtp ? "Resend OTP" : `Resend in ${resendTimer}s`}
+                                            </Button>
+                                        </>
+                                    )}
+                                </div>
+
+                                {otpVerified && (
+                                    <div className="p-3 bg-green-50 dark:bg-green-900/20 rounded-md">
+                                        <div className="flex items-center">
+                                            <CheckCircle className="h-5 w-5 text-green-600 dark:text-green-400" />
+                                            <p className="ml-3 text-sm text-green-600 dark:text-green-400">
+                                                OTP verified successfully. You can now proceed with withdrawal.
+                                            </p>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
                         <Button
                             type="submit"
                             disabled={
@@ -502,14 +725,16 @@ const IBWithdrawal = () => {
                                 !withdrawalMethod ||
                                 !amount ||
                                 profile?.hasPendingWithdrawal ||
-                                profile?.profileIncomplete // Add this line
+                                profile?.profileIncomplete ||
+                                !otpVerified
                             }
                             className="w-full"
                         >
                             {submitting ? 'Submitting...' :
                                 profile?.hasPendingWithdrawal ? 'You have a pending withdrawal' :
-                                    profile?.profileIncomplete ? 'Please complete your profile first' : // Add this line
-                                        'Submit Withdrawal Request'}
+                                    profile?.profileIncomplete ? 'Please complete your profile first' :
+                                        !otpVerified ? 'Please verify OTP first' :
+                                            'Submit Withdrawal Request'}
                         </Button>
                     </form>
                 </CardContent>
