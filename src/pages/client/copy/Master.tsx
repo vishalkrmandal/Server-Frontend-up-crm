@@ -1,3 +1,4 @@
+// Frontend\src\pages\client\copy\Master.tsx
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronDown, Edit, Plus, Users, TrendingUp, DollarSign, Loader } from 'lucide-react';
