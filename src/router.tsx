@@ -75,6 +75,10 @@ import AdminBotxSummary from './pages/admin/botx/AdminBotxSummary';
 import BotxSummary from './pages/client/botx/BotxSummary';
 import NotFound from './pages/NotFound';
 import KYCVerificationPage from './pages/admin/features/KYCVerificationPage';
+import DepositIncentives from './pages/admin/wallet/DepositIncentives';
+import WalletWithdrawals from './pages/admin/wallet/WalletWithdrawals';
+import Wallet from './pages/client/wallet/Wallet';
+
 
 
 const routes: RouteObject[] = [
@@ -278,6 +282,11 @@ const routes: RouteObject[] = [
             element: <BotxSummary />
           },
 
+          {
+            path: 'wallet',
+            element: <Wallet />
+          },
+
           // Customer Support
           {
             path: 'support',
@@ -370,6 +379,20 @@ const routes: RouteObject[] = [
           {
             path: 'platform-management',
             element: <PlatformManagement />
+          },
+
+          {
+            path: 'wallet',
+            children: [
+              {
+                path: 'withdrawals',
+                element: <WalletWithdrawals />
+              },
+              {
+                path: 'deposit-incentives',
+                element: <DepositIncentives />
+              }
+            ]
           },
 
           // Admin Support

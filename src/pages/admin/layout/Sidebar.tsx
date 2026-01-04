@@ -16,7 +16,8 @@ import {
   CopyPlus,
   // UsersRound,
   Bot,
-  Link2
+  Link2,
+  Wallet
 
 } from "lucide-react"
 
@@ -95,6 +96,14 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
       title: "BOTX Management",
       icon: Bot,
       path: "/admin/botx",
+    },
+    {
+      title: "Wallet Management",
+      icon: Wallet,
+      submenu: [
+        { title: "Wallet Withdrawals", path: "/admin/wallet/withdrawals" },
+        { title: "Deposit Incentives", path: "/admin/wallet/deposit-incentives" },
+      ],
     },
     {
       title: "Support",

@@ -6,8 +6,6 @@ import type React from "react"
 import { useState, useEffect, useRef } from "react"
 import { Link, useLocation } from "react-router-dom"
 import {
-
-
   BarChart2,
   DollarSign,
   User,
@@ -136,6 +134,11 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
       ]
     },
 
+    {
+      title: "Wallet",
+      icon: Wallet,
+      path: "/client/wallet",
+    },
     {
       title: "Customer Support",
       icon: HeadphonesIcon,
