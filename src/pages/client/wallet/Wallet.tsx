@@ -121,12 +121,31 @@ interface BotxIncentiveRecord {
     processedAt?: string;
 }
 
+interface TradeProfitIncentiveRecord {
+    _id: string;
+    traderUserId: {
+        firstname: string;
+        lastname: string;
+        email: string;
+    };
+    traderMT5Account: string;
+    level: number;
+    profitAmount: number;
+    incentivePercentage: number;
+    incentiveAmount: number;
+    symbol: string;
+    status: string;
+    createdAt: string;
+}
+
 
 const Wallet = () => {
     const [wallet, setWallet] = useState<WalletData | null>(null);
     const [profile, setProfile] = useState<ProfileDetails | null>(null);
     const [withdrawals, setWithdrawals] = useState<WithdrawalRecord[]>([]);
     const [depositIncentives, setDepositIncentives] = useState<DepositIncentiveRecord[]>([]);
+    const [botxIncentives, setBotxIncentives] = useState<BotxIncentiveRecord[]>([]);
+    const [tradeProfitIncentives, setTradeProfitIncentives] = useState<TradeProfitIncentiveRecord[]>([]);
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
     const [profileWarning, setProfileWarning] = useState<string | null>(null);
@@ -146,7 +165,6 @@ const Wallet = () => {
         walletAddress: ''
     });
 
-    const [botxIncentives, setBotxIncentives] = useState<BotxIncentiveRecord[]>([]);
 
 
     const sessionId = sessionStorage.getItem('sessionId');
@@ -178,12 +196,13 @@ const Wallet = () => {
                 'x-session-token': sessionToken || ''
             };
 
-            const [walletRes, profileRes, withdrawalsRes, depositIncentivesRes, botxIncentivesRes] = await Promise.all([
+            const [walletRes, profileRes, withdrawalsRes, depositIncentivesRes, botxIncentivesRes, tradeProfitIncentivesRes] = await Promise.all([
                 axios.get(`${API_BASE_URL}/api/wallet/balance`, { headers }),
                 axios.get(`${API_BASE_URL}/api/wallet/profile-details`, { headers }),
                 axios.get(`${API_BASE_URL}/api/wallet/withdrawals`, { headers }),
                 axios.get(`${API_BASE_URL}/api/wallet/deposit-incentives`, { headers }),
-                axios.get(`${API_BASE_URL}/api/wallet/botx-incentives`, { headers })  // Add this
+                axios.get(`${API_BASE_URL}/api/wallet/botx-incentives`, { headers }),
+                axios.get(`${API_BASE_URL}/api/wallet/trade-profit-incentives`, { headers })
             ]);
 
             if (walletRes.data.success) {
@@ -208,6 +227,11 @@ const Wallet = () => {
             // Add this
             if (botxIncentivesRes.data.success) {
                 setBotxIncentives(botxIncentivesRes.data.incentives);
+            }
+
+            // Add this after other success checks
+            if (tradeProfitIncentivesRes.data.success) {
+                setTradeProfitIncentives(tradeProfitIncentivesRes.data.incentives);
             }
 
         } catch (error) {
@@ -790,7 +814,7 @@ const Wallet = () => {
                             <TabsTrigger value="botx-incentives" className="text-xs">
                                 BOTX Incentives
                             </TabsTrigger>
-                            <TabsTrigger value="trade-incentives" disabled className="text-xs">
+                            <TabsTrigger value="trade-incentives" className="text-xs">
                                 Trade Incentives
                             </TabsTrigger>
                         </TabsList>
@@ -929,19 +953,6 @@ const Wallet = () => {
                             </div>
                         </TabsContent>
 
-                        {/* Trade Incentives (Coming Soon) */}
-                        <TabsContent value="trade-incentives" className="mt-4">
-                            <div className="rounded-lg border p-8 text-center">
-                                <div className="flex flex-col items-center gap-2">
-                                    <TrendingUp className="h-8 w-8 text-muted-foreground opacity-50" />
-                                    <h3 className="text-sm font-semibold">Coming Soon</h3>
-                                    <p className="text-xs text-muted-foreground max-w-sm">
-                                        Trade profit incentive tracking will be available soon
-                                    </p>
-                                </div>
-                            </div>
-                        </TabsContent>
-
                         {/* BOTX Incentives Tab */}
                         <TabsContent value="botx-incentives" className="mt-4">
                             <div className="rounded-lg border overflow-hidden">
@@ -1005,6 +1016,82 @@ const Wallet = () => {
                                                         <Bot className="h-8 w-8 text-orange-600 opacity-50" />
                                                         <div className="text-xs font-medium">No BOTX incentives yet</div>
                                                         <div className="text-xs">Earn $30 when copiers activate BOTX</div>
+                                                    </div>
+                                                </TableCell>
+                                            </TableRow>
+                                        )}
+                                    </TableBody>
+                                </Table>
+                            </div>
+                        </TabsContent>
+
+                        {/* Trade Incentives Tab */}
+                        <TabsContent value="trade-incentives" className="mt-4">
+                            <div className="rounded-lg border overflow-hidden">
+                                <Table>
+                                    <TableHeader>
+                                        <TableRow className="bg-muted/50 hover:bg-muted/50">
+                                            <TableHead className="text-xs h-9">Date</TableHead>
+                                            <TableHead className="text-xs h-9">Trader</TableHead>
+                                            <TableHead className="text-xs h-9">MT5 Account</TableHead>
+                                            <TableHead className="text-xs h-9">Symbol</TableHead>
+                                            <TableHead className="text-xs h-9">Profit</TableHead>
+                                            <TableHead className="text-xs h-9">Level</TableHead>
+                                            <TableHead className="text-xs h-9">Rate</TableHead>
+                                            <TableHead className="text-xs h-9">Incentive</TableHead>
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {tradeProfitIncentives.length > 0 ? (
+                                            tradeProfitIncentives.map((incentive) => (
+                                                <TableRow key={incentive._id}>
+                                                    <TableCell className="text-xs py-2.5">
+                                                        {formatDate(incentive.createdAt)}
+                                                    </TableCell>
+                                                    <TableCell className="py-2.5">
+                                                        <div className="flex items-center gap-2">
+                                                            <User className="h-3.5 w-3.5 text-muted-foreground" />
+                                                            <div>
+                                                                <div className="text-xs font-medium">
+                                                                    {incentive.traderUserId.firstname} {incentive.traderUserId.lastname}
+                                                                </div>
+                                                                <div className="text-xs text-muted-foreground">
+                                                                    {incentive.traderUserId.email}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </TableCell>
+                                                    <TableCell className="font-mono text-xs py-2.5">
+                                                        {incentive.traderMT5Account}
+                                                    </TableCell>
+                                                    <TableCell className="text-xs py-2.5">
+                                                        <Badge variant="outline" className="text-xs">
+                                                            {incentive.symbol}
+                                                        </Badge>
+                                                    </TableCell>
+                                                    <TableCell className="font-mono text-emerald-600 dark:text-emerald-400 text-xs py-2.5">
+                                                        ${incentive.profitAmount.toFixed(2)}
+                                                    </TableCell>
+                                                    <TableCell className="text-xs py-2.5">
+                                                        <Badge variant="outline" className="text-xs">
+                                                            L{incentive.level}
+                                                        </Badge>
+                                                    </TableCell>
+                                                    <TableCell className="text-xs py-2.5">
+                                                        {incentive.incentivePercentage}%
+                                                    </TableCell>
+                                                    <TableCell className="font-mono font-bold text-purple-600 dark:text-purple-400 text-xs py-2.5">
+                                                        +${incentive.incentiveAmount.toFixed(2)}
+                                                    </TableCell>
+                                                </TableRow>
+                                            ))
+                                        ) : (
+                                            <TableRow>
+                                                <TableCell colSpan={8} className="text-center py-8">
+                                                    <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                                                        <TrendingUp className="h-8 w-8 text-purple-600 opacity-50" />
+                                                        <div className="text-xs font-medium">No trade profit incentives yet</div>
+                                                        <div className="text-xs">Earn when downline traders make profitable trades</div>
                                                     </div>
                                                 </TableCell>
                                             </TableRow>
