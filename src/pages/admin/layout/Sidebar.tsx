@@ -101,8 +101,18 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
       title: "Wallet Management",
       icon: Wallet,
       submenu: [
-        { title: "Wallet Withdrawals", path: "/admin/wallet/withdrawals" },
-        { title: "Deposit Incentives", path: "/admin/wallet/deposit-incentives" },
+        {
+          title: "Withdrawals",
+          path: "/admin/wallet-withdrawals",
+        },
+        {
+          title: "Deposit Incentives",
+          path: "/admin/wallet/deposit-incentives",
+        },
+        {
+          title: "BOTX Incentives",
+          path: "/admin/wallet/botx-incentives",
+        },
       ],
     },
     {

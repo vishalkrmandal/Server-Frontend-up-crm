@@ -78,6 +78,7 @@ import KYCVerificationPage from './pages/admin/features/KYCVerificationPage';
 import DepositIncentives from './pages/admin/wallet/DepositIncentives';
 import WalletWithdrawals from './pages/admin/wallet/WalletWithdrawals';
 import Wallet from './pages/client/wallet/Wallet';
+import BotxIncentives from './pages/admin/wallet/BotxIncentives';
 
 
 
@@ -391,7 +392,11 @@ const routes: RouteObject[] = [
               {
                 path: 'deposit-incentives',
                 element: <DepositIncentives />
-              }
+              },
+              {
+                path: 'wallet/botx-incentives',  // Add this route
+                element: <BotxIncentives />
+              },
             ]
           },
 
