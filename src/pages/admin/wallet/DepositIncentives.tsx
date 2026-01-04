@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
@@ -48,7 +48,7 @@ interface DepositIncentive {
 
 const DepositIncentives = () => {
     const [incentives, setIncentives] = useState<DepositIncentive[]>([]);
-    const [loading, setLoading] = useState(true);
+    const [, setLoading] = useState(true);
     const [statusFilter, setStatusFilter] = useState('all');
     const [processing, setProcessing] = useState<string | null>(null);
 

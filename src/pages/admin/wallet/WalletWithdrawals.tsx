@@ -66,7 +66,7 @@ interface WalletWithdrawal {
 
 const WalletWithdrawals = () => {
     const [withdrawals, setWithdrawals] = useState<WalletWithdrawal[]>([]);
-    const [loading, setLoading] = useState(true);
+    const [, setLoading] = useState(true);
     const [statusFilter, setStatusFilter] = useState('all');
     const [walletTypeFilter, setWalletTypeFilter] = useState('all');
     const [searchTerm, setSearchTerm] = useState('');
