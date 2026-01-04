@@ -103,7 +103,7 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
       submenu: [
         {
           title: "Withdrawals",
-          path: "/admin/wallet-withdrawals",
+          path: "/admin/wallet/withdrawals",
         },
         {
           title: "Deposit Incentives",
