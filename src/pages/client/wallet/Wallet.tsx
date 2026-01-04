@@ -1,3 +1,5 @@
+// Frontend\src\pages\client\wallet\Wallet.tsx
+
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Card, CardContent } from "@/components/ui/card";
@@ -100,6 +102,26 @@ interface DepositIncentiveRecord {
     processedAt?: string;
 }
 
+interface BotxIncentiveRecord {
+    _id: string;
+    copierUserId: {
+        firstname: string;
+        lastname: string;
+        email: string;
+    };
+    copierAccountId: {
+        mt5Account: string;
+    };
+    botxRequestId: {
+        algorithmName: string;
+    };
+    incentiveAmount: number;
+    status: string;
+    createdAt: string;
+    processedAt?: string;
+}
+
+
 const Wallet = () => {
     const [wallet, setWallet] = useState<WalletData | null>(null);
     const [profile, setProfile] = useState<ProfileDetails | null>(null);
@@ -123,6 +145,9 @@ const Wallet = () => {
         walletType: '',
         walletAddress: ''
     });
+
+    const [botxIncentives, setBotxIncentives] = useState<BotxIncentiveRecord[]>([]);
+
 
     const sessionId = sessionStorage.getItem('sessionId');
     const sessionToken = sessionStorage.getItem('sessionToken');
@@ -153,11 +178,12 @@ const Wallet = () => {
                 'x-session-token': sessionToken || ''
             };
 
-            const [walletRes, profileRes, withdrawalsRes, incentivesRes] = await Promise.all([
+            const [walletRes, profileRes, withdrawalsRes, depositIncentivesRes, botxIncentivesRes] = await Promise.all([
                 axios.get(`${API_BASE_URL}/api/wallet/balance`, { headers }),
                 axios.get(`${API_BASE_URL}/api/wallet/profile-details`, { headers }),
                 axios.get(`${API_BASE_URL}/api/wallet/withdrawals`, { headers }),
-                axios.get(`${API_BASE_URL}/api/wallet/deposit-incentives`, { headers })
+                axios.get(`${API_BASE_URL}/api/wallet/deposit-incentives`, { headers }),
+                axios.get(`${API_BASE_URL}/api/wallet/botx-incentives`, { headers })  // Add this
             ]);
 
             if (walletRes.data.success) {
@@ -175,8 +201,13 @@ const Wallet = () => {
                 setWithdrawals(withdrawalsRes.data.withdrawals);
             }
 
-            if (incentivesRes.data.success) {
-                setDepositIncentives(incentivesRes.data.incentives);
+            if (depositIncentivesRes.data.success) {
+                setDepositIncentives(depositIncentivesRes.data.incentives);
+            }
+
+            // Add this
+            if (botxIncentivesRes.data.success) {
+                setBotxIncentives(botxIncentivesRes.data.incentives);
             }
 
         } catch (error) {
@@ -749,12 +780,15 @@ const Wallet = () => {
 
                 <CardContent className="p-6">
                     <Tabs defaultValue="withdrawals" className="w-full">
-                        <TabsList className="grid w-full grid-cols-3 h-9 p-1">
+                        <TabsList className="grid w-full grid-cols-4 h-9 p-1">
                             <TabsTrigger value="withdrawals" className="text-xs">
                                 Withdrawals
                             </TabsTrigger>
                             <TabsTrigger value="deposit-incentives" className="text-xs">
                                 Deposit Incentives
+                            </TabsTrigger>
+                            <TabsTrigger value="botx-incentives" className="text-xs">
+                                BOTX Incentives
                             </TabsTrigger>
                             <TabsTrigger value="trade-incentives" disabled className="text-xs">
                                 Trade Incentives
@@ -905,6 +939,78 @@ const Wallet = () => {
                                         Trade profit incentive tracking will be available soon
                                     </p>
                                 </div>
+                            </div>
+                        </TabsContent>
+
+                        {/* BOTX Incentives Tab */}
+                        <TabsContent value="botx-incentives" className="mt-4">
+                            <div className="rounded-lg border overflow-hidden">
+                                <Table>
+                                    <TableHeader>
+                                        <TableRow className="bg-muted/50 hover:bg-muted/50">
+                                            <TableHead className="text-xs h-9">Date</TableHead>
+                                            <TableHead className="text-xs h-9">Copier</TableHead>
+                                            <TableHead className="text-xs h-9">MT5 Account</TableHead>
+                                            <TableHead className="text-xs h-9">Algorithm</TableHead>
+                                            <TableHead className="text-xs h-9">Incentive</TableHead>
+                                            <TableHead className="text-xs h-9">Status</TableHead>
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {botxIncentives.length > 0 ? (
+                                            botxIncentives.map((incentive) => (
+                                                <TableRow key={incentive._id}>
+                                                    <TableCell className="text-xs py-2.5">
+                                                        {formatDate(incentive.createdAt)}
+                                                    </TableCell>
+                                                    <TableCell className="py-2.5">
+                                                        <div className="flex items-center gap-2">
+                                                            <User className="h-3.5 w-3.5 text-muted-foreground" />
+                                                            <div>
+                                                                <div className="text-xs font-medium">
+                                                                    {incentive.copierUserId.firstname} {incentive.copierUserId.lastname}
+                                                                </div>
+                                                                <div className="text-xs text-muted-foreground">
+                                                                    {incentive.copierUserId.email}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </TableCell>
+                                                    <TableCell className="font-mono text-xs py-2.5">
+                                                        {incentive.copierAccountId.mt5Account}
+                                                    </TableCell>
+                                                    <TableCell className="text-xs py-2.5">
+                                                        <Badge variant="outline" className="text-xs">
+                                                            {incentive.botxRequestId.algorithmName}
+                                                        </Badge>
+                                                    </TableCell>
+                                                    <TableCell className="font-mono font-bold text-orange-600 dark:text-orange-400 text-xs py-2.5">
+                                                        +${incentive.incentiveAmount.toFixed(2)}
+                                                    </TableCell>
+                                                    <TableCell className="py-2.5">
+                                                        <Badge
+                                                            variant="outline"
+                                                            className={`capitalize text-xs ${getStatusColor(incentive.status)}`}
+                                                        >
+                                                            {getStatusIcon(incentive.status)}
+                                                            <span className="ml-1">{incentive.status}</span>
+                                                        </Badge>
+                                                    </TableCell>
+                                                </TableRow>
+                                            ))
+                                        ) : (
+                                            <TableRow>
+                                                <TableCell colSpan={6} className="text-center py-8">
+                                                    <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                                                        <Bot className="h-8 w-8 text-orange-600 opacity-50" />
+                                                        <div className="text-xs font-medium">No BOTX incentives yet</div>
+                                                        <div className="text-xs">Earn $30 when copiers activate BOTX</div>
+                                                    </div>
+                                                </TableCell>
+                                            </TableRow>
+                                        )}
+                                    </TableBody>
+                                </Table>
                             </div>
                         </TabsContent>
                     </Tabs>
