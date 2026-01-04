@@ -394,7 +394,7 @@ const routes: RouteObject[] = [
                 element: <DepositIncentives />
               },
               {
-                path: 'wallet/botx-incentives',  // Add this route
+                path: 'botx-incentives',  // Add this route
                 element: <BotxIncentives />
               },
             ]
