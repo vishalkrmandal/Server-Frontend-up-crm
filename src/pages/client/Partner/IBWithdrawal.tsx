@@ -32,8 +32,6 @@ import {
 } from "lucide-react";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-const sessionId = sessionStorage.getItem('sessionId');
-const sessionToken = sessionStorage.getItem('sessionToken');
 
 interface ProfileDetails {
     user: {
@@ -110,6 +108,9 @@ const IBWithdrawal = () => {
         try {
             setLoading(true);
             const token = localStorage.getItem('clientToken');
+            const sessionId = sessionStorage.getItem('sessionId');
+            const sessionToken = sessionStorage.getItem('sessionToken');
+
 
             if (!token) {
                 toast.error('Authentication token not found');
@@ -202,6 +203,9 @@ const IBWithdrawal = () => {
 
         try {
             const token = localStorage.getItem('clientToken');
+            const sessionId = sessionStorage.getItem('sessionId');
+            const sessionToken = sessionStorage.getItem('sessionToken');
+
 
             const requestData = {
                 amount: parseFloat(amount),
@@ -239,6 +243,9 @@ const IBWithdrawal = () => {
     const cancelWithdrawal = async (withdrawalId: string) => {
         try {
             const token = localStorage.getItem('clientToken');
+            const sessionId = sessionStorage.getItem('sessionId');
+            const sessionToken = sessionStorage.getItem('sessionToken');
+
 
             const response = await axios.delete(
                 `${API_BASE_URL}/api/ibclients/withdrawals/${withdrawalId}`,
