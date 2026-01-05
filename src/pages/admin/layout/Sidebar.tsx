@@ -106,11 +106,11 @@ export default function Sidebar({ open, isMobile = false, onItemClick }: Sidebar
           path: "/admin/wallet/withdrawals",
         },
         {
-          title: "Deposit Incentives",
+          title: "Deposit Income",
           path: "/admin/wallet/deposit-incentives",
         },
         {
-          title: "BOTX Incentives",
+          title: "BOTX Income",
           path: "/admin/wallet/botx-incentives",
         },
       ],

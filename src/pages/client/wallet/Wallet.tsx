@@ -417,7 +417,7 @@ const Wallet = () => {
                         Wallet
                     </h1>
                     <p className="text-xs text-muted-foreground mt-1">
-                        Manage your incentive balances and withdrawals
+                        Manage your income balances and withdrawals
                     </p>
                 </div>
                 <Button
@@ -471,12 +471,12 @@ const Wallet = () => {
                                         <Info className="h-3.5 w-3.5 text-muted-foreground" />
                                     </TooltipTrigger>
                                     <TooltipContent className="max-w-xs">
-                                        <p className="text-xs">5% incentive when referrals deposit $1000+</p>
+                                        <p className="text-xs">5% income when referrals deposit $1000+</p>
                                     </TooltipContent>
                                 </Tooltip>
                             </TooltipProvider>
                         </div>
-                        <p className="text-xs text-muted-foreground mb-1">Deposit Incentive</p>
+                        <p className="text-xs text-muted-foreground mb-1">Deposit Income</p>
                         <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400">
                             ${wallet?.depositIncentiveBalance.toFixed(2)}
                         </p>
@@ -526,7 +526,7 @@ const Wallet = () => {
                                 </Tooltip>
                             </TooltipProvider>
                         </div>
-                        <p className="text-xs text-muted-foreground mb-1">BOTX Incentive</p>
+                        <p className="text-xs text-muted-foreground mb-1">BOTX Income</p>
                         <p className="text-xl font-bold text-orange-600 dark:text-orange-400">
                             ${wallet?.botxIncentiveBalance.toFixed(2)}
                         </p>
@@ -553,7 +553,7 @@ const Wallet = () => {
                         <Send className="h-4 w-4" />
                         <div>
                             <h2 className="text-base font-semibold">Withdraw Funds</h2>
-                            <p className="text-xs text-muted-foreground">Request withdrawal from your incentive wallets</p>
+                            <p className="text-xs text-muted-foreground">Request withdrawal from your income wallets</p>
                         </div>
                     </div>
                 </div>
@@ -572,19 +572,19 @@ const Wallet = () => {
                                         <SelectItem value="depositIncentive" className="text-xs">
                                             <div className="flex items-center gap-2">
                                                 <Gift className="h-3.5 w-3.5 text-emerald-600" />
-                                                Deposit Incentive (${wallet?.depositIncentiveBalance.toFixed(2)})
+                                                Deposit Income (${(wallet?.depositIncentiveBalance ?? 0.00).toFixed(2)})
                                             </div>
                                         </SelectItem>
                                         <SelectItem value="tradeProfitIncentive" className="text-xs">
                                             <div className="flex items-center gap-2">
                                                 <TrendingUp className="h-3.5 w-3.5 text-purple-600" />
-                                                Trade Profit (${wallet?.tradeProfitIncentiveBalance.toFixed(2)})
+                                                Trade Profit (${(wallet?.tradeProfitIncentiveBalance ?? 0.00).toFixed(2)})
                                             </div>
                                         </SelectItem>
                                         <SelectItem value="botxIncentive" className="text-xs">
                                             <div className="flex items-center gap-2">
                                                 <Bot className="h-3.5 w-3.5 text-orange-600" />
-                                                BOTX (${wallet?.botxIncentiveBalance.toFixed(2)})
+                                                BOTX (${(wallet?.botxIncentiveBalance ?? 0.00).toFixed(2)})
                                             </div>
                                         </SelectItem>
                                     </SelectContent>
@@ -809,13 +809,13 @@ const Wallet = () => {
                                 Withdrawals
                             </TabsTrigger>
                             <TabsTrigger value="deposit-incentives" className="text-xs">
-                                Deposit Incentives
+                                Deposit Income
                             </TabsTrigger>
                             <TabsTrigger value="botx-incentives" className="text-xs">
-                                BOTX Incentives
+                                BOTX Income
                             </TabsTrigger>
                             <TabsTrigger value="trade-incentives" className="text-xs">
-                                Trade Incentives
+                                Trade Income
                             </TabsTrigger>
                         </TabsList>
 
@@ -890,7 +890,7 @@ const Wallet = () => {
                                             <TableHead className="text-xs h-9">Date</TableHead>
                                             <TableHead className="text-xs h-9">Referral</TableHead>
                                             <TableHead className="text-xs h-9">Deposit</TableHead>
-                                            <TableHead className="text-xs h-9">Incentive</TableHead>
+                                            <TableHead className="text-xs h-9">Income</TableHead>
                                             <TableHead className="text-xs h-9">Rate</TableHead>
                                             <TableHead className="text-xs h-9">Status</TableHead>
                                         </TableRow>
@@ -942,7 +942,7 @@ const Wallet = () => {
                                                 <TableCell colSpan={6} className="text-center py-8">
                                                     <div className="flex flex-col items-center gap-2 text-muted-foreground">
                                                         <Gift className="h-8 w-8 text-emerald-600 opacity-50" />
-                                                        <div className="text-xs font-medium">No incentives yet</div>
+                                                        <div className="text-xs font-medium">No income yet</div>
                                                         <div className="text-xs">Earn 5% when referrals deposit $1000+</div>
                                                     </div>
                                                 </TableCell>
@@ -963,7 +963,7 @@ const Wallet = () => {
                                             <TableHead className="text-xs h-9">Copier</TableHead>
                                             <TableHead className="text-xs h-9">MT5 Account</TableHead>
                                             <TableHead className="text-xs h-9">Algorithm</TableHead>
-                                            <TableHead className="text-xs h-9">Incentive</TableHead>
+                                            <TableHead className="text-xs h-9">Income</TableHead>
                                             <TableHead className="text-xs h-9">Status</TableHead>
                                         </TableRow>
                                     </TableHeader>
@@ -1014,7 +1014,7 @@ const Wallet = () => {
                                                 <TableCell colSpan={6} className="text-center py-8">
                                                     <div className="flex flex-col items-center gap-2 text-muted-foreground">
                                                         <Bot className="h-8 w-8 text-orange-600 opacity-50" />
-                                                        <div className="text-xs font-medium">No BOTX incentives yet</div>
+                                                        <div className="text-xs font-medium">No BOTX income yet</div>
                                                         <div className="text-xs">Earn $30 when copiers activate BOTX</div>
                                                     </div>
                                                 </TableCell>
@@ -1038,7 +1038,7 @@ const Wallet = () => {
                                             <TableHead className="text-xs h-9">Profit</TableHead>
                                             <TableHead className="text-xs h-9">Level</TableHead>
                                             <TableHead className="text-xs h-9">Rate</TableHead>
-                                            <TableHead className="text-xs h-9">Incentive</TableHead>
+                                            <TableHead className="text-xs h-9">Income</TableHead>
                                         </TableRow>
                                     </TableHeader>
                                     <TableBody>
@@ -1090,7 +1090,7 @@ const Wallet = () => {
                                                 <TableCell colSpan={8} className="text-center py-8">
                                                     <div className="flex flex-col items-center gap-2 text-muted-foreground">
                                                         <TrendingUp className="h-8 w-8 text-purple-600 opacity-50" />
-                                                        <div className="text-xs font-medium">No trade profit incentives yet</div>
+                                                        <div className="text-xs font-medium">No trade profit income yet</div>
                                                         <div className="text-xs">Earn when downline traders make profitable trades</div>
                                                     </div>
                                                 </TableCell>

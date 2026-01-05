@@ -165,10 +165,10 @@ const DepositIncentives = () => {
                 <div>
                     <h2 className="text-3xl font-bold flex items-center gap-2">
                         <TrendingUp className="h-8 w-8" />
-                        Deposit Incentives
+                        Deposit Incomes
                     </h2>
                     <p className="text-muted-foreground">
-                        Manage deposit incentive approvals
+                        Manage deposit income approvals
                     </p>
                 </div>
                 <Button onClick={fetchIncentives} variant="outline" className="gap-2">
@@ -204,7 +204,7 @@ const DepositIncentives = () => {
                                 <TableHead>Beneficiary</TableHead>
                                 <TableHead>Depositor</TableHead>
                                 <TableHead>Deposit Amount</TableHead>
-                                <TableHead>Incentive</TableHead>
+                                <TableHead>Income</TableHead>
                                 <TableHead>Percentage</TableHead>
                                 <TableHead>Status</TableHead>
                                 <TableHead>Actions</TableHead>

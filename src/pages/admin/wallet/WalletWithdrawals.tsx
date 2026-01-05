@@ -295,7 +295,7 @@ const WalletWithdrawals = () => {
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="all">All Wallet Types</SelectItem>
-                                <SelectItem value="depositIncentive">Deposit Incentive</SelectItem>
+                                <SelectItem value="depositIncentive">Deposit Income</SelectItem>
                                 <SelectItem value="tradeProfitIncentive">Trade Profit</SelectItem>
                                 <SelectItem value="botxIncentive">BOTX</SelectItem>
                             </SelectContent>
