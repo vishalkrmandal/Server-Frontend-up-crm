@@ -90,8 +90,11 @@ const SessionIndicator: React.FC<SessionIndicatorProps> = ({ className = '' }) =
 
             const sessionStart = sessionStorage.getItem('sessionStartTime');
             if (sessionStart) {
+
+                const SESSION_TIMEOUT = Number(import.meta.env.VITE_SESSION_TIMEOUT);
+
                 const elapsed = Date.now() - parseInt(sessionStart);
-                const remaining = (15 * 60 * 1000) - elapsed; // 15 minutes timeout
+                const remaining = SESSION_TIMEOUT - elapsed; // 60 minutes timeout
 
                 if (remaining <= 0) {
                     setSessionStatus('expired');
