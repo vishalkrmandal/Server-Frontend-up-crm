@@ -60,6 +60,8 @@ interface ProfileDetails {
 interface WithdrawalRequest {
     _id: string;
     amount: number;
+    amountToReceive?: number;
+    processingFee?: number;
     withdrawalMethod: string;
     status: string;
     bankDetails?: any;
@@ -89,6 +91,8 @@ const IBWithdrawal = () => {
         walletAddress: ''
     });
     const [profileWarning, setProfileWarning] = useState<string | null>(null);
+    const WITHDRAWAL_FEE = 2;
+
 
     // OTP state
     const [otpStep, setOtpStep] = useState(false);
@@ -519,13 +523,37 @@ const IBWithdrawal = () => {
                                 id="amount"
                                 type="number"
                                 step="0.01"
-                                min="0"
+                                min="3"
                                 max={profile?.availableBalance || 0}
                                 value={amount}
                                 onChange={(e) => setAmount(e.target.value)}
-                                placeholder="Enter amount"
+                                placeholder="Enter amount (min $3)"
                                 required
                             />
+
+                            {/* Add fee breakdown display */}
+                            {amount && parseFloat(amount) >= 3 && (
+                                <div className="mt-2 p-3 bg-muted/50 rounded-md space-y-1">
+                                    <div className="flex justify-between text-sm">
+                                        <span className="text-muted-foreground">Requested Amount:</span>
+                                        <span className="font-medium">${parseFloat(amount).toFixed(2)}</span>
+                                    </div>
+                                    <div className="flex justify-between text-sm">
+                                        <span className="text-muted-foreground">Processing Fee:</span>
+                                        <span className="font-medium text-red-600">-${WITHDRAWAL_FEE.toFixed(2)}</span>
+                                    </div>
+                                    <div className="border-t pt-1 mt-1">
+                                        <div className="flex justify-between text-sm font-semibold">
+                                            <span>You will receive:</span>
+                                            <span className="text-green-600">${(parseFloat(amount) - WITHDRAWAL_FEE).toFixed(2)}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            <p className="text-xs text-muted-foreground">
+                                Minimum withdrawal: $3 (includes $2 processing fee)
+                            </p>
                         </div>
 
                         {/* Withdrawal Method */}
@@ -767,8 +795,19 @@ const IBWithdrawal = () => {
                                             <TableCell className="text-sm">
                                                 {formatDate(withdrawal.createdAt)}
                                             </TableCell>
-                                            <TableCell className="font-mono font-medium">
-                                                ${withdrawal.amount.toFixed(2)}
+                                            <TableCell>
+                                                {/* Show breakdown if fee exists, otherwise just show amount */}
+                                                {withdrawal.processingFee && withdrawal.processingFee > 0 ? (
+                                                    <div className="space-y-1">
+                                                        <div className="font-mono font-medium">${withdrawal.amount.toFixed(2)}</div>
+                                                        <div className="text-xs text-red-600">Fee: -${withdrawal.processingFee.toFixed(2)}</div>
+                                                        <div className="text-xs font-semibold text-green-600">
+                                                            Net: ${(withdrawal.amountToReceive || withdrawal.amount).toFixed(2)}
+                                                        </div>
+                                                    </div>
+                                                ) : (
+                                                    <div className="font-mono font-medium">${withdrawal.amount.toFixed(2)}</div>
+                                                )}
                                             </TableCell>
                                             <TableCell>
                                                 <Badge variant="outline" className="capitalize">

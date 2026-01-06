@@ -61,6 +61,8 @@ interface WithdrawalRequest {
         level: number;
     };
     amount: number;
+    amountToReceive?: number;
+    processingFee?: number;
     withdrawalMethod: string;
     bankDetails?: {
         bankName: string;
@@ -484,9 +486,17 @@ const IBWithdrawalManagement = () => {
                                                 </div>
                                             </TableCell>
                                             <TableCell>
-                                                <div className="font-mono font-bold">
-                                                    ${withdrawal.amount.toFixed(2)}
-                                                </div>
+                                                {withdrawal.processingFee && withdrawal.processingFee > 0 ? (
+                                                    <div className="space-y-1">
+                                                        <div className="font-mono font-bold">${withdrawal.amount.toFixed(2)}</div>
+                                                        <div className="text-xs text-red-600">Fee: -${withdrawal.processingFee.toFixed(2)}</div>
+                                                        <div className="text-xs font-semibold text-green-600">
+                                                            Net: ${(withdrawal.amountToReceive || withdrawal.amount).toFixed(2)}
+                                                        </div>
+                                                    </div>
+                                                ) : (
+                                                    <div className="font-mono font-bold">${withdrawal.amount.toFixed(2)}</div>
+                                                )}
                                             </TableCell>
                                             <TableCell>
                                                 <Badge variant="outline" className="capitalize">
@@ -627,9 +637,23 @@ const IBWithdrawalManagement = () => {
                                 <div className="mt-2 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
                                     <div className="grid grid-cols-2 gap-4">
                                         <div>
-                                            <div className="text-sm text-muted-foreground">Amount</div>
+                                            <div className="text-sm text-muted-foreground">Requested Amount</div>
                                             <div className="font-bold text-lg">${selectedWithdrawal.amount.toFixed(2)}</div>
                                         </div>
+                                        {selectedWithdrawal.processingFee && selectedWithdrawal.processingFee > 0 && (
+                                            <>
+                                                <div>
+                                                    <div className="text-sm text-muted-foreground">Processing Fee</div>
+                                                    <div className="font-medium text-red-600">-${selectedWithdrawal.processingFee.toFixed(2)}</div>
+                                                </div>
+                                                <div>
+                                                    <div className="text-sm text-muted-foreground">Net Amount (User Receives)</div>
+                                                    <div className="font-bold text-lg text-green-600">
+                                                        ${(selectedWithdrawal.amountToReceive || selectedWithdrawal.amount).toFixed(2)}
+                                                    </div>
+                                                </div>
+                                            </>
+                                        )}
                                         <div>
                                             <div className="text-sm text-muted-foreground">Method</div>
                                             <div className="capitalize font-medium">{selectedWithdrawal.withdrawalMethod}</div>

@@ -78,6 +78,8 @@ interface Withdrawal {
         accountType: string;
     };
     amount: number;
+    amountToReceive?: number;
+    processingFee?: number;
     paymentMethod: string;
     bankDetails?: BankDetails;
     eWalletDetails?: EWalletDetails;
@@ -555,6 +557,18 @@ const WithdrawalsPage = () => {
                                 <p className="font-medium text-gray-700">Withdrawal Amount</p>
                                 <p className="text-gray-600 font-semibold">${withdrawal.amount.toLocaleString()}</p>
                             </div>
+                            {withdrawal.processingFee && (
+                                <div>
+                                    <p className="font-medium text-gray-700">Processing Fee</p>
+                                    <p className="text-red-600">-${withdrawal.processingFee.toLocaleString()}</p>
+                                </div>
+                            )}
+                            {withdrawal.amountToReceive && (
+                                <div>
+                                    <p className="font-medium text-gray-700">Amount to Receive</p>
+                                    <p className="text-green-600 font-semibold">${withdrawal.amountToReceive.toLocaleString()}</p>
+                                </div>
+                            )}
                             <div>
                                 <p className="font-medium text-gray-700">Plan Type</p>
                                 <p className="text-gray-600">{withdrawal.account.accountType}</p>
@@ -904,23 +918,24 @@ const WithdrawalsPage = () => {
                                     <Table className="w-full">
                                         <TableHeader>
                                             <TableRow>
-                                                <TableHead >User</TableHead>
-                                                <TableHead >Account</TableHead>
-                                                {/* <TableHead className="min-w-[80px] px-2">Balance</TableHead> */}
-                                                <TableHead >
+                                                <TableHead>User</TableHead>
+                                                <TableHead>Account</TableHead>
+                                                <TableHead>
                                                     <Button
                                                         variant="ghost"
                                                         onClick={() => handleSort('amount')}
                                                         className="flex items-center p-0 h-auto font-medium"
                                                     >
-                                                        Amount
+                                                        Requested
                                                         {sortField === 'amount' ?
                                                             (sortDirection === 'asc' ? <ArrowUp className="h-3 w-3 ml-1" /> : <ArrowDown className="h-3 w-3 ml-1" />) :
                                                             <ArrowUp className="h-3 w-3 ml-1 opacity-30" />
                                                         }
                                                     </Button>
                                                 </TableHead>
-                                                <TableHead >
+                                                <TableHead className="text-center">Fee</TableHead>
+                                                <TableHead className="text-center">Net Amount</TableHead>
+                                                <TableHead>
                                                     <Button
                                                         variant="ghost"
                                                         onClick={() => handleSort('planType')}
@@ -946,8 +961,7 @@ const WithdrawalsPage = () => {
                                                         }
                                                     </Button>
                                                 </TableHead>
-                                                <TableHead >Details</TableHead>
-
+                                                <TableHead>Details</TableHead>
                                                 <TableHead>
                                                     <Button
                                                         variant="ghost"
@@ -974,13 +988,13 @@ const WithdrawalsPage = () => {
                                                         }
                                                     </Button>
                                                 </TableHead>
-                                                <TableHead >Action</TableHead>
+                                                <TableHead>Action</TableHead>
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
                                             {paginateWithdrawals(filterWithdrawals()).map((withdrawal) => (
                                                 <TableRow key={withdrawal._id}>
-                                                    <TableCell >
+                                                    <TableCell>
                                                         <div className="flex items-center gap-2">
                                                             <Avatar className="h-8 w-8 flex-shrink-0">
                                                                 <AvatarImage src={withdrawal.user?.avatar} alt={`${withdrawal.user?.firstname || ''} ${withdrawal.user?.lastname || ''}`} />
@@ -989,7 +1003,9 @@ const WithdrawalsPage = () => {
                                                                 </AvatarFallback>
                                                             </Avatar>
                                                             <div className="min-w-0 flex-1">
-                                                                <div className="font-medium text-sm truncate">{`${withdrawal.user.firstname.charAt(0).toUpperCase() + withdrawal.user.firstname.slice(1).toLowerCase()} ${withdrawal.user.lastname.charAt(0).toUpperCase() + withdrawal.user.lastname.slice(1).toLowerCase()}`}</div>
+                                                                <div className="font-medium text-sm truncate">
+                                                                    {`${withdrawal.user.firstname.charAt(0).toUpperCase() + withdrawal.user.firstname.slice(1).toLowerCase()} ${withdrawal.user.lastname.charAt(0).toUpperCase() + withdrawal.user.lastname.slice(1).toLowerCase()}`}
+                                                                </div>
                                                                 <div className="text-xs text-muted-foreground truncate">{withdrawal.user.email}</div>
                                                             </div>
                                                         </div>
@@ -997,21 +1013,28 @@ const WithdrawalsPage = () => {
                                                     <TableCell>
                                                         <div className="text-sm font-mono">{withdrawal.account.mt5Account}</div>
                                                     </TableCell>
-                                                    {/* <TableCell className="px-2 py-3">
-                                                        <div className="text-sm font-medium">${withdrawal.account.balance.toLocaleString()}</div>
-                                                    </TableCell> */}
-                                                    <TableCell >
+                                                    <TableCell>
                                                         <div className="text-sm font-medium text-center">
                                                             ${withdrawal.amount.toLocaleString()}
                                                         </div>
                                                     </TableCell>
-                                                    <TableCell >
+                                                    <TableCell>
+                                                        <div className="text-sm text-center text-red-600">
+                                                            -${(withdrawal.processingFee || 0).toLocaleString()}
+                                                        </div>
+                                                    </TableCell>
+                                                    <TableCell>
+                                                        <div className="text-sm font-semibold text-center text-green-600">
+                                                            ${(withdrawal.amountToReceive || withdrawal.amount).toLocaleString()}
+                                                        </div>
+                                                    </TableCell>
+                                                    <TableCell>
                                                         <div className="text-sm text-center">{withdrawal.account.accountType}</div>
                                                     </TableCell>
-                                                    <TableCell >
+                                                    <TableCell>
                                                         <div className="text-sm text-center">{withdrawal.paymentMethod.toUpperCase()}</div>
                                                     </TableCell>
-                                                    <TableCell >
+                                                    <TableCell>
                                                         <Button
                                                             variant="ghost"
                                                             size="icon"
@@ -1024,11 +1047,11 @@ const WithdrawalsPage = () => {
                                                             <FileText className="h-3 w-3" />
                                                         </Button>
                                                     </TableCell>
-                                                    <TableCell >
+                                                    <TableCell>
                                                         <div className="text-sm">{formatDate(withdrawal.requestedDate)}</div>
                                                     </TableCell>
-                                                    <TableCell >{getStatusBadge(withdrawal.status)}</TableCell>
-                                                    <TableCell >
+                                                    <TableCell>{getStatusBadge(withdrawal.status)}</TableCell>
+                                                    <TableCell>
                                                         <DropdownMenu>
                                                             <DropdownMenuTrigger asChild>
                                                                 <Button variant="ghost" size="icon" className="h-7 w-7">
@@ -1056,10 +1079,9 @@ const WithdrawalsPage = () => {
                                                                             className="text-green-600"
                                                                             onClick={() => {
                                                                                 setSelectedWithdrawal(withdrawal)
-                                                                                setApprovalDialogOpen(true)  // ✅ CORRECT
+                                                                                setApprovalDialogOpen(true)
                                                                             }}
                                                                             disabled={processingWithdrawals.has(withdrawal._id)}
-
                                                                         >
                                                                             {isApproving ? (
                                                                                 <>Loading...</>
@@ -1137,7 +1159,7 @@ const WithdrawalsPage = () => {
                                                                             className="text-green-600"
                                                                             onClick={() => {
                                                                                 setSelectedWithdrawal(withdrawal)
-                                                                                setApprovalDialogOpen(true)  // ✅ CORRECT - This opens the dialog
+                                                                                setApprovalDialogOpen(true)
                                                                             }}
                                                                             disabled={processingWithdrawals.has(withdrawal._id)}
                                                                         >
@@ -1174,13 +1196,17 @@ const WithdrawalsPage = () => {
                                                         <div className="text-muted-foreground">Account</div>
                                                         <div className="font-medium font-mono">{withdrawal.account.mt5Account}</div>
                                                     </div>
-                                                    {/* <div>
-                                                        <div className="text-muted-foreground">Balance</div>
-                                                        <div className="font-medium">${withdrawal.account.balance.toLocaleString()}</div>
-                                                    </div> */}
                                                     <div>
-                                                        <div className="text-muted-foreground">Amount</div>
+                                                        <div className="text-muted-foreground">Requested Amount</div>
                                                         <div className="font-medium text-lg">${withdrawal.amount.toLocaleString()}</div>
+                                                    </div>
+                                                    <div>
+                                                        <div className="text-muted-foreground">Processing Fee</div>
+                                                        <div className="font-medium text-red-600">-${(withdrawal.processingFee || 0).toLocaleString()}</div>
+                                                    </div>
+                                                    <div>
+                                                        <div className="text-muted-foreground">Net Amount</div>
+                                                        <div className="font-semibold text-green-600">${(withdrawal.amountToReceive || withdrawal.amount).toLocaleString()}</div>
                                                     </div>
                                                     <div>
                                                         <div className="text-muted-foreground">Plan Type</div>

@@ -39,6 +39,8 @@ interface WithdrawalHistory {
   createdAt: string;
   paymentMethod: string;
   amount: number;
+  amountToReceive?: number;
+  processingFee?: number;
   accountNumber: string;
   status: "Pending" | "Approved" | "Rejected";
   paymentProof?: {
@@ -89,6 +91,7 @@ export default function Withdrawal() {
   const [canResendOtp, setCanResendOtp] = useState(false);
   const [resendTimer, setResendTimer] = useState(60);
   const [verifiedWithdrawalData, setVerifiedWithdrawalData] = useState(null);
+  const WITHDRAWAL_FEE = 2;
 
 
   // Bank details state
@@ -413,14 +416,13 @@ export default function Withdrawal() {
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
 
-
     if (!otpVerified) {
       toast.error("Please verify OTP first");
       return;
     }
 
-    if (!amount || Number(amount) < 1) {
-      toast.error("Minimum withdrawal amount is $1");
+    if (!amount || Number(amount) < 3) {  // Changed from < 1 to < 3
+      toast.error("Minimum withdrawal amount is $3 (includes $2 processing fee)");
       return;
     }
 
@@ -901,6 +903,7 @@ export default function Withdrawal() {
                   </div>
                 </div>
 
+
                 <div>
                   <Label htmlFor="amount">Amount</Label>
                   <div className="relative">
@@ -909,15 +912,36 @@ export default function Withdrawal() {
                       id="amount"
                       type="number"
                       placeholder="Enter amount"
-                      min="1"
+                      min="3"  // Changed from 1 to 3 (minimum $2 + $1 fee)
                       value={amount}
                       onChange={handleAmountChange}
                       className="pl-8"
                       required
                     />
                   </div>
+
+                  {/* Add fee breakdown display */}
+                  {amount && Number(amount) >= 2 && (
+                    <div className="mt-2 p-3 bg-muted/50 rounded-md space-y-1">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-muted-foreground">Requested Amount:</span>
+                        <span className="font-medium">${Number(amount).toFixed(2)}</span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-muted-foreground">Processing Fee:</span>
+                        <span className="font-medium text-red-600">-${WITHDRAWAL_FEE.toFixed(2)}</span>
+                      </div>
+                      <div className="border-t pt-1 mt-1">
+                        <div className="flex justify-between text-sm font-semibold">
+                          <span>You will receive:</span>
+                          <span className="text-green-600">${(Number(amount) - WITHDRAWAL_FEE).toFixed(2)}</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
                   <div className="mt-1 flex justify-between">
-                    <p className="text-xs text-muted-foreground">Minimum withdrawal: $1</p>
+                    <p className="text-xs text-muted-foreground">Minimum withdrawal: $3 (includes $2 fee)</p>
                     {selectedAccountDetails && (
                       <p className="text-xs text-muted-foreground">Available: ${selectedAccountDetails.balance.toFixed(2)}</p>
                     )}
@@ -1019,7 +1043,7 @@ export default function Withdrawal() {
                       <p className={`text-sm ${hasOpenTrades ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'}`}>
                         {hasOpenTrades
                           ? "Your trade is open. If you want to withdraw money, first close all your trades."
-                          : "Withdrawals are processed within 1-3 business days. Bank transfers may take additional time."
+                          : "Withdrawals are processed within 1-3 business days. A $2 processing fee will be deducted from your withdrawal amount."
                         }
                       </p>
                     </div>
@@ -1029,8 +1053,7 @@ export default function Withdrawal() {
                 <Button
                   type="submit"
                   className="w-full"
-                  disabled={isSubmitting || !amount || Number(amount) < 1 || !selectedAccount || !otpVerified}
-
+                  disabled={isSubmitting || !amount || Number(amount) < 3 || !selectedAccount || !otpVerified}  // Changed from < 1 to < 3
                 >
                   {isSubmitting ? "Processing..." : "Request Withdrawal"}
                 </Button>
@@ -1089,7 +1112,9 @@ export default function Withdrawal() {
                 <tr className="border-b">
                   <th className="pb-2 text-left font-medium">Account</th>
                   <th className="pb-2 text-left font-medium">Method</th>
-                  <th className="pb-2 text-left font-medium">Amount</th>
+                  <th className="pb-2 text-left font-medium">Requested Amount</th>
+                  <th className="pb-2 text-left font-medium">Fee</th>
+                  <th className="pb-2 text-left font-medium">You Received</th>
                   <th className="pb-2 text-left font-medium">Date</th>
                   <th className="pb-2 text-left font-medium">Status</th>
                   <th className="pb-2 text-left font-medium">Payment Details</th>
@@ -1100,10 +1125,18 @@ export default function Withdrawal() {
                   withdrawalHistory.map((withdrawal) => (
                     <tr key={withdrawal._id} className="border-b last:border-0">
                       <td className="py-3 text-sm">{withdrawal.accountNumber}</td>
-                      <td className="py-3 text-sm">{withdrawal.paymentMethod === "bank" ? "Bank Transfer" :
-                        withdrawal.paymentMethod === "card" ? "Credit Card" :
-                          `E-Wallet (${withdrawal.paymentMethod})`}</td>
-                      <td className="py-3 text-sm">${withdrawal.amount.toFixed(2)}</td>
+                      <td className="py-3 text-sm">
+                        {withdrawal.paymentMethod === "bank" ? "Bank Transfer" :
+                          withdrawal.paymentMethod === "card" ? "Credit Card" :
+                            `E-Wallet (${withdrawal.paymentMethod})`}
+                      </td>
+                      <td className="py-3 text-sm font-medium">${withdrawal.amount.toFixed(2)}</td>
+                      <td className="py-3 text-sm text-red-600">
+                        -${(withdrawal.processingFee || 0).toFixed(2)}
+                      </td>
+                      <td className="py-3 text-sm font-semibold text-green-600">
+                        ${(withdrawal.amountToReceive || withdrawal.amount).toFixed(2)}
+                      </td>
                       <td className="py-3 text-sm">{formatDate(withdrawal.createdAt)}</td>
                       <td className="py-3 text-sm">
                         <span
@@ -1133,7 +1166,7 @@ export default function Withdrawal() {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={5} className="py-3 text-center text-sm text-muted-foreground">
+                    <td colSpan={8} className="py-3 text-center text-sm text-muted-foreground">
                       No withdrawal history found
                     </td>
                   </tr>
