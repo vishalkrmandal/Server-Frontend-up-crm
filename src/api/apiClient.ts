@@ -10,7 +10,9 @@ interface ApiError {
 }
 
 interface ApiResponse<T = any> {
-    partners: any;
+    warning?: string;
+    profile?: any;
+    partners?: any;
     success: boolean;
     data?: T;
     message?: string;

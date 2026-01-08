@@ -7,6 +7,7 @@ import DashboardStats from './components/DashboardStats';
 import RecentTransactions from './components/RecentTransactions';
 import ActiveAccounts from './components/ActiveAccounts';
 import DashboardBanner from './components/DashboardBanner';
+import KYCVerificationPopup from './components/KYCVerificationPopup';
 
 import { dashboardApi } from './dashboardApi';
 import { useTheme } from '@/context/ThemeContext';
@@ -41,11 +42,14 @@ const ClientDashboard: React.FC = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [lastRefresh, setLastRefresh] = useState<Date | null>(null);
   const [countdown, setCountdown] = useState(5);
+  const [showKYCPopup, setShowKYCPopup] = useState(false);
+  const [kycIncomplete, setKycIncomplete] = useState(false);
   const { theme } = useTheme();
   const navigate = useNavigate();
 
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const countdownRef = useRef<NodeJS.Timeout | null>(null);
+
 
   // Add this after your existing state declarations
   // const [partnersData, setPartnersData] = useState<Partner[]>([]);
@@ -99,12 +103,11 @@ const ClientDashboard: React.FC = () => {
         triggerAccountBalanceUpdate();
       }
 
-      const [overviewResponse, transactionsResponse, accountsResponse] = await Promise.all([
-
+      const [overviewResponse, transactionsResponse, accountsResponse, profileResponse] = await Promise.all([
         dashboardApi.getOverview(),
         dashboardApi.getRecentTransactions(),
         dashboardApi.getActiveAccounts(),
-        dashboardApi.getPartners()
+        dashboardApi.getProfileDetails()
       ]);
 
       setDashboardData({
@@ -112,6 +115,12 @@ const ClientDashboard: React.FC = () => {
         recentTransactions: transactionsResponse.data.transactions,
         activeAccounts: accountsResponse.data.accounts
       });
+
+      // Check KYC status and show popup only on initial load (not auto-refresh)
+      if (!isAutoRefresh && profileResponse.profile.profileIncomplete) {
+        setKycIncomplete(true);
+        setShowKYCPopup(true);
+      }
 
       // setPartnersData(partnersResponse.partners);
 
@@ -361,6 +370,13 @@ const ClientDashboard: React.FC = () => {
           onRefresh={() => fetchDashboardData(true)}
         />
       </div>
+
+      {/* KYC Verification Popup */}
+      <KYCVerificationPopup
+        isOpen={showKYCPopup}
+        onClose={() => setShowKYCPopup(false)}
+        profileIncomplete={kycIncomplete}
+      />
     </div>
     // </div>
   );

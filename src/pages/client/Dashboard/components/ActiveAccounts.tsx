@@ -108,7 +108,7 @@ const ActiveAccounts: React.FC<ActiveAccountsProps> = ({
             <div className="flex-1 overflow-y-auto space-y-4 max-h-96 p-2 -mr-1 sm:p-2 sm:-mr-2">
                 {sortedAccounts.length > 0 ? sortedAccounts.map((account, index) => (
                     <div
-                        key={account._id}
+                        key={account._id || `account-${index}`}
                         className={`relative border rounded-lg p-4 transition-all duration-200 hover:shadow-md cursor-pointer ${index < 3
                             ? 'border-yellow-200 dark:border-yellow-800 bg-gradient-to-r from-yellow-50 to-orange-50 dark:from-yellow-900/10 dark:to-orange-900/10'
                             : 'border-border hover:border-primary/50'

@@ -1,4 +1,4 @@
-// Frontend/src/services/api/dashboardApi.ts
+// Frontend/src/pages/client/Dashboard/dashboardApi.ts
 import { apiClient } from '../../../api/apiClient';
 
 export interface DashboardOverview {
@@ -84,6 +84,17 @@ export interface AccountPerformance {
     };
 }
 
+export interface ProfileDetails {
+    user: {
+        firstname: string;
+        lastname: string;
+        email: string;
+    };
+    bankDetails: any;
+    walletDetails: any;
+    profileIncomplete: boolean;
+}
+
 export interface GetTransactionsParams {
     limit?: number;
     page?: number;
@@ -129,9 +140,6 @@ class DashboardApiService {
     async getOverview(): Promise<{ success: boolean; data: DashboardOverview }> {
         try {
             const response = await apiClient.get('api/client/dashboard/overview');
-            if (!response.data || typeof response.data.data === 'undefined') {
-                throw new Error('Invalid API response: missing data');
-            }
             if (!response.data || typeof response.data.data === 'undefined') {
                 throw new Error('Invalid API response: missing data');
             }
@@ -218,6 +226,39 @@ class DashboardApiService {
     }
 
     /**
+     * Get user profile details for KYC verification
+     */
+    async getProfileDetails(): Promise<{
+        success: boolean;
+        profile: ProfileDetails;
+        warning?: string;
+    }> {
+        try {
+            const response = await apiClient.get<{
+                success: boolean;
+                profile: ProfileDetails;
+                warning?: string;
+            }>('api/client/dashboard/profile-details');
+
+            // Add this console log to debug
+            console.log('Profile API Response:', response.data);
+
+            if (!response.data) {
+                throw new Error('Invalid API response: missing data');
+            }
+
+            return {
+                success: response.data.success ?? true,
+                profile: response.data.profile,
+                warning: response.data.warning
+            };
+        } catch (error) {
+            console.error('Error fetching profile details:', error);
+            throw error;
+        }
+    }
+
+    /**
      * Refresh all dashboard data
      */
     async refreshDashboard(): Promise<{
@@ -244,8 +285,8 @@ class DashboardApiService {
     }
 
     /**
-      * Get all partners for the current user
-      */
+     * Get all partners for the current user
+     */
     async getPartners(): Promise<PartnersResponse> {
         try {
             const response = await apiClient.get('api/ibclients/ib-configurations/partners');
@@ -259,6 +300,5 @@ class DashboardApiService {
         }
     }
 }
-
 
 export const dashboardApi = new DashboardApiService();
