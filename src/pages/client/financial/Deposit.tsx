@@ -14,7 +14,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 // Base API URL for dynamic environment support
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const API_BASE_URL = import.meta.env.VITE_API_URL;
+const DEPOSIT_INR_RATE = Number(import.meta.env.VITE_DEPOSIT_INR);
 
 interface PaymentMethod {
   _id: string;
@@ -811,7 +812,14 @@ export default function Deposit() {
                     className="pl-8"
                   />
                 </div>
-                <p className="mt-1 text-xs text-muted-foreground">No Minimum deposit</p>
+                <div className="mt-1 flex flex-row gap-1 justify-between">
+                  <p className="text-xs text-muted-foreground">No Minimum deposit</p>
+                  {amount && !isNaN(parseFloat(amount)) && parseFloat(amount) > 0 && (
+                    <p className="text-sm font-medium text-primary">
+                      ≈ ₹{(parseFloat(amount) * DEPOSIT_INR_RATE).toFixed(2)} INR
+                    </p>
+                  )}
+                </div>
               </div>
 
               <div>

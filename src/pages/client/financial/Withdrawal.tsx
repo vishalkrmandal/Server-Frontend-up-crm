@@ -11,7 +11,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 // Base API URL for dynamic environment support
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const API_BASE_URL = import.meta.env.VITE_API_URL;
+const WITHDRAWAL_INR_RATE = Number(import.meta.env.VITE_WITHDRAWAL_INR);
 
 interface Account {
   _id: string;
@@ -882,10 +883,17 @@ export default function Withdrawal() {
                       required
                     />
                   </div>
-                  <div className="mt-1 flex justify-between">
-                    <p className="text-xs text-muted-foreground">Minimum withdrawal: $1</p>
-                    {selectedAccountDetails && (
-                      <p className="text-xs text-muted-foreground">Available: ${selectedAccountDetails.balance.toFixed(2)}</p>
+                  <div className="mt-1 space-y-1">
+                    <div className="flex justify-between">
+                      <p className="text-xs text-muted-foreground">Minimum withdrawal: $1</p>
+                      {selectedAccountDetails && (
+                        <p className="text-xs text-muted-foreground">Available: ${selectedAccountDetails.balance.toFixed(2)}</p>
+                      )}
+                    </div>
+                    {amount && !isNaN(parseFloat(amount)) && parseFloat(amount) > 0 && (
+                      <p className="text-sm font-medium text-primary">
+                        ≈ ₹{(parseFloat(amount) * WITHDRAWAL_INR_RATE).toFixed(2)} INR
+                      </p>
                     )}
                   </div>
                 </div>
