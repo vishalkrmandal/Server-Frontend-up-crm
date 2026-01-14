@@ -91,7 +91,7 @@ export default function Withdrawal() {
   const [canResendOtp, setCanResendOtp] = useState(false);
   const [resendTimer, setResendTimer] = useState(60);
   const [verifiedWithdrawalData, setVerifiedWithdrawalData] = useState(null);
-  const WITHDRAWAL_FEE = 2;
+  const WITHDRAWAL_FEE = 1;
 
 
   // Bank details state
@@ -421,8 +421,8 @@ export default function Withdrawal() {
       return;
     }
 
-    if (!amount || Number(amount) < 3) {  // Changed from < 1 to < 3
-      toast.error("Minimum withdrawal amount is $3 (includes $2 processing fee)");
+    if (!amount || Number(amount) < 2) {  // Changed from < 1 to < 2
+      toast.error("Minimum withdrawal amount is $2 (includes $1 processing fee)");
       return;
     }
 
@@ -912,7 +912,7 @@ export default function Withdrawal() {
                       id="amount"
                       type="number"
                       placeholder="Enter amount"
-                      min="3"  // Changed from 1 to 3 (minimum $2 + $1 fee)
+                      min="2"  // Changed from 1 to 2 (minimum $2 + $1 fee)
                       value={amount}
                       onChange={handleAmountChange}
                       className="pl-8"
@@ -941,7 +941,7 @@ export default function Withdrawal() {
                   )}
 
                   <div className="mt-1 flex justify-between">
-                    <p className="text-xs text-muted-foreground">Minimum withdrawal: $3 (includes $2 fee)</p>
+                    <p className="text-xs text-muted-foreground">Minimum withdrawal: $2 (includes $1 fee)</p>
                     {selectedAccountDetails && (
                       <p className="text-xs text-muted-foreground">Available: ${selectedAccountDetails.balance.toFixed(2)}</p>
                     )}
@@ -1043,7 +1043,7 @@ export default function Withdrawal() {
                       <p className={`text-sm ${hasOpenTrades ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'}`}>
                         {hasOpenTrades
                           ? "Your trade is open. If you want to withdraw money, first close all your trades."
-                          : "Withdrawals are processed within 1-3 business days. A $2 processing fee will be deducted from your withdrawal amount."
+                          : "Withdrawals are processed within 1-3 business days. A $1 processing fee will be deducted from your withdrawal amount."
                         }
                       </p>
                     </div>
@@ -1053,7 +1053,7 @@ export default function Withdrawal() {
                 <Button
                   type="submit"
                   className="w-full"
-                  disabled={isSubmitting || !amount || Number(amount) < 3 || !selectedAccount || !otpVerified}  // Changed from < 1 to < 3
+                  disabled={isSubmitting || !amount || Number(amount) < 2 || !selectedAccount || !otpVerified}  // Changed from < 1 to < 2
                 >
                   {isSubmitting ? "Processing..." : "Request Withdrawal"}
                 </Button>

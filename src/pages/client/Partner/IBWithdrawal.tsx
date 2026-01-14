@@ -91,7 +91,7 @@ const IBWithdrawal = () => {
         walletAddress: ''
     });
     const [profileWarning, setProfileWarning] = useState<string | null>(null);
-    const WITHDRAWAL_FEE = 2;
+    const WITHDRAWAL_FEE = 1;
 
 
     // OTP state
@@ -523,16 +523,16 @@ const IBWithdrawal = () => {
                                 id="amount"
                                 type="number"
                                 step="0.01"
-                                min="3"
+                                min="2"
                                 max={profile?.availableBalance || 0}
                                 value={amount}
                                 onChange={(e) => setAmount(e.target.value)}
-                                placeholder="Enter amount (min $3)"
+                                placeholder="Enter amount (min $2)"
                                 required
                             />
 
                             {/* Add fee breakdown display */}
-                            {amount && parseFloat(amount) >= 3 && (
+                            {amount && parseFloat(amount) >= 2 && (
                                 <div className="mt-2 p-3 bg-muted/50 rounded-md space-y-1">
                                     <div className="flex justify-between text-sm">
                                         <span className="text-muted-foreground">Requested Amount:</span>
@@ -552,7 +552,7 @@ const IBWithdrawal = () => {
                             )}
 
                             <p className="text-xs text-muted-foreground">
-                                Minimum withdrawal: $3 (includes $2 processing fee)
+                                Minimum withdrawal: $2 (includes $1 processing fee)
                             </p>
                         </div>
 
