@@ -37,6 +37,8 @@ interface DashboardData {
 }
 
 const ClientDashboard: React.FC = () => {
+  const [overviewData, setOverviewData] = useState<DashboardData['overview'] | null>(null);
+  const overviewIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -50,6 +52,7 @@ const ClientDashboard: React.FC = () => {
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const countdownRef = useRef<NodeJS.Timeout | null>(null);
 
+  const overview = overviewData ?? dashboardData?.overview;
 
   // Add this after your existing state declarations
   // const [partnersData, setPartnersData] = useState<Partner[]>([]);
@@ -88,7 +91,14 @@ const ClientDashboard: React.FC = () => {
     }
   };
 
-
+  const fetchOverviewOnly = async () => {
+    try {
+      const overviewResponse = await dashboardApi.getOverview();
+      setOverviewData(overviewResponse.data);
+    } catch (error) {
+      console.error('Error fetching overview:', error);
+    }
+  };
   // Replace your existing fetchDashboardData function with this:
   const fetchDashboardData = async (showRefreshLoader = false, isAutoRefresh = false) => {
     try {
@@ -115,6 +125,7 @@ const ClientDashboard: React.FC = () => {
         recentTransactions: transactionsResponse.data.transactions,
         activeAccounts: accountsResponse.data.accounts
       });
+      setOverviewData(overviewResponse.data);
 
       // Check KYC status and show popup only on initial load (not auto-refresh)
       if (!isAutoRefresh && profileResponse.profile.profileIncomplete) {
@@ -166,6 +177,11 @@ const ClientDashboard: React.FC = () => {
       fetchDashboardData(false, true);
     }, 30000);
 
+    // Setup auto-refresh for overview only every 5 seconds
+    overviewIntervalRef.current = setInterval(() => {
+      fetchOverviewOnly();
+    }, 5000);
+
     // Setup countdown timer
     countdownRef.current = setInterval(() => {
       setCountdown(prev => {
@@ -181,6 +197,9 @@ const ClientDashboard: React.FC = () => {
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
       }
+      if (overviewIntervalRef.current) {
+        clearInterval(overviewIntervalRef.current);
+      }
       if (countdownRef.current) {
         clearInterval(countdownRef.current);
       }
@@ -191,6 +210,9 @@ const ClientDashboard: React.FC = () => {
     // Clear existing intervals
     if (intervalRef.current) {
       clearInterval(intervalRef.current);
+    }
+    if (overviewIntervalRef.current) {
+      clearInterval(overviewIntervalRef.current);
     }
     if (countdownRef.current) {
       clearInterval(countdownRef.current);
@@ -204,6 +226,10 @@ const ClientDashboard: React.FC = () => {
       intervalRef.current = setInterval(() => {
         fetchDashboardData(false, true);
       }, 30000);
+
+      overviewIntervalRef.current = setInterval(() => {
+        fetchOverviewOnly();
+      }, 5000);
 
       countdownRef.current = setInterval(() => {
         setCountdown(prev => {
@@ -232,8 +258,8 @@ const ClientDashboard: React.FC = () => {
         </div>
 
         {/* Stats Skeleton */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          {[1, 2, 3, 4].map((i) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
+          {[1, 2, 3, 4, 5].map((i) => (
             <div key={i} className="bg-white dark:bg-card p-4 rounded-xl border animate-pulse">
               <div className="h-8 w-40 bg-gray-300 dark:bg-gray-700 rounded mb-2"></div>
               <div className="h-16 w-42 bg-gray-200 dark:bg-gray-600 rounded"></div>
@@ -322,9 +348,9 @@ const ClientDashboard: React.FC = () => {
       </div>
 
       {/* Dashboard Stats */}
-      {dashboardData?.overview && (
+      {overview && (
         <DashboardStats
-          data={dashboardData.overview}
+          data={overview}
           theme={theme}
         />
       )}
