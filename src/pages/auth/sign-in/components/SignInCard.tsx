@@ -314,8 +314,8 @@ export default function SignInCard({ loginType = 'client' }: SignInCardProps) {
     return (
         <>
             <Card className="w-full max-w-md shadow-2xl border-0 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm">
-                <CardHeader className="text-center space-y-4 pb-8">
-                    <div className="mx-auto rounded-full flex items-center justify-center mb-4">
+                <CardHeader className="text-center space-y-4">
+                    <div className="mx-auto rounded-full flex items-center justify-center">
                         <img
                             src="/favicon.png"
                             alt="Logo"
