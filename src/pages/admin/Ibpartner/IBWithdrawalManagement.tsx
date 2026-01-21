@@ -118,6 +118,15 @@ const IBWithdrawalManagement = () => {
     const [transactionId, setTransactionId] = useState('');
     const [rejectedReason, setRejectedReason] = useState('');
 
+    const [currentPage, setCurrentPage] = useState(1);
+    const [itemsPerPage, setItemsPerPage] = useState(10);
+
+    // Reset to page 1 when filters change
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [statusFilter, searchTerm]);
+
+    // Fetch data when component mounts or status filter changes
     useEffect(() => {
         fetchData();
     }, [statusFilter]);
@@ -273,12 +282,18 @@ const IBWithdrawalManagement = () => {
         }
     };
 
-    const filteredWithdrawals = withdrawals.filter(withdrawal =>
+    // First filter
+    const searchFiltered = withdrawals.filter(withdrawal =>
         withdrawal.userId.firstname.toLowerCase().includes(searchTerm.toLowerCase()) ||
         withdrawal.userId.lastname.toLowerCase().includes(searchTerm.toLowerCase()) ||
         withdrawal.userId.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
         withdrawal.ibConfigurationId.referralCode.toLowerCase().includes(searchTerm.toLowerCase())
     );
+
+    // Then paginate
+    const totalPages = Math.ceil(searchFiltered.length / itemsPerPage);
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const filteredWithdrawals = searchFiltered.slice(startIndex, startIndex + itemsPerPage);
 
     const getStatusIcon = (status: string) => {
         switch (status) {
@@ -581,6 +596,88 @@ const IBWithdrawalManagement = () => {
                             </TableBody>
                         </Table>
                     </div>
+
+                    {/* Pagination Controls */}
+                    {searchFiltered.length > 0 && (
+                        <div className="flex items-center justify-between px-2 py-4 border-t">
+                            <div className="flex items-center gap-2">
+                                <span className="text-sm text-muted-foreground">
+                                    Showing {startIndex + 1} to {Math.min(startIndex + itemsPerPage, searchFiltered.length)} of {searchFiltered.length} requests
+                                </span>
+                            </div>
+
+                            <div className="flex items-center gap-4">
+                                <div className="flex items-center gap-2">
+                                    <span className="text-sm">Rows per page:</span>
+                                    <Select
+                                        value={itemsPerPage.toString()}
+                                        onValueChange={(value) => {
+                                            setItemsPerPage(Number(value));
+                                            setCurrentPage(1);
+                                        }}
+                                    >
+                                        <SelectTrigger className="w-20">
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="10">10</SelectItem>
+                                            <SelectItem value="20">20</SelectItem>
+                                            <SelectItem value="50">50</SelectItem>
+                                            <SelectItem value="100">100</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+
+                                <div className="flex items-center gap-2">
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                                        disabled={currentPage === 1}
+                                    >
+                                        Previous
+                                    </Button>
+
+                                    {[...Array(totalPages)].map((_, idx) => {
+                                        const pageNumber = idx + 1;
+                                        // Show first page, last page, current page, and pages around current
+                                        if (
+                                            pageNumber === 1 ||
+                                            pageNumber === totalPages ||
+                                            (pageNumber >= currentPage - 1 && pageNumber <= currentPage + 1)
+                                        ) {
+                                            return (
+                                                <Button
+                                                    key={pageNumber}
+                                                    variant={currentPage === pageNumber ? "default" : "outline"}
+                                                    size="sm"
+                                                    onClick={() => setCurrentPage(pageNumber)}
+                                                    className="w-10"
+                                                >
+                                                    {pageNumber}
+                                                </Button>
+                                            );
+                                        } else if (
+                                            pageNumber === currentPage - 2 ||
+                                            pageNumber === currentPage + 2
+                                        ) {
+                                            return <span key={pageNumber}>...</span>;
+                                        }
+                                        return null;
+                                    })}
+
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                                        disabled={currentPage === totalPages}
+                                    >
+                                        Next
+                                    </Button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 </CardContent>
             </Card>
 
