@@ -599,14 +599,14 @@ const IBWithdrawalManagement = () => {
 
                     {/* Pagination Controls */}
                     {searchFiltered.length > 0 && (
-                        <div className="flex items-center justify-between px-2 py-4 border-t">
+                        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 px-2 py-4 border-t">
                             <div className="flex items-center gap-2">
                                 <span className="text-sm text-muted-foreground">
                                     Showing {startIndex + 1} to {Math.min(startIndex + itemsPerPage, searchFiltered.length)} of {searchFiltered.length} requests
                                 </span>
                             </div>
 
-                            <div className="flex items-center gap-4">
+                            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full md:w-auto">
                                 <div className="flex items-center gap-2">
                                     <span className="text-sm">Rows per page:</span>
                                     <Select
@@ -628,7 +628,7 @@ const IBWithdrawalManagement = () => {
                                     </Select>
                                 </div>
 
-                                <div className="flex items-center gap-2">
+                                <div className="flex flex-wrap items-center gap-2">
                                     <Button
                                         variant="outline"
                                         size="sm"
@@ -640,7 +640,6 @@ const IBWithdrawalManagement = () => {
 
                                     {[...Array(totalPages)].map((_, idx) => {
                                         const pageNumber = idx + 1;
-                                        // Show first page, last page, current page, and pages around current
                                         if (
                                             pageNumber === 1 ||
                                             pageNumber === totalPages ||
