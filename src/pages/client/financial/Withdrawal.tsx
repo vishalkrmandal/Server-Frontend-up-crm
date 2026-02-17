@@ -1,17 +1,15 @@
 import { useState, useEffect } from "react";
-import { Wallet, AlertCircle, ChevronLeft, ArrowRight, Loader } from "lucide-react";
+import { Wallet, AlertCircle, ChevronLeft, ArrowRight, Loader, CheckCircle } from "lucide-react";
 import axios from "axios";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 
-// Import UI components
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { createPortal } from 'react-dom';
 
-// Base API URL for dynamic environment support
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 interface Account {
@@ -51,8 +49,8 @@ interface WithdrawalHistory {
       fileType: string;
       fileUrl: string;
       uploadedAt: string;
-    }
-  }
+    };
+  };
 }
 
 interface PaymentMethod {
@@ -67,12 +65,9 @@ export default function Withdrawal() {
   const [withdrawalHistory, setWithdrawalHistory] = useState<WithdrawalHistory[]>([]);
   const [amount, setAmount] = useState<string>("");
   const [lastPaymentMethod, setLastPaymentMethod] = useState<PaymentMethod | null>(null);
-  const [step, setStep] = useState(1); // Step 1: Account selection, Step 2: Payment method, Step 3: Amount and confirmation
+  const [step, setStep] = useState(1);
   const [eWalletType, setEWalletType] = useState<string>("");
-  const [isLoading, setIsLoading] = useState({
-    accounts: false,
-    withdrawals: false
-  });
+  const [isLoading, setIsLoading] = useState({ accounts: false, withdrawals: false });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasOpenTrades, setHasOpenTrades] = useState(false);
   const [profilePaymentMethods, setProfilePaymentMethods] = useState<any>(null);
@@ -81,20 +76,17 @@ export default function Withdrawal() {
   const [selectedPaymentProof, setSelectedPaymentProof] = useState<any>(null);
   const [isProofModalOpen, setIsProofModalOpen] = useState(false);
 
-
-  const [otpStep, setOtpStep] = useState(false);
-  const [otpValue, setOtpValue] = useState("");
+  // ── OTP state ──────────────────────────────────────────────────────────────
+  // otpRequired: true = backend sent OTP, now waiting for user to enter it
+  const [otpRequired, setOtpRequired] = useState(false);
   const [otpKey, setOtpKey] = useState("");
-  const [isOtpSending, setIsOtpSending] = useState(false);
-  const [isOtpVerifying, setIsOtpVerifying] = useState(false);
-  const [otpVerified, setOtpVerified] = useState(false);
+  const [otpValue, setOtpValue] = useState("");
+  const [isResendingOtp, setIsResendingOtp] = useState(false);
   const [canResendOtp, setCanResendOtp] = useState(false);
   const [resendTimer, setResendTimer] = useState(60);
-  const [verifiedWithdrawalData, setVerifiedWithdrawalData] = useState(null);
+
   const WITHDRAWAL_FEE = 1;
 
-
-  // Bank details state
   const [bankDetails, setBankDetails] = useState<BankDetails>({
     bankName: "",
     accountHolderName: "",
@@ -102,85 +94,63 @@ export default function Withdrawal() {
     ifscCode: ""
   });
 
-  // E-Wallet details state
   const [eWalletDetails, setEWalletDetails] = useState<EWalletDetails>({
     walletId: "",
     type: ""
   });
 
-  // Get token from localStorage
-  const getToken = () => localStorage.getItem("clientToken");
-
-  // API headers with auth token
+  // ── Auth headers ───────────────────────────────────────────────────────────
   const getAuthHeaders = () => ({
     headers: {
-      Authorization: `Bearer ${getToken()}`,
+      Authorization: `Bearer ${localStorage.getItem("clientToken")}`,
       'x-session-id': sessionStorage.getItem('sessionId') || '',
       'x-session-token': sessionStorage.getItem('sessionToken') || ''
     }
   });
 
-  // Helper function to trigger account balance update
+  // ── Trigger account balance refresh ───────────────────────────────────────
   const triggerAccountBalanceUpdate = async () => {
     try {
       const token = localStorage.getItem('clientToken');
-      const sessionId = sessionStorage.getItem('sessionId');
-      const sessionToken = sessionStorage.getItem('sessionToken');
       const userData = JSON.parse(localStorage.getItem('clientUser') || '{}');
-      const userId = userData.id;
-
-      console.log('Token:', token ? 'exists' : 'missing');
-      console.log('UserId:', userId);
-
-      if (!token || !userId) return;
-
-      const response = await axios.get(`${import.meta.env.VITE_API_URL}/api/clients/users/${userId}/accounts`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-          'x-session-id': sessionId || '',
-          'x-session-token': sessionToken || ''
+      if (!token || !userData.id) return;
+      await axios.get(
+        `${API_BASE_URL}/api/clients/users/${userData.id}/accounts`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+            'x-session-id': sessionStorage.getItem('sessionId') || '',
+            'x-session-token': sessionStorage.getItem('sessionToken') || ''
+          }
         }
-      });
-
-      console.log('Response:', response.data);
-
-    } catch (error) {
-      if (error instanceof Error) {
-        console.log('Error:', error.message);
-      } else {
-        console.log('Error:', error);
-      }
+      );
+    } catch {
+      // silent — just a balance refresh trigger
     }
   };
 
-  // Fetch user accounts
+  // ── Fetch accounts ─────────────────────────────────────────────────────────
   useEffect(() => {
     const fetchAccounts = async () => {
-
-      // Trigger account balance update on initial load
       triggerAccountBalanceUpdate();
-
       setIsLoading(prev => ({ ...prev, accounts: true }));
       try {
         const response = await axios.get(`${API_BASE_URL}/api/accounts`, getAuthHeaders());
         setAccounts(response.data.data || []);
-        console.log("Accounts fetched:", response.data.data);
-        if (response.data.data.length > 0) {
+        if (response.data.data?.length > 0) {
           setSelectedAccount(response.data.data[0]._id);
         }
       } catch (error) {
         console.error("Error fetching accounts:", error);
-        // toast.error("Failed to fetch accounts");
       } finally {
         setIsLoading(prev => ({ ...prev, accounts: false }));
       }
     };
-
     fetchAccounts();
   }, []);
 
-  // Fetch withdrawal history
+  // ── Fetch withdrawal history ───────────────────────────────────────────────
   useEffect(() => {
     const fetchWithdrawalHistory = async () => {
       setIsLoading(prev => ({ ...prev, withdrawals: true }));
@@ -189,16 +159,14 @@ export default function Withdrawal() {
         setWithdrawalHistory(response.data.data || []);
       } catch (error) {
         console.error("Error fetching withdrawal history:", error);
-        // toast.error("Failed to fetch withdrawal history");
       } finally {
         setIsLoading(prev => ({ ...prev, withdrawals: false }));
       }
     };
-
     fetchWithdrawalHistory();
   }, []);
 
-  // Fetch last used payment method
+  // ── Fetch last used payment method ─────────────────────────────────────────
   useEffect(() => {
     const fetchLastPaymentMethod = async () => {
       try {
@@ -206,11 +174,8 @@ export default function Withdrawal() {
         if (response.data.data) {
           if (response.data.data.source === 'profile') {
             setProfilePaymentMethods(response.data.data.paymentMethods);
-            // Find ewallet methods
-            const ewalletMethod = response.data.data.paymentMethods.find((method: any) => method.type === 'ewallet');
-            if (ewalletMethod) {
-              setAvailableWallets(ewalletMethod.wallets);
-            }
+            const ewalletMethod = response.data.data.paymentMethods.find((m: any) => m.type === 'ewallet');
+            if (ewalletMethod) setAvailableWallets(ewalletMethod.wallets);
           } else {
             setLastPaymentMethod(response.data.data);
           }
@@ -219,83 +184,15 @@ export default function Withdrawal() {
         console.error("Error fetching last payment method:", error);
       }
     };
-
     fetchLastPaymentMethod();
   }, []);
 
-
-  // Add these functions before the existing handleSubmit function
-  const sendOTP = async () => {
-    if (!selectedAccount || !amount || Number(amount) < 1) {
-      toast.error("Please fill all required fields");
-      return;
-    }
-
-    setIsOtpSending(true);
-    try {
-      // const selectedAccObj = accounts.find(acc => acc._id === selectedAccount);
-
-      const otpData = {
-        accountId: selectedAccount,
-        amount: amount,
-        paymentMethod: method === "ewallet" ? eWalletType : method,
-        bankDetails: method === "bank" ? bankDetails : undefined,
-        eWalletDetails: method === "ewallet" ? eWalletDetails : undefined
-      };
-
-      const response = await axios.post(`${API_BASE_URL}/api/otp/withdrawal/send`, otpData, getAuthHeaders());
-
-      setOtpKey(response.data.otpKey);
-      setOtpStep(true);
-      startResendTimer();
-      toast.success("OTP sent to your email address");
-    } catch (error: any) {
-      toast.error(error.response?.data?.message || "Failed to send OTP");
-    } finally {
-      setIsOtpSending(false);
-    }
-  };
-
-
-  const verifyOTP = async () => {
-    if (!otpValue || otpValue.length !== 6) {
-      toast.error("Please enter a valid 6-digit OTP");
-      return;
-    }
-
-    setIsOtpVerifying(true);
-    try {
-      const response = await axios.post(`${API_BASE_URL}/api/otp/withdrawal/verify`, {
-        otpKey,
-        otp: otpValue
-      }, getAuthHeaders());
-
-      setOtpVerified(true);
-      setVerifiedWithdrawalData(response.data.withdrawalData);
-      toast.success("OTP verified successfully");
-    } catch (error: any) {
-      toast.error(error.response?.data?.message || "Invalid OTP");
-    } finally {
-      setIsOtpVerifying(false);
-    }
-  };
-
-
-  const resendOTP = async () => {
-    try {
-      await axios.post(`${API_BASE_URL}/api/otp/withdrawal/resend`, { otpKey }, getAuthHeaders());
-      setCanResendOtp(false);
-      startResendTimer();
-      toast.success("New OTP sent to your email");
-    } catch (error: any) {
-      toast.error(error.response?.data?.message || "Failed to resend OTP");
-    }
-  };
-
+  // ── Resend timer ───────────────────────────────────────────────────────────
   const startResendTimer = () => {
     setResendTimer(60);
+    setCanResendOtp(false);
     const timer = setInterval(() => {
-      setResendTimer((prev) => {
+      setResendTimer(prev => {
         if (prev <= 1) {
           setCanResendOtp(true);
           clearInterval(timer);
@@ -306,236 +203,235 @@ export default function Withdrawal() {
     }, 1000);
   };
 
-  const selectPaymentMethod = (methodType: string) => {
-    setMethod(methodType);
-
-    if (profilePaymentMethods) {
-      // Handle profile-based payment methods
-      if (methodType === "bank") {
-        const bankMethod = profilePaymentMethods.find((method: any) => method.type === 'bank');
-        if (bankMethod) {
-          setBankDetails(bankMethod.details);
-        }
-      } else if (methodType === "ewallet") {
-        // Don't pre-fill anything for ewallet, let user select wallet type first
+  // ── Resend OTP ─────────────────────────────────────────────────────────────
+  const handleResendOtp = async () => {
+    setIsResendingOtp(true);
+    try {
+      await axios.post(
+        `${API_BASE_URL}/api/otp/withdrawal/resend`,
+        { otpKey },
+        getAuthHeaders()
+      );
+      startResendTimer();
+      toast.success("New OTP sent to your email");
+    } catch (error: any) {
+      const message = error.response?.data?.message || "Failed to resend OTP";
+      toast.error(message);
+      // If the OTP session expired on the server, reset the whole flow
+      if (message.includes('expired') || message.includes('Invalid')) {
+        resetOtpState();
+        toast.error("OTP session expired. Please click 'Request Withdrawal' again.");
       }
-    } else if (lastPaymentMethod && lastPaymentMethod.paymentMethod === methodType) {
-      // Handle withdrawal history based payment methods (existing logic)
-      if (methodType === "bank" && "bankName" in lastPaymentMethod.paymentDetails) {
-        setBankDetails(lastPaymentMethod.paymentDetails as BankDetails);
-      } else if ((methodType === "ewallet") &&
-        "walletId" in lastPaymentMethod.paymentDetails) {
-        setEWalletDetails({
-          ...lastPaymentMethod.paymentDetails as EWalletDetails,
-          type: lastPaymentMethod.paymentDetails.type
-        });
-        setEWalletType(lastPaymentMethod.paymentDetails.type);
-      }
+    } finally {
+      setIsResendingOtp(false);
     }
   };
 
-  const selectEWalletType = (type: string) => {
-    setEWalletType(type);
-
-    if (profilePaymentMethods && availableWallets.length > 0) {
-      // Find the selected wallet and pre-fill the address
-      const selectedWallet = availableWallets.find(wallet => wallet.type === type);
-      if (selectedWallet) {
-        setEWalletDetails({
-          walletId: selectedWallet.address,
-          type: type
-        });
-        setSelectedWallet(selectedWallet);
-      }
-    } else {
-      setEWalletDetails({
-        ...eWalletDetails,
-        type: type
-      });
-    }
+  // ── Reset OTP state helper ─────────────────────────────────────────────────
+  const resetOtpState = () => {
+    setOtpRequired(false);
+    setOtpKey("");
+    setOtpValue("");
+    setCanResendOtp(false);
+    setResendTimer(60);
   };
 
-  const handleBankDetailChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setBankDetails({
-      ...bankDetails,
-      [event.target.name]: event.target.value
-    });
-  };
-
-  const handleEWalletDetailChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setEWalletDetails({
-      ...eWalletDetails,
-      [event.target.name]: event.target.value,
-      type: eWalletType
-    });
-  };
-
-  const goBack = () => {
-    if (step === 2) {
-      setStep(1); // Go back to account selection
-    } else if (step === 3) {
-      setMethod("");
-      setEWalletType("");
-      setStep(2); // Go back to payment method selection
-    }
-  };
-
-  const handleNextToPaymentMethod = () => {
-    if (!selectedAccount) {
-      toast.error("Please select an account");
-      return;
-    }
-    setStep(2);
-  };
-
-  const handleNextToConfirmation = () => {
-    // Validate fields before proceeding
-    if (method === "bank") {
-      if (!bankDetails.bankName || !bankDetails.accountHolderName || !bankDetails.accountNumber || !bankDetails.ifscCode) {
-        toast.error("Please fill all bank details");
-        return;
-      }
-    } else if (method === "ewallet") {
-      if (!eWalletType) {
-        toast.error("Please select an e-wallet type");
-        return;
-      }
-      if (!eWalletDetails.walletId) {
-        toast.error("Please enter wallet ID");
-        return;
-      }
-    }
-
-    setStep(3);
-  };
-
-  const handleAmountChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setAmount(event.target.value);
-  };
-
+  // ── MAIN SUBMIT HANDLER ────────────────────────────────────────────────────
+  //
+  //  PHASE 1 (otpRequired = false):
+  //    Sends withdrawal data → backend runs ALL validations → sends OTP email
+  //    → backend responds { otpRequired: true, otpKey }
+  //    → frontend shows OTP input, amount is locked
+  //
+  //  PHASE 2 (otpRequired = true):
+  //    Same payload + otpKey + otp → backend re-runs ALL validations → verifies OTP
+  //    → creates withdrawal record → responds { success: true, data: withdrawal }
+  // ──────────────────────────────────────────────────────────────────────────
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
 
-    if (!otpVerified) {
-      toast.error("Please verify OTP first");
-      return;
-    }
-
-    if (!amount || Number(amount) < 2) {  // Changed from < 1 to < 2
-      toast.error("Minimum withdrawal amount is $2 (includes $1 processing fee)");
+    // Phase 2 guard: otp must be 6 digits before submitting
+    if (otpRequired && (!otpValue || otpValue.length !== 6)) {
+      toast.error("Please enter the 6-digit OTP sent to your email");
       return;
     }
 
     setIsSubmitting(true);
 
     try {
-      const selectedAccObj = accounts.find(acc => acc._id === selectedAccount);
-      if (!selectedAccObj) {
-        toast.error("Please select an account");
-        setIsSubmitting(false);
-        return;
-      }
-
-      if (Number(amount) > selectedAccObj.balance) {
-        toast.error("Withdrawal amount exceeds available balance");
-        setIsSubmitting(false);
-        return;
-      }
-
-      const withdrawalData = {
+      // Build payload — same fields both phases, Phase 2 adds otp + otpKey
+      const payload: any = {
         accountId: selectedAccount,
-        accountNumber: selectedAccObj.mt5Account,
-        accountType: selectedAccObj.accountType,
-        amount: amount,
+        amount,
         paymentMethod: method === "ewallet" ? eWalletType : method,
         bankDetails: method === "bank" ? bankDetails : undefined,
-        eWalletDetails: method === "ewallet" ? eWalletDetails : undefined,
-        otpVerified: true,
-        withdrawalData: verifiedWithdrawalData
+        eWalletDetails: method === "ewallet" ? eWalletDetails : undefined
       };
 
-      console.log("Submitting withdrawal request:", withdrawalData);
+      if (otpRequired) {
+        payload.otp = otpValue;
+        payload.otpKey = otpKey;
+      }
 
-      await axios.post(`${API_BASE_URL}/api/withdrawals`, withdrawalData, getAuthHeaders());
+      const response = await axios.post(
+        `${API_BASE_URL}/api/withdrawals`,
+        payload,
+        getAuthHeaders()
+      );
 
+      // ── Phase 1 response: OTP was sent ──────────────────────────────────
+      if (response.data.otpRequired) {
+        setOtpKey(response.data.otpKey);
+        setOtpRequired(true);
+        startResendTimer();
+        toast.success("OTP sent to your registered email. Please check your inbox.");
+        setIsSubmitting(false);
+        return;
+      }
+
+      // ── Phase 2 response: withdrawal created ────────────────────────────
       // Refresh withdrawal history
-      const response = await axios.get(`${API_BASE_URL}/api/withdrawals/user`, getAuthHeaders());
-      setWithdrawalHistory(response.data.data);
+      const historyResponse = await axios.get(
+        `${API_BASE_URL}/api/withdrawals/user`,
+        getAuthHeaders()
+      );
+      setWithdrawalHistory(historyResponse.data.data || []);
 
-      // Reset form
+      // Full form reset
       setAmount("");
       setMethod("");
       setEWalletType("");
       setHasOpenTrades(false);
-      setOtpStep(false);
-      setOtpValue("");
-      setOtpVerified(false);
-      setVerifiedWithdrawalData(null);
+      resetOtpState();
       setStep(1);
+
       toast.success("Withdrawal request submitted successfully!");
+
     } catch (error: any) {
-      const errorMessage = error.response?.data?.message || "Failed to submit withdrawal request";
-      toast.error(errorMessage);
+      const data = error.response?.data;
+      const message = data?.message || "Failed to submit withdrawal request";
 
-      // If there are open trades, also update the warning message
-      if (error.response?.data?.hasOpenTrades) {
-        setHasOpenTrades(true);
+      toast.error(message);
+
+      if (data?.hasOpenTrades) setHasOpenTrades(true);
+
+      if (data?.hasPendingWithdrawal) {
+        toast.error("Please wait for your pending withdrawal to be processed.");
       }
 
-      // Handle pending withdrawal error
-      if (error.response?.data?.hasPendingWithdrawal) {
-        // Optionally add visual feedback for pending withdrawal
-        toast.error("Please wait for your pending withdrawal to be processed before submitting a new request.");
+      if (data?.kycRequired) {
+        toast.error("Please complete KYC verification before withdrawing.");
       }
+
+      // If OTP expired or max attempts hit → reset OTP section
+      // so user clicks "Request Withdrawal" again to get a fresh OTP
+      if (data?.resetOtpFlow) {
+        resetOtpState();
+        toast.error("Please click 'Request Withdrawal' again to receive a new OTP.");
+      }
+
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  // Format date to readable format
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric"
-    });
+  // ── Payment method helpers ─────────────────────────────────────────────────
+  const selectPaymentMethod = (methodType: string) => {
+    setMethod(methodType);
+
+    if (profilePaymentMethods) {
+      if (methodType === "bank") {
+        const bankMethod = profilePaymentMethods.find((m: any) => m.type === 'bank');
+        if (bankMethod) setBankDetails(bankMethod.details);
+      }
+    } else if (lastPaymentMethod && lastPaymentMethod.paymentMethod === methodType) {
+      if (methodType === "bank" && "bankName" in lastPaymentMethod.paymentDetails) {
+        setBankDetails(lastPaymentMethod.paymentDetails as BankDetails);
+      } else if (methodType === "ewallet" && "walletId" in lastPaymentMethod.paymentDetails) {
+        setEWalletDetails(lastPaymentMethod.paymentDetails as EWalletDetails);
+        setEWalletType((lastPaymentMethod.paymentDetails as EWalletDetails).type);
+      }
+    }
   };
 
-  // Find selected account details
-  const selectedAccountDetails = accounts.find(acc => acc._id === selectedAccount);
+  const selectEWalletType = (type: string) => {
+    setEWalletType(type);
+    if (profilePaymentMethods && availableWallets.length > 0) {
+      const wallet = availableWallets.find(w => w.type === type);
+      if (wallet) {
+        setEWalletDetails({ walletId: wallet.address, type });
+        setSelectedWallet(wallet);
+      }
+    } else {
+      setEWalletDetails(prev => ({ ...prev, type }));
+    }
+  };
 
-  // Sort accounts by balance (highest first)
+  const handleBankDetailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setBankDetails(prev => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const handleEWalletDetailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setEWalletDetails(prev => ({ ...prev, [e.target.name]: e.target.value, type: eWalletType }));
+  };
+
+  // Amount change — resets OTP if already sent (amount changed after OTP)
+  const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setAmount(e.target.value);
+    if (otpRequired) {
+      resetOtpState();
+      toast("Amount changed — please request a new OTP.");
+    }
+  };
+
+  // ── Navigation ─────────────────────────────────────────────────────────────
+  const goBack = () => {
+    if (step === 2) setStep(1);
+    else if (step === 3) {
+      setMethod("");
+      setEWalletType("");
+      setStep(2);
+    }
+  };
+
+  const handleNextToPaymentMethod = () => {
+    if (!selectedAccount) { toast.error("Please select an account"); return; }
+    setStep(2);
+  };
+
+  const handleNextToConfirmation = () => {
+    if (method === "bank") {
+      if (!bankDetails.bankName || !bankDetails.accountHolderName || !bankDetails.accountNumber || !bankDetails.ifscCode) {
+        toast.error("Please fill all bank details");
+        return;
+      }
+    } else if (method === "ewallet") {
+      if (!eWalletType) { toast.error("Please select an e-wallet type"); return; }
+      if (!eWalletDetails.walletId) { toast.error("Please enter wallet ID"); return; }
+    }
+    setStep(3);
+  };
+
+  // ── Helpers ────────────────────────────────────────────────────────────────
+  const formatDate = (dateString: string) =>
+    new Date(dateString).toLocaleDateString("en-US", {
+      year: "numeric", month: "short", day: "numeric"
+    });
+
+  const selectedAccountDetails = accounts.find(acc => acc._id === selectedAccount);
   const sortedAccounts = [...accounts].sort((a, b) => b.balance - a.balance);
   const topAccounts = sortedAccounts.slice(0, 5);
   const remainingAccounts = sortedAccounts.slice(5);
 
-  // Get status badge class
   const getStatusBadgeClass = (status: string) => {
     switch (status.toLowerCase()) {
-      case 'approved':
-        return 'bg-green-100 text-green-800 dark:bg-green-800/20 dark:text-green-400';
-      case 'rejected':
-        return 'bg-red-100 text-red-800 dark:bg-red-800/20 dark:text-red-400';
-      default:
-        return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-800/20 dark:text-yellow-400';
+      case 'approved': return 'bg-green-100 text-green-800 dark:bg-green-800/20 dark:text-green-400';
+      case 'rejected': return 'bg-red-100 text-red-800 dark:bg-red-800/20 dark:text-red-400';
+      default: return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-800/20 dark:text-yellow-400';
     }
   };
 
-  const handleViewPaymentProof = (withdrawal: WithdrawalHistory) => {
-    setSelectedPaymentProof(withdrawal.paymentProof);
-    setIsProofModalOpen(true);
-  };
-
-  const closeProofModal = () => {
-    setIsProofModalOpen(false);
-    setSelectedPaymentProof(null);
-  };
-
-  const openImageInNewTab = (imageUrl: string) => {
-    window.open(imageUrl, '_blank');
-  };
-
+  // ── Render ─────────────────────────────────────────────────────────────────
   return (
     <div className="space-y-6">
       <div>
@@ -547,9 +443,11 @@ export default function Withdrawal() {
 
       <div className="grid gap-6 md:grid-cols-2">
         <AnimatePresence mode="wait">
+
+          {/* ────────────────── STEP 1: Account Selection ────────────────── */}
           {step === 1 && (
             <motion.div
-              key="account-selection"
+              key="step-1"
               initial={{ x: -20, opacity: 0 }}
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: -20, opacity: 0 }}
@@ -557,7 +455,6 @@ export default function Withdrawal() {
               className="rounded-lg border bg-card p-6 shadow-sm"
             >
               <h2 className="text-lg font-medium mb-4">Select Account</h2>
-
               <div className="mt-2 space-y-4">
                 <div>
                   <Label htmlFor="account">Select Account to Withdraw From</Label>
@@ -571,7 +468,7 @@ export default function Withdrawal() {
                     </SelectTrigger>
                     <SelectContent>
                       {accounts
-                        .sort((a, b) => b.balance - a.balance) // Sort accounts by balance in descending order
+                        .sort((a, b) => b.balance - a.balance)
                         .map(account => (
                           <SelectItem key={account._id} value={account._id}>
                             {account.mt5Account} ({account.accountType}) - ${account.balance.toFixed(2)}
@@ -597,16 +494,16 @@ export default function Withdrawal() {
                   onClick={handleNextToPaymentMethod}
                   disabled={!selectedAccount}
                 >
-                  Next
-                  <ArrowRight className="ml-2 h-4 w-4" />
+                  Next <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </div>
             </motion.div>
           )}
 
+          {/* ────────────────── STEP 2: Payment Method ───────────────────── */}
           {step === 2 && (
             <motion.div
-              key="payment-methods"
+              key="step-2"
               initial={{ x: -20, opacity: 0 }}
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: -20, opacity: 0 }}
@@ -614,12 +511,7 @@ export default function Withdrawal() {
               className="rounded-lg border bg-card p-6 shadow-sm"
             >
               <div className="flex items-center mb-4">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={goBack}
-                  className="mr-2"
-                >
+                <Button variant="ghost" size="sm" onClick={goBack} className="mr-2">
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
                 <h2 className="text-lg font-medium">Select Withdrawal Method</h2>
@@ -659,43 +551,19 @@ export default function Withdrawal() {
                     >
                       <div>
                         <Label htmlFor="bankName">Bank Name</Label>
-                        <Input
-                          id="bankName"
-                          name="bankName"
-                          value={bankDetails.bankName}
-                          onChange={handleBankDetailChange}
-                          required
-                        />
+                        <Input id="bankName" name="bankName" value={bankDetails.bankName} onChange={handleBankDetailChange} required />
                       </div>
                       <div>
                         <Label htmlFor="accountHolderName">Account Holder Name</Label>
-                        <Input
-                          id="accountHolderName"
-                          name="accountHolderName"
-                          value={bankDetails.accountHolderName}
-                          onChange={handleBankDetailChange}
-                          required
-                        />
+                        <Input id="accountHolderName" name="accountHolderName" value={bankDetails.accountHolderName} onChange={handleBankDetailChange} required />
                       </div>
                       <div>
                         <Label htmlFor="accountNumber">Account Number</Label>
-                        <Input
-                          id="accountNumber"
-                          name="accountNumber"
-                          value={bankDetails.accountNumber}
-                          onChange={handleBankDetailChange}
-                          required
-                        />
+                        <Input id="accountNumber" name="accountNumber" value={bankDetails.accountNumber} onChange={handleBankDetailChange} required />
                       </div>
                       <div>
                         <Label htmlFor="ifscCode">IFSC Code</Label>
-                        <Input
-                          id="ifscCode"
-                          name="ifscCode"
-                          value={bankDetails.ifscCode}
-                          onChange={handleBankDetailChange}
-                          required
-                        />
+                        <Input id="ifscCode" name="ifscCode" value={bankDetails.ifscCode} onChange={handleBankDetailChange} required />
                       </div>
                     </motion.div>
                   )}
@@ -710,7 +578,6 @@ export default function Withdrawal() {
                     >
                       <div className="grid grid-cols-3 gap-3">
                         {profilePaymentMethods && availableWallets.length > 0 ? (
-                          // Show wallets from profile
                           availableWallets.map((wallet) => (
                             <div
                               key={wallet.type}
@@ -721,26 +588,16 @@ export default function Withdrawal() {
                             </div>
                           ))
                         ) : (
-                          // Show default wallets (existing logic)
                           <>
-                            <div
-                              className={`p-3 border rounded-md text-center cursor-pointer hover:border-primary ${eWalletType === "bitcoin" ? "border-primary bg-primary/10" : ""}`}
-                              onClick={() => selectEWalletType("bitcoin")}
-                            >
-                              Bitcoin
-                            </div>
-                            <div
-                              className={`p-3 border rounded-md text-center cursor-pointer hover:border-primary ${eWalletType === "ethereum" ? "border-primary bg-primary/10" : ""}`}
-                              onClick={() => selectEWalletType("ethereum")}
-                            >
-                              Ethereum
-                            </div>
-                            <div
-                              className={`p-3 border rounded-md text-center cursor-pointer hover:border-primary ${eWalletType === "usdt" ? "border-primary bg-primary/10" : ""}`}
-                              onClick={() => selectEWalletType("usdt")}
-                            >
-                              USDT
-                            </div>
+                            {["bitcoin", "ethereum", "usdt"].map(type => (
+                              <div
+                                key={type}
+                                className={`p-3 border rounded-md text-center cursor-pointer hover:border-primary ${eWalletType === type ? "border-primary bg-primary/10" : ""}`}
+                                onClick={() => selectEWalletType(type)}
+                              >
+                                {type.charAt(0).toUpperCase() + type.slice(1)}
+                              </div>
+                            ))}
                           </>
                         )}
                       </div>
@@ -756,7 +613,7 @@ export default function Withdrawal() {
                             value={eWalletDetails.walletId}
                             onChange={handleEWalletDetailChange}
                             placeholder={profilePaymentMethods && selectedWallet ? selectedWallet.address : ''}
-                            readOnly={profilePaymentMethods && selectedWallet ? true : false}
+                            readOnly={!!(profilePaymentMethods && selectedWallet)}
                             required
                           />
                         </div>
@@ -766,21 +623,18 @@ export default function Withdrawal() {
                 </AnimatePresence>
 
                 {method && (
-                  <Button
-                    className="w-full mt-6"
-                    onClick={handleNextToConfirmation}
-                  >
-                    Next
-                    <ArrowRight className="ml-2 h-4 w-4" />
+                  <Button className="w-full mt-6" onClick={handleNextToConfirmation}>
+                    Next <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
                 )}
               </div>
             </motion.div>
           )}
 
+          {/* ────────────────── STEP 3: Amount + OTP + Submit ────────────── */}
           {step === 3 && (
             <motion.div
-              key="withdrawal-form"
+              key="step-3"
               initial={{ x: 20, opacity: 0 }}
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: 20, opacity: 0 }}
@@ -788,10 +642,12 @@ export default function Withdrawal() {
               className="rounded-lg border bg-card p-6 shadow-sm"
             >
               <div className="flex items-center mb-4">
+                {/* Disable back while OTP is pending so user can't change payment method */}
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={goBack}
+                  disabled={otpRequired}
                   className="mr-2"
                 >
                   <ChevronLeft className="h-4 w-4" />
@@ -800,6 +656,8 @@ export default function Withdrawal() {
               </div>
 
               <form className="mt-4 space-y-4" onSubmit={handleSubmit}>
+
+                {/* Account summary */}
                 <div>
                   <Label>From Account</Label>
                   <div className="p-3 rounded-lg border mt-2">
@@ -813,97 +671,28 @@ export default function Withdrawal() {
                   </div>
                 </div>
 
+                {/* Payment method summary */}
                 <div>
                   <Label>Withdrawal Method</Label>
-                  <div className="p-3 rounded-lg border mt-2">
+                  <div className="p-3 rounded-lg border mt-2 space-y-2">
                     {method === "bank" && (
-                      <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: "auto" }}
-                        exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.3 }}
-                        className="space-y-3 overflow-hidden"
-                      >
-                        <div>
-                          <Label htmlFor="bankName">Bank Name</Label>
-                          <Input
-                            id="bankName"
-                            name="bankName"
-                            value={bankDetails.bankName}
-                            onChange={handleBankDetailChange}
-                            readOnly={profilePaymentMethods ? true : false}
-                            required
-                          />
-                        </div>
-                        <div>
-                          <Label htmlFor="accountHolderName">Account Holder Name</Label>
-                          <Input
-                            id="accountHolderName"
-                            name="accountHolderName"
-                            value={bankDetails.accountHolderName}
-                            onChange={handleBankDetailChange}
-                            readOnly={profilePaymentMethods ? true : false}
-                            required
-                          />
-                        </div>
-                        <div>
-                          <Label htmlFor="accountNumber">Account Number</Label>
-                          <Input
-                            id="accountNumber"
-                            name="accountNumber"
-                            value={bankDetails.accountNumber}
-                            onChange={handleBankDetailChange}
-                            readOnly={profilePaymentMethods ? true : false}
-                            required
-                          />
-                        </div>
-                        <div>
-                          <Label htmlFor="ifscCode">IFSC Code</Label>
-                          <Input
-                            id="ifscCode"
-                            name="ifscCode"
-                            value={bankDetails.ifscCode}
-                            onChange={handleBankDetailChange}
-                            readOnly={profilePaymentMethods ? true : false}
-                            required
-                          />
-                        </div>
-                      </motion.div>
+                      <>
+                        <p><strong>Bank:</strong> {bankDetails.bankName}</p>
+                        <p><strong>Account Holder:</strong> {bankDetails.accountHolderName}</p>
+                        <p><strong>Account Number:</strong> {bankDetails.accountNumber}</p>
+                        <p><strong>IFSC:</strong> {bankDetails.ifscCode}</p>
+                      </>
                     )}
-
                     {method === "ewallet" && (
-                      <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: "auto" }}
-                        exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.3 }}
-                        className="space-y-3 overflow-hidden"
-                      >
-                        <div>
-                          <Label>E-Wallet Type</Label>
-                          <div className="p-2 bg-muted rounded">
-                            {eWalletType ? eWalletType.toUpperCase() : 'Not selected'}
-                          </div>
-                        </div>
-                        <div>
-                          <Label htmlFor="walletAddress">
-                            {profilePaymentMethods && selectedWallet ? `${selectedWallet.name} Address` : 'Wallet Address'}
-                          </Label>
-                          <Input
-                            id="walletAddress"
-                            name="walletId"
-                            value={eWalletDetails.walletId}
-                            onChange={handleEWalletDetailChange}
-                            readOnly={profilePaymentMethods && selectedWallet ? true : false}
-                            required
-                          />
-                        </div>
-                      </motion.div>
+                      <>
+                        <p><strong>Type:</strong> {eWalletType.toUpperCase()}</p>
+                        <p><strong>Address:</strong> {eWalletDetails.walletId}</p>
+                      </>
                     )}
                   </div>
                 </div>
 
-
+                {/* Amount input — locked once OTP is sent */}
                 <div>
                   <Label htmlFor="amount">Amount</Label>
                   <div className="relative">
@@ -912,15 +701,15 @@ export default function Withdrawal() {
                       id="amount"
                       type="number"
                       placeholder="Enter amount"
-                      min="2"  // Changed from 1 to 2 (minimum $2 + $1 fee)
+                      min="2"
                       value={amount}
                       onChange={handleAmountChange}
                       className="pl-8"
                       required
+                      disabled={otpRequired}
                     />
                   </div>
 
-                  {/* Add fee breakdown display */}
                   {amount && Number(amount) >= 2 && (
                     <div className="mt-2 p-3 bg-muted/50 rounded-md space-y-1">
                       <div className="flex justify-between text-sm">
@@ -948,97 +737,64 @@ export default function Withdrawal() {
                   </div>
                 </div>
 
-
-                {/* Add this section after the amount input */}
-                {!otpStep && (
-                  <div>
-                    <Button
-                      type="button"
-                      onClick={sendOTP}
-                      disabled={isOtpSending || !selectedAccount || !amount || Number(amount) < 1}
-                      className="w-full"
+                {/* ── OTP input section ──────────────────────────────────────
+                    Shown only after Phase 1 response (otpRequired = true)     */}
+                <AnimatePresence>
+                  {otpRequired && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.3 }}
+                      className="space-y-3 p-4 border rounded-lg bg-muted/30 overflow-hidden"
                     >
-                      {isOtpSending ? (
-                        <>
-                          <Loader className="mr-2 h-4 w-4 animate-spin" />
-                          Sending OTP...
-                        </>
-                      ) : (
-                        "Send OTP to Email"
-                      )}
-                    </Button>
-                  </div>
-                )}
-
-                {otpStep && (
-                  <div className="space-y-4">
-                    <div>
-                      <Label htmlFor="otp">Enter OTP</Label>
-                      <Input
-                        id="otp"
-                        type="text"
-                        placeholder="Enter 6-digit OTP"
-                        maxLength={6}
-                        value={otpValue}
-                        onChange={(e) => setOtpValue(e.target.value.replace(/\D/g, ''))}
-                        className="text-center text-lg tracking-widest"
-                        disabled={otpVerified}
-                        required
-                      />
-                      <p className="text-xs text-muted-foreground mt-1">
-                        OTP sent to your registered email address
-                      </p>
-                    </div>
-
-                    <div className="flex gap-2">
-                      {!otpVerified && (
-                        <>
-                          <Button
-                            type="button"
-                            onClick={verifyOTP}
-                            disabled={isOtpVerifying || !otpValue || otpValue.length !== 6}
-                            className="flex-1"
-                          >
-                            {isOtpVerifying ? (
-                              <>
-                                <Loader className="mr-2 h-4 w-4 animate-spin" />
-                                Verifying...
-                              </>
-                            ) : (
-                              "Verify OTP"
-                            )}
-                          </Button>
-
-                          <Button
-                            type="button"
-                            variant="outline"
-                            onClick={resendOTP}
-                            disabled={!canResendOtp}
-                            className="flex-1"
-                          >
-                            {canResendOtp ? "Resend OTP" : `Resend in ${resendTimer}s`}
-                          </Button>
-                        </>
-                      )}
-                    </div>
-
-                    {otpVerified && (
-                      <div className="p-3 bg-green-50 dark:bg-green-900/20 rounded-md">
-                        <div className="flex items-center">
-                          <div className="h-5 w-5 text-green-600 dark:text-green-400">✓</div>
-                          <p className="ml-3 text-sm text-green-600 dark:text-green-400">
-                            OTP verified successfully. You can now proceed with withdrawal.
-                          </p>
-                        </div>
+                      <div className="flex items-center gap-2">
+                        <CheckCircle className="h-4 w-4 text-green-500 shrink-0" />
+                        <p className="text-sm text-muted-foreground">
+                          OTP sent to your registered email address
+                        </p>
                       </div>
-                    )}
-                  </div>
-                )}
 
+                      <div>
+                        <Label htmlFor="otp">Enter OTP</Label>
+                        <Input
+                          id="otp"
+                          type="text"
+                          placeholder="Enter 6-digit OTP"
+                          maxLength={6}
+                          value={otpValue}
+                          onChange={e => setOtpValue(e.target.value.replace(/\D/g, ''))}
+                          className="text-center text-lg tracking-widest mt-1"
+                          autoFocus
+                          required
+                        />
+                      </div>
 
+                      <div className="flex justify-end">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={handleResendOtp}
+                          disabled={!canResendOtp || isResendingOtp}
+                        >
+                          {isResendingOtp ? (
+                            <><Loader className="mr-1 h-3 w-3 animate-spin" /> Sending...</>
+                          ) : canResendOtp ? (
+                            "Resend OTP"
+                          ) : (
+                            `Resend in ${resendTimer}s`
+                          )}
+                        </Button>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                {/* Warning notice */}
                 <div className={`rounded-md p-3 ${hasOpenTrades ? 'bg-red-50 dark:bg-red-900/20' : 'bg-amber-50 dark:bg-amber-900/20'}`}>
                   <div className="flex">
-                    <AlertCircle className={`h-5 w-5 ${hasOpenTrades ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'}`} />
+                    <AlertCircle className={`h-5 w-5 shrink-0 ${hasOpenTrades ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'}`} />
                     <div className="ml-3">
                       <p className={`text-sm ${hasOpenTrades ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'}`}>
                         {hasOpenTrades
@@ -1050,18 +806,40 @@ export default function Withdrawal() {
                   </div>
                 </div>
 
+                {/*
+                  Single submit button changes label based on phase:
+                  - Phase 1: "Request Withdrawal" → triggers OTP send
+                  - Phase 2: "Confirm Withdrawal" → verifies OTP + creates record
+                */}
                 <Button
                   type="submit"
                   className="w-full"
-                  disabled={isSubmitting || !amount || Number(amount) < 2 || !selectedAccount || !otpVerified}  // Changed from < 1 to < 2
+                  disabled={
+                    isSubmitting ||
+                    !amount ||
+                    Number(amount) < 2 ||
+                    !selectedAccount ||
+                    (otpRequired && otpValue.length !== 6)
+                  }
                 >
-                  {isSubmitting ? "Processing..." : "Request Withdrawal"}
+                  {isSubmitting ? (
+                    <>
+                      <Loader className="mr-2 h-4 w-4 animate-spin" />
+                      {otpRequired ? "Verifying & Submitting..." : "Sending OTP..."}
+                    </>
+                  ) : otpRequired ? (
+                    "Confirm Withdrawal"
+                  ) : (
+                    "Request Withdrawal"
+                  )}
                 </Button>
+
               </form>
             </motion.div>
           )}
         </AnimatePresence>
 
+        {/* ── Available Balance panel ──────────────────────────────────────── */}
         <div className="rounded-lg border bg-card p-6 shadow-sm">
           <h2 className="text-lg font-medium">Available Balance</h2>
 
@@ -1071,7 +849,6 @@ export default function Withdrawal() {
             </div>
           ) : (
             <div className="mt-4 space-y-4">
-              {/* Combined account list with scroll if needed */}
               <div className="max-h-full">
                 <div className={`space-y-2 ${remainingAccounts.length > 0 ? 'max-h-96 overflow-y-auto pr-2' : ''}`}>
                   {[...topAccounts, ...remainingAccounts].map(account => (
@@ -1095,10 +872,9 @@ export default function Withdrawal() {
             </div>
           )}
         </div>
-
-
       </div>
 
+      {/* ── Recent Withdrawals table ───────────────────────────────────────── */}
       <div className="rounded-lg border bg-card p-6 shadow-sm">
         <h2 className="text-lg font-medium">Recent Withdrawals</h2>
         <div className="mt-4 overflow-x-auto">
@@ -1122,13 +898,15 @@ export default function Withdrawal() {
               </thead>
               <tbody>
                 {withdrawalHistory.length > 0 ? (
-                  withdrawalHistory.map((withdrawal) => (
+                  withdrawalHistory.map(withdrawal => (
                     <tr key={withdrawal._id} className="border-b last:border-0">
                       <td className="py-3 text-sm">{withdrawal.accountNumber}</td>
                       <td className="py-3 text-sm">
-                        {withdrawal.paymentMethod === "bank" ? "Bank Transfer" :
-                          withdrawal.paymentMethod === "card" ? "Credit Card" :
-                            `E-Wallet (${withdrawal.paymentMethod})`}
+                        {withdrawal.paymentMethod === "bank"
+                          ? "Bank Transfer"
+                          : withdrawal.paymentMethod === "card"
+                            ? "Credit Card"
+                            : `E-Wallet (${withdrawal.paymentMethod})`}
                       </td>
                       <td className="py-3 text-sm font-medium">${withdrawal.amount.toFixed(2)}</td>
                       <td className="py-3 text-sm text-red-600">
@@ -1139,9 +917,7 @@ export default function Withdrawal() {
                       </td>
                       <td className="py-3 text-sm">{formatDate(withdrawal.createdAt)}</td>
                       <td className="py-3 text-sm">
-                        <span
-                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${getStatusBadgeClass(withdrawal.status)}`}
-                        >
+                        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${getStatusBadgeClass(withdrawal.status)}`}>
                           {withdrawal.status}
                         </span>
                       </td>
@@ -1150,7 +926,10 @@ export default function Withdrawal() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => handleViewPaymentProof(withdrawal)}
+                            onClick={() => {
+                              setSelectedPaymentProof(withdrawal.paymentProof);
+                              setIsProofModalOpen(true);
+                            }}
                             className="flex items-center gap-2"
                           >
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1177,19 +956,19 @@ export default function Withdrawal() {
         </div>
       </div>
 
-      {/* Payment Proof Modal */}
+      {/* ── Payment Proof Modal ────────────────────────────────────────────── */}
       {isProofModalOpen && selectedPaymentProof && createPortal(
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
-          onClick={closeProofModal}
+          onClick={() => { setIsProofModalOpen(false); setSelectedPaymentProof(null); }}
           style={{ margin: 0 }}
         >
           <div
             className="relative w-full max-w-2xl bg-card rounded-lg shadow-lg p-6 m-4 max-h-[90vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
+            onClick={e => e.stopPropagation()}
           >
             <button
-              onClick={closeProofModal}
+              onClick={() => { setIsProofModalOpen(false); setSelectedPaymentProof(null); }}
               className="absolute top-4 right-4 text-muted-foreground hover:text-foreground"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1206,20 +985,18 @@ export default function Withdrawal() {
                   <p className="text-base mt-1">{selectedPaymentProof.utrNumber}</p>
                 </div>
               )}
-
               {selectedPaymentProof.paymentDate && (
                 <div>
                   <Label className="text-sm font-medium">Payment Date</Label>
                   <p className="text-base mt-1">{formatDate(selectedPaymentProof.paymentDate)}</p>
                 </div>
               )}
-
-              {selectedPaymentProof.proofDocument && selectedPaymentProof.proofDocument.fileUrl && (
+              {selectedPaymentProof.proofDocument?.fileUrl && (
                 <div>
                   <Label className="text-sm font-medium">Payment Proof</Label>
                   <div
                     className="mt-2 border rounded-lg overflow-hidden cursor-pointer hover:opacity-80 transition-opacity bg-muted"
-                    onClick={() => openImageInNewTab(`${API_BASE_URL}/${selectedPaymentProof.proofDocument.fileUrl.replace(/^\/+/, '')}`)}
+                    onClick={() => window.open(`${API_BASE_URL}/${selectedPaymentProof.proofDocument.fileUrl.replace(/^\/+/, '')}`, '_blank')}
                   >
                     <img
                       src={`${API_BASE_URL}/${selectedPaymentProof.proofDocument.fileUrl.replace(/^\/+/, '')}`}
